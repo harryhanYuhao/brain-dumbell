@@ -10,7 +10,7 @@ import {
   sub,
   type Rational,
 } from "./rational";
-import type { Rng } from "../lib/random";
+import { shuffle, type Rng } from "../lib/random";
 
 export type Op = "+" | "-" | "×" | "÷" | "^";
 type BinaryOp = Exclude<Op, "^">;
@@ -113,50 +113,189 @@ export function evaluate(factors: Factor[], ops: BinaryOp[]): Rational {
   );
 }
 
+function gcdBig(a: bigint, b: bigint): bigint {
+  a = a < 0n ? -a : a;
+  b = b < 0n ? -b : b;
+  while (b) [a, b] = [b, a % b];
+  return a;
+}
+
+/** Smallest integer ≥ a / b, for a ≥ 0 and b > 0. */
+function ceilDiv(a: bigint, b: bigint): bigint {
+  return (a + b - 1n) / b;
+}
+
+/** Numbers with only 2 and 5 as prime factors, e.g. 16 or 125. */
+function smoothInRange([lo, hi]: readonly [number, number]): number[] {
+  const out: number[] = [];
+  for (let twos = 1; twos <= hi; twos *= 2) {
+    for (let value = twos; value <= hi; value *= 5) {
+      // A decimal operand of x.0 is skipped, so its divisors skip those too.
+      if (value >= lo && value % 10 !== 0) out.push(value);
+    }
+  }
+  return out;
+}
+
+function divisorsInRange(value: bigint, [lo, hi]: readonly [number, number]): number[] {
+  const n = Number(value);
+  if (!Number.isSafeInteger(n) || n <= 0) return [];
+  const out: number[] = [];
+  for (let i = 1; i * i <= n; i++) {
+    if (n % i !== 0) continue;
+    const pair = n / i;
+    if (i >= lo && i <= hi) out.push(i);
+    if (pair !== i && pair >= lo && pair <= hi) out.push(pair);
+  }
+  return out;
+}
+
+/**
+ * Builds one problem. Divisions are made exact while placing the divisor, so
+ * every operand stays inside the chosen digit range: for `a × b ÷ c` the last
+ * factor is replaced with a multiple of `c` instead of inflating an earlier
+ * one. When a division cannot be exact (e.g. a third `÷` in a row), another
+ * operator is used or the problem stops early rather than showing giant numbers.
+ */
 function generateOnce(s: Settings, rng: Rng): Problem {
+  const [lo, hi] = digitRange(s.digits);
   const factors: Factor[] = [{ value: randomOperand(s, rng) }];
   const ops: BinaryOp[] = [];
   let prev: Op | null = null;
-  // Every operation consumes one more number (an exponent counts as a number).
-  for (let i = 1; i < s.terms; i++) {
-    // No stacked powers (3^2^3) and no powers as divisors (÷ 58²).
-    const choices = s.ops.filter((op) => !(op === "^" && (prev === "^" || prev === "÷")));
-    if (choices.length === 0) break;
-    const op = pick(rng, choices);
-    if (op === "^") {
-      // Cubes only for small bases — 37³ is not mental maths.
-      const base = factors[factors.length - 1];
-      const small = base.value.n <= 12n && base.value.d <= 12n;
-      base.exp = small ? randInt(rng, 2, 3) : 2;
-    } else {
-      ops.push(op);
-      factors.push({ value: randomOperand(s, rng) });
-    }
-    prev = op;
+
+  /** Index of the first factor in the current multiplicative term. */
+  const termStart = () => {
+    let i = factors.length - 1;
+    while (i > 0 && (ops[i - 1] === "×" || ops[i - 1] === "÷")) i--;
+    return i;
+  };
+  const termValue = () => evaluate(factors.slice(termStart()), ops.slice(termStart()));
+  const addFactor = (op: BinaryOp, value: Rational) => {
+    ops.push(op);
+    factors.push({ value });
+  };
+
+  function tryPower() {
+    const base = factors[factors.length - 1];
+    // Cubes only for small bases — 37³ is not mental maths.
+    const small = base.value.n <= 12n && base.value.d <= 12n;
+    base.exp = small ? randInt(rng, 2, 3) : 2;
+    return true;
   }
 
-  // Integer and decimal answers must come out exact, so for each division,
-  // scale an earlier multiplied factor in the same product by the divisor:
-  // 6 × 4 ÷ 3 becomes (6·3) × 4 ÷ 3 = 18 × 4 ÷ 3.
-  if (s.numberType !== "fraction") {
-    ops.forEach((op, i) => {
-      if (op !== "÷") return;
-      const divisor = factorValue(factors[i + 1]);
-      for (let j = i; j >= 0; j--) {
-        const joinedBy = j === 0 ? null : ops[j - 1];
-        const multiplied = joinedBy === null || joinedBy === "×" || joinedBy === "+" || joinedBy === "-";
-        if (multiplied && !factors[j].exp) {
-          factors[j].value = mul(factors[j].value, divisor);
-          return;
+  function tryIntegerDivision() {
+    const lastIndex = factors.length - 1;
+    const last = factors[lastIndex];
+    const term = termValue();
+    if (prev !== "÷") {
+      // The last factor is a numerator: replace it with a multiple of the
+      // divisor so the quotient is exact without leaving the digit range.
+      const coef = div(term, last.value);
+      // Prefer a quotient above 1; a×a÷a style questions are not interesting.
+      let trivial: { divisor: bigint; k: bigint } | null = null;
+      for (let attempt = 0; attempt < 30; attempt++) {
+        const divisor = BigInt(randInt(rng, lo, hi));
+        const step = (coef.d * divisor) / gcdBig(coef.n, coef.d * divisor);
+        const kLo = ceilDiv(BigInt(lo), step);
+        const kHi = BigInt(hi) / step;
+        if (kLo > kHi) continue;
+        if (kHi < 2n) {
+          if (!trivial) trivial = { divisor, k: kLo };
+          continue;
         }
-        // Reached the start of this product without a usable factor.
-        if (joinedBy !== "×" && joinedBy !== "÷") break;
+        const minK = kLo > 2n ? kLo : 2n;
+        const k = minK + BigInt(Math.floor(rng() * Number(kHi - minK + 1n)));
+        last.value = rat(step * k);
+        addFactor("÷", rat(divisor));
+        return true;
       }
-      ops[i] = "×";
-    });
+      if (!trivial) return false;
+      last.value = rat((coef.d * trivial.divisor * trivial.k) / gcdBig(coef.n, coef.d * trivial.divisor));
+      addFactor("÷", rat(trivial.divisor));
+      return true;
+    }
+    // Dividing again: the divisor must divide the running term exactly.
+    const divisors = divisorsInRange(term.n, [lo, hi]);
+    if (divisors.length === 0) return false;
+    const proper = divisors.filter((d) => BigInt(d) < term.n);
+    const divisor = pick(rng, proper.length ? proper : divisors);
+    addFactor("÷", rat(divisor));
+    return true;
+  }
+
+  function tryApply(op: Op) {
+    if (op === "^") return tryPower();
+    if (op === "÷") {
+      if (s.numberType === "fraction") {
+        addFactor("÷", randomOperand(s, rng));
+        return true;
+      }
+      if (s.numberType === "decimal") {
+        // Divisors with only 2 and 5 as prime factors keep the answer decimal.
+        const divisors = smoothInRange([lo, hi]);
+        if (divisors.length === 0) return false;
+        addFactor("÷", rat(pick(rng, divisors), 10));
+        return true;
+      }
+      return tryIntegerDivision();
+    }
+    addFactor(op, randomOperand(s, rng));
+    return true;
+  }
+
+  // Every operation consumes one more number (an exponent counts as a number).
+  for (let i = 1; i < s.terms; i++) {
+    // No stacked powers (3^2^3), no powers as divisors (÷ 58²) and no division
+    // straight after a power (the base would no longer scale linearly).
+    const choices = s.ops.filter(
+      (op) => !(op === "^" && (prev === "^" || prev === "÷")) && !(op === "÷" && prev === "^"),
+    );
+    if (choices.length === 0) break;
+    let applied = false;
+    for (const op of shuffle(choices, rng)) {
+      if (tryApply(op)) {
+        prev = op;
+        applied = true;
+        break;
+      }
+    }
+    if (!applied) break;
   }
 
   return { factors, ops, answer: evaluate(factors, ops) };
+}
+
+/**
+ * Makes a negative answer non-negative. When the first term is a lone number
+ * the exact deficit is added to it; otherwise the first factor is scaled by an
+ * integer, which keeps every division in that term exact.
+ */
+function makeNonNegative(factors: Factor[], ops: BinaryOp[]) {
+  const answer = evaluate(factors, ops);
+  if (!isNegative(answer)) return;
+  const deficit = rat(-answer.n, answer.d);
+  const firstIsLone = !factors[0].exp && (ops[0] === undefined || ops[0] === "+" || ops[0] === "-");
+  if (firstIsLone) {
+    factors[0].value = add(factors[0].value, deficit);
+    return;
+  }
+  const saved = factors[0].value;
+  const scaled = (m: bigint) => {
+    factors[0].value = mul(saved, rat(m));
+    return evaluate(factors, ops);
+  };
+  let lo = 1n;
+  let hi = 2n;
+  while (isNegative(scaled(hi))) {
+    lo = hi;
+    hi *= 2n;
+  }
+  while (hi - lo > 1n) {
+    const mid = (lo + hi) / 2n;
+    if (isNegative(scaled(mid))) lo = mid;
+    else hi = mid;
+  }
+  scaled(hi);
 }
 
 export function generateProblem(s: Settings, rng: Rng = Math.random): Problem {
@@ -165,13 +304,9 @@ export function generateProblem(s: Settings, rng: Rng = Math.random): Problem {
     problem = generateOnce(s, rng);
   }
   // Still negative (e.g. a long run of subtractions): enlarge the first
-  // number so the answer becomes a positive operand-sized number.
-  const first = problem.factors[0];
-  const firstStandsAlone = !first.exp && (problem.ops[0] === undefined || problem.ops[0] === "+" || problem.ops[0] === "-");
-  if (!s.allowNegative && isNegative(problem.answer) && firstStandsAlone) {
-    first.value = add(first.value, sub(randomOperand(s, rng), problem.answer));
-    problem.answer = evaluate(problem.factors, problem.ops);
-  }
+  // number so the answer becomes positive.
+  if (!s.allowNegative) makeNonNegative(problem.factors, problem.ops);
+  problem.answer = evaluate(problem.factors, problem.ops);
   return problem;
 }
 

@@ -37,6 +37,10 @@ const LIVES = 3;
 // Distance between consecutive objects in one half.
 const GAP_MIN = 150;
 const GAP_RANGE = 120;
+// Vertical reach of a hit, measured centre to centre. Coins stay generous so they
+// are never missed; squares need a deeper overlap before they count as a crash.
+const COIN_REACH = 45;
+const BLOCK_REACH = 28;
 
 type Hand = "left" | "right";
 type Lane = 0 | 1;
@@ -189,7 +193,7 @@ export function TwinLanesGame() {
       };
       w.things = w.things.filter((t) => {
         t.y += w.speed * dt;
-        if (t.lane === w.cars[t.hand] && Math.abs(t.y - CAR_Y) < 45) {
+        if (t.lane === w.cars[t.hand] && Math.abs(t.y - CAR_Y) < (t.kind === "coin" ? COIN_REACH : BLOCK_REACH)) {
           if (t.kind === "coin") w.caught[t.hand] += 1;
           else hurt(t.hand);
           return false;

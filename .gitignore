@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# pnpm store relocated into the workspace for sandboxed installs
+.pnpm-store/

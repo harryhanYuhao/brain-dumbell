@@ -1,0 +1,78 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ReactionGame } from "../../app/reaction/ReactionGame";
+
+let now = 0;
+
+beforeEach(() => {
+  now = 0;
+  vi.spyOn(performance, "now").mockImplementation(() => now);
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+  vi.spyOn(Math, "random").mockReturnValue(0); // delay is always MIN_DELAY_MS
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+const press = (init: Partial<KeyboardEventInit> = {}) =>
+  fireEvent.keyDown(document.body, { key: " ", ...init });
+
+function advance(ms: number) {
+  now += ms;
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+}
+
+describe("ReactionGame", () => {
+  it("starts when Space is pressed with nothing focused", () => {
+    render(<ReactionGame />);
+    expect(screen.getByText("Click to start")).toBeInTheDocument();
+
+    press();
+
+    expect(screen.getByText("Wait for red…")).toBeInTheDocument();
+  });
+
+  it("ignores Space combined with a modifier", () => {
+    render(<ReactionGame />);
+    press({ ctrlKey: true });
+    expect(screen.getByText("Click to start")).toBeInTheDocument();
+  });
+
+  it("shows the go signal after the delay and times the press", () => {
+    render(<ReactionGame />);
+    press();
+    advance(1500);
+
+    expect(screen.getByText("CLICK!")).toBeInTheDocument();
+
+    now += 240;
+    press();
+
+    expect(document.body).toHaveTextContent("240 ms");
+    expect(document.body).toHaveTextContent(/round 2/i);
+  });
+
+  it("plays five rounds and reports the average", () => {
+    render(<ReactionGame />);
+    press(); // round 1
+    advance(1500);
+
+    for (let round = 0; round < 5; round++) {
+      expect(screen.getByText("CLICK!")).toBeInTheDocument();
+      now += 200 + round;
+      press();
+      if (round < 4) {
+        press(); // start the next round from the result panel
+        advance(1500);
+      }
+    }
+
+    expect(screen.getByText(/average reaction time/i)).toBeInTheDocument();
+    expect(screen.getByText("202")).toBeInTheDocument();
+    expect(screen.getByText("Fastest").nextElementSibling).toHaveTextContent("200 ms");
+    expect(screen.getByText("Slowest").nextElementSibling).toHaveTextContent("204 ms");
+  });
+});

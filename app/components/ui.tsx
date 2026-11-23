@@ -26,6 +26,7 @@ export function PrimaryButton({
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       className="rounded-full bg-accent px-8 py-3 font-semibold text-white transition hover:opacity-90 active:scale-95"
     >

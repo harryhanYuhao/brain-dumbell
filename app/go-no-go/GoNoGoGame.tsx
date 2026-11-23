@@ -127,6 +127,7 @@ export function GoNoGoGame() {
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.key === "Escape") return setPhase("idle");
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === " " && !e.repeat) {
       e.preventDefault();
       press(e.timeStamp);

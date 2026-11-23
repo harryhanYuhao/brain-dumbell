@@ -161,7 +161,8 @@ export function NBackGame() {
       const key = bestKey(round.settings);
       const previous = readNumber(key) ?? 0;
       if (accuracy > previous) writeNumber(key, accuracy);
-      setBest({ accuracy: Math.max(accuracy, previous), isNew: accuracy > previous });
+      const score = Math.max(accuracy, previous);
+      setBest(score > 0 ? { accuracy: score, isNew: accuracy > previous } : null);
       setPhase("done");
       return;
     }
@@ -183,7 +184,9 @@ export function NBackGame() {
   }, [phase, round, index]);
 
   useEffect(() => {
-    if (phase !== "playing") window.speechSynthesis?.cancel();
+    if (phase !== "playing") return;
+    // Leaving the round (or the page) must stop any queued letter.
+    return () => window.speechSynthesis?.cancel();
   }, [phase]);
 
   function respond(channel: Channel) {
@@ -197,7 +200,7 @@ export function NBackGame() {
   }
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (e.repeat) return;
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const key = e.key.toLowerCase();
     if (key === "a") respond("position");
     if (key === "l") respond("sound");
@@ -349,6 +352,12 @@ export function NBackGame() {
               type="button"
               onPointerDown={(e) => {
                 if (e.button === 0) respond(c);
+              }}
+              onKeyDown={(e) => {
+                if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+                  e.preventDefault();
+                  respond(c);
+                }
               }}
               disabled={index < 0}
               className={`flex touch-manipulation select-none flex-col items-center rounded-xl border-2 py-4 font-semibold transition-colors disabled:opacity-50 ${

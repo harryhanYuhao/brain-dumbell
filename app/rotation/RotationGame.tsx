@@ -95,14 +95,22 @@ function makeTrial(s: Settings, rng: Rng = Math.random): Trial {
   };
 }
 
+/** Centre and half-side of a square that fits the shape at any angle. */
+export function shapeBounds(cells: Cell[]) {
+  const xs = cells.map((c) => c[0]);
+  const ys = cells.map((c) => c[1]);
+  const minX = Math.min(...xs);
+  const minY = Math.min(...ys);
+  const cx = (minX + Math.max(...xs) + 1) / 2;
+  const cy = (minY + Math.max(...ys) + 1) / 2;
+  // Cells fill the bounding box, so its corners are the farthest points.
+  const r = Math.hypot(Math.max(...xs) + 1 - minX, Math.max(...ys) + 1 - minY) / 2 + 0.3;
+  return { cx, cy, r };
+}
+
 function Shape({ cells, deg, flipped }: { cells: Cell[]; deg: number; flipped?: boolean }) {
   const shown = flipped ? mirror(cells) : cells;
-  const xs = shown.map((c) => c[0]);
-  const ys = shown.map((c) => c[1]);
-  const cx = (Math.min(...xs) + Math.max(...xs) + 1) / 2;
-  const cy = (Math.min(...ys) + Math.max(...ys) + 1) / 2;
-  // Square view big enough for the shape at any angle.
-  const r = Math.max(...shown.flatMap(([x, y]) => [Math.hypot(x - cx, y - cy), Math.hypot(x + 1 - cx, y + 1 - cy)])) + 0.3;
+  const { cx, cy, r } = shapeBounds(shown);
   return (
     <svg viewBox={`${cx - r} ${cy - r} ${2 * r} ${2 * r}`} className="aspect-square w-full max-w-56" aria-hidden>
       <g transform={`rotate(${deg} ${cx} ${cy})`}>
@@ -135,10 +143,6 @@ export function RotationGame() {
   const resultsRef = useRef<Result[]>([]);
 
   useEffect(() => {
-    if (trial) shownAt.current = performance.now();
-  }, [trial]);
-
-  useEffect(() => {
     if (!flash) return;
     const id = setTimeout(() => setFlash(null), 250);
     return () => clearTimeout(id);
@@ -166,6 +170,7 @@ export function RotationGame() {
     setFlash(null);
     setBest(null);
     setRemaining(settings.durationSec * 1000);
+    shownAt.current = performance.now();
     setTrial(makeTrial(settings));
     setPhase("playing");
   }
@@ -176,11 +181,12 @@ export function RotationGame() {
     resultsRef.current = [...resultsRef.current, result];
     setResults(resultsRef.current);
     setFlash({ ok: result.correct, id: resultsRef.current.length });
+    shownAt.current = performance.now();
     setTrial(makeTrial(round));
   }
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (e.repeat) return;
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "Escape") setPhase("idle");
     else if (e.key === "ArrowLeft" || e.key === "f") answer("same", e.timeStamp);
     else if (e.key === "ArrowRight" || e.key === "j") answer("mirror", e.timeStamp);

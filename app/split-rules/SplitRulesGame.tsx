@@ -109,16 +109,13 @@ export function SplitRulesGame() {
   const shownAt = useRef(0);
   const resultsRef = useRef<Result[]>([]);
 
-  useEffect(() => {
-    if (pair && pair.answers.left === null && pair.answers.right === null) {
-      shownAt.current = performance.now();
-    }
-  }, [pair]);
-
   // Once both cards are answered, show the marks briefly, then deal the next pair.
   useEffect(() => {
     if (phase !== "playing" || !pair || pair.answers.left === null || pair.answers.right === null) return;
-    const id = setTimeout(() => setPair(makePair(round)), 180);
+    const id = setTimeout(() => {
+      shownAt.current = performance.now();
+      setPair(makePair(round));
+    }, 180);
     return () => clearTimeout(id);
   }, [phase, pair, round]);
 
@@ -143,6 +140,7 @@ export function SplitRulesGame() {
     setResults([]);
     setBest(null);
     setRemaining(settings.durationSec * 1000);
+    shownAt.current = performance.now();
     setPair(makePair(settings));
     setPhase("playing");
   }
@@ -164,6 +162,7 @@ export function SplitRulesGame() {
       setPhase("idle");
       return;
     }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const mapped = KEYS[e.code];
     if (!mapped) return;
     e.preventDefault();

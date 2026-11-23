@@ -168,6 +168,7 @@ export function StroopGame() {
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.key === "Escape") return setPhase("idle");
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     // Keys 1–9, then 0 for the tenth colour.
     const index = e.key === "0" ? 9 : Number(e.key) - 1;
     if (e.repeat || !Number.isInteger(index) || index < 0 || index >= round.colors) return;
@@ -226,6 +227,11 @@ export function StroopGame() {
           </div>
           <div className="flex flex-col items-center gap-2 rounded-xl bg-background px-4 py-6 text-center">
             <span className="text-xs uppercase tracking-wider text-muted">Example</span>
+            {settings.mode === "switch" && (
+              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-accent">
+                Cue: INK
+              </span>
+            )}
             <span
               className="text-5xl font-black tracking-wide"
               style={{ color: "var(--stroop-blue)" }}
@@ -233,8 +239,17 @@ export function StroopGame() {
               {settings.mode === "benchmark" ? "BLUE" : "RED"}
             </span>
             <span className="text-sm text-muted">
-              The answer is <strong className="text-foreground">Blue</strong>
-              {settings.mode === "benchmark" ? "." : ": the ink, not the word."}
+              {settings.mode === "switch" ? (
+                <>
+                  The cue decides: <strong className="text-foreground">INK</strong> → Blue,{" "}
+                  <strong className="text-foreground">WORD</strong> → Red.
+                </>
+              ) : (
+                <>
+                  The answer is <strong className="text-foreground">Blue</strong>
+                  {settings.mode === "benchmark" ? "." : ": the ink, not the word."}
+                </>
+              )}
             </span>
           </div>
           <div className="flex justify-center">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Card, PrimaryButton, Stat } from "../components/ui";
 
 const ROUNDS = 5;
@@ -59,6 +59,21 @@ export function ReactionGame() {
         break;
     }
   }
+
+  const onWindowKey = useEffectEvent((e: KeyboardEvent) => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key !== " " && e.key !== "Enter") return;
+    const target = e.target as Element | null;
+    // Other controls (the panel, header menu) handle their own keys.
+    if (target?.closest?.("button, a, input, textarea, select")) return;
+    e.preventDefault();
+    press();
+  });
+
+  useEffect(() => {
+    window.addEventListener("keydown", onWindowKey);
+    return () => window.removeEventListener("keydown", onWindowKey);
+  }, []);
 
   if (phase === "done") {
     const average = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
@@ -129,7 +144,7 @@ export function ReactionGame() {
           if (e.button === 0) press();
         }}
         onKeyDown={(e) => {
-          if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+          if ((e.key === " " || e.key === "Enter") && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
             e.preventDefault();
             press();
           }

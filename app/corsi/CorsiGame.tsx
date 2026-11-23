@@ -182,7 +182,8 @@ export function CorsiGame() {
     const key = bestKey(round);
     const previous = readNumber(key) ?? 0;
     if (score > previous) writeNumber(key, score);
-    setBest({ span: Math.max(score, previous), isNew: score > previous });
+    const bestSpan = Math.max(score, previous);
+    setBest(bestSpan > 0 ? { span: bestSpan, isNew: score > previous } : null);
     setLongest(score);
     setPhase("done");
   }

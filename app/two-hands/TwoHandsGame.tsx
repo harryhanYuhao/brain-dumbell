@@ -138,12 +138,6 @@ export function TwoHandsGame() {
   const resultsRef = useRef<Result[]>([]);
 
   useEffect(() => {
-    if (pair && pair.left.doneAt === null && pair.right.doneAt === null) {
-      shownAt.current = performance.now();
-    }
-  }, [pair]);
-
-  useEffect(() => {
     if (!miss) return;
     const id = setTimeout(() => setMiss(null), 250);
     return () => clearTimeout(id);
@@ -172,6 +166,7 @@ export function TwoHandsGame() {
     setMiss(null);
     setBest(null);
     setRemaining(settings.durationSec * 1000);
+    shownAt.current = performance.now();
     setPair(makePair());
     setPhase("playing");
   }
@@ -191,6 +186,7 @@ export function TwoHandsGame() {
     if (next.left.doneAt !== null && next.right.doneAt !== null) {
       resultsRef.current = [...resultsRef.current, { left: next.left.doneAt, right: next.right.doneAt }];
       setResults(resultsRef.current);
+      shownAt.current = performance.now();
       setPair(makePair());
     } else {
       setPair(next);
@@ -202,6 +198,7 @@ export function TwoHandsGame() {
       setPhase("idle");
       return;
     }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const mapped = KEYS[e.code];
     if (!mapped) return;
     e.preventDefault(); // Stop the arrow keys from scrolling the page.

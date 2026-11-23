@@ -66,7 +66,9 @@ export function createStoredValue<T>(
 export function readNumber(key: string): number | null {
   try {
     const raw = localStorage.getItem(key);
-    return raw === null || Number.isNaN(Number(raw)) ? null : Number(raw);
+    if (raw === null || raw.trim() === "") return null;
+    const value = Number(raw);
+    return Number.isNaN(value) ? null : value;
   } catch {
     return null;
   }

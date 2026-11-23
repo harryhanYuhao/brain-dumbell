@@ -83,12 +83,6 @@ export function ChordsGame() {
   const resultsRef = useRef<Result[]>([]);
 
   useEffect(() => {
-    if (chord && chord.pressedAt.left === null && chord.pressedAt.right === null) {
-      shownAt.current = performance.now();
-    }
-  }, [chord]);
-
-  useEffect(() => {
     if (phase !== "playing") return;
     const endAt = performance.now() + round.durationSec * 1000;
     const id = setInterval(() => {
@@ -111,6 +105,7 @@ export function ChordsGame() {
     setFeedback(null);
     setBest(null);
     setRemaining(settings.durationSec * 1000);
+    shownAt.current = performance.now();
     setChord(makeChord());
     setPhase("playing");
   }
@@ -123,6 +118,7 @@ export function ChordsGame() {
       // A wrong letter spoils the chord: start it again from scratch.
       setErrors((n) => n + 1);
       setFeedback({ text: `Wrong key: ${letter.toUpperCase()}`, ok: false, id: at });
+      shownAt.current = performance.now();
       setChord({ ...chord, pressedAt: { left: null, right: null } });
       return;
     }
@@ -146,6 +142,7 @@ export function ChordsGame() {
       ok: inSync,
       id: at,
     });
+    shownAt.current = performance.now();
     setChord(makeChord(chord));
   }
 

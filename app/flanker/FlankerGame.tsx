@@ -130,10 +130,11 @@ export function FlankerGame() {
   }
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (e.repeat) return;
-    if (e.key === "Escape") setPhase("idle");
-    else if (e.key === "ArrowLeft" || e.key === "f") answer("left", e.timeStamp);
-    else if (e.key === "ArrowRight" || e.key === "j") answer("right", e.timeStamp);
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    const key = e.key.toLowerCase();
+    if (key === "escape") setPhase("idle");
+    else if (e.key === "ArrowLeft" || key === "f") answer("left", e.timeStamp);
+    else if (e.key === "ArrowRight" || key === "j") answer("right", e.timeStamp);
   });
 
   useEffect(() => {

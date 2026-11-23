@@ -94,7 +94,8 @@ export function PatternMemoryGame() {
   }
 
   function finish() {
-    setBest(recordBest(bestKey(round), level - 1));
+    const recorded = recordBest(bestKey(round), level - 1);
+    setBest(recorded.isNew || recorded.value > 0 ? recorded : null);
     setPhase("done");
   }
 
@@ -237,6 +238,12 @@ export function PatternMemoryGame() {
                 disabled={phase !== "input"}
                 onPointerDown={(e) => {
                   if (e.button === 0) tap(i);
+                }}
+                onKeyDown={(e) => {
+                  if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+                    e.preventDefault();
+                    tap(i);
+                  }
                 }}
                 className={`touch-manipulation rounded-lg border-2 transition-colors duration-150 ${
                   wrong.has(i)

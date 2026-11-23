@@ -135,8 +135,16 @@ export function PolyrhythmGame() {
   const beatsRef = useRef<Beats>({ left: [], right: [] });
 
   const stopAudio = () => {
-    audio.current?.out.disconnect();
+    const current = audio.current;
     audio.current = null;
+    if (!current) return;
+    current.out.disconnect();
+    // Browsers cap live AudioContexts (~6), so close it or the next Start fails.
+    try {
+      void current.ctx.close();
+    } catch {
+      // Already closed or unsupported.
+    }
   };
 
   useEffect(() => stopAudio, []);
@@ -182,7 +190,18 @@ export function PolyrhythmGame() {
       }
     }
 
-    setRound({ ...settings, counts, cycleMs, t0: performance.now() + leadMs + COUNT_IN * cycleMs });
+    // Clicks are scheduled on the audio clock but heard after the output
+    // latency, so score against when the beat reaches the ears.
+    const latencyMs =
+      (((ctx as AudioContext & { baseLatency?: number }).baseLatency ?? 0) +
+        ((ctx as AudioContext & { outputLatency?: number }).outputLatency ?? 0)) *
+      1000;
+    setRound({
+      ...settings,
+      counts,
+      cycleMs,
+      t0: performance.now() + leadMs + COUNT_IN * cycleMs + latencyMs,
+    });
     beatsRef.current = {
       left: Array(counts.left * CYCLES).fill(null),
       right: Array(counts.right * CYCLES).fill(null),
@@ -208,18 +227,18 @@ export function PolyrhythmGame() {
     if (index < 0) return; // Tapping along with the count-in is fine.
     const error = at - (round.t0 + index * interval);
     setLastTap((t) => ({ ...t, [hand]: error }));
-    if (index >= beats[hand].length || beats[hand][index] !== null) {
+    const b = beatsRef.current;
+    if (index >= b[hand].length || b[hand][index] !== null) {
       setExtra((n) => n + 1);
       return;
     }
-    const b = beatsRef.current;
     beatsRef.current = { ...b, [hand]: b[hand].map((e, i) => (i === index ? error : e)) };
     setBeats(beatsRef.current);
   }
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.key === "Escape") exit();
-    else if (e.repeat) return;
+    else if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     else if (e.code === "KeyF") tap("left", e.timeStamp);
     else if (e.code === "KeyJ") tap("right", e.timeStamp);
   });

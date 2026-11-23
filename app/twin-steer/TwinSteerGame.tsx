@@ -107,7 +107,7 @@ const snapshot = (w: World): World => ({
   collected: { ...w.collected },
 });
 
-function Pad({ hand, held }: { hand: Hand; held: RefObject<Set<string>> }) {
+function Pad({ hand, pads }: { hand: Hand; pads: RefObject<Set<string>> }) {
   const code = (d: Dir) => Object.keys(KEYS).find((k) => KEYS[k][0] === hand && KEYS[k][1] === d)!;
   const cell = (d: Dir, area: string) => (
     <button
@@ -115,10 +115,10 @@ function Pad({ hand, held }: { hand: Hand; held: RefObject<Set<string>> }) {
       type="button"
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
-        held.current.add(code(d));
+        pads.current.add(code(d));
       }}
-      onPointerUp={() => held.current.delete(code(d))}
-      onPointerCancel={() => held.current.delete(code(d))}
+      onPointerUp={() => pads.current.delete(code(d))}
+      onPointerCancel={() => pads.current.delete(code(d))}
       style={{ gridArea: area }}
       className={`flex touch-none select-none items-center justify-center rounded-lg border border-border bg-surface py-2 font-mono text-sm font-semibold active:bg-accent-soft ${COLOR[hand]}`}
     >
@@ -146,20 +146,26 @@ export function TwinSteerGame() {
   const [best, setBest] = useState<{ value: number; isNew: boolean } | null>(null);
   // Set by start(); the loop only runs while playing, so it is never read before then.
   const world = useRef<World>(null!);
-  // Codes of keys (or on-screen pad buttons) held down right now.
-  const held = useRef(new Set<string>());
+  // Keyboard and on-screen pads are tracked separately: releasing one must not
+  // cancel the other when they hold the same direction.
+  const keys = useRef(new Set<string>());
+  const pads = useRef(new Set<string>());
 
   useEffect(() => {
     if (phase !== "playing") return;
-    const keys = held.current;
+    const heldKeys = keys.current;
+    const heldPads = pads.current;
     const down = (e: KeyboardEvent) => {
       if (e.key === "Escape") setPhase("idle");
       if (!KEYS[e.code]) return;
       e.preventDefault();
-      keys.add(e.code);
+      heldKeys.add(e.code);
     };
-    const up = (e: KeyboardEvent) => keys.delete(e.code);
-    const clear = () => keys.clear();
+    const up = (e: KeyboardEvent) => heldKeys.delete(e.code);
+    const clear = () => {
+      heldKeys.clear();
+      heldPads.clear();
+    };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     window.addEventListener("blur", clear);
@@ -167,7 +173,7 @@ export function TwinSteerGame() {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", clear);
-      keys.clear();
+      clear();
     };
   }, [phase]);
 
@@ -184,7 +190,7 @@ export function TwinSteerGame() {
       if (w.stunned === 0) {
         for (const hand of HANDS) {
           const v = { x: 0, y: 0 };
-          for (const code of held.current) {
+          for (const code of new Set([...keys.current, ...pads.current])) {
             const [h, d] = KEYS[code];
             if (h !== hand) continue;
             v.x += STEP[d].x;
@@ -347,8 +353,8 @@ export function TwinSteerGame() {
           ))}
         </svg>
         <div className="flex justify-between gap-4">
-          <Pad hand="left" held={held} />
-          <Pad hand="right" held={held} />
+          <Pad hand="left" pads={pads} />
+          <Pad hand="right" pads={pads} />
         </div>
         <p className="text-center text-xs text-muted">
           Hold W A S D (red) and ← ↑ ↓ → (blue) together · Esc to exit

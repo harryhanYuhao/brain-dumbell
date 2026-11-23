@@ -9,7 +9,7 @@ export default function ReactionPage() {
     <div className="flex flex-col gap-8">
       <ExerciseHeader
         title="Reaction Time"
-        instructions="The panel starts green. After a random delay it turns red — click (or press Space) as fast as you can. Click while it's still green and the round is restarted. Five rounds, then you'll see your average."
+        instructions="The panel starts green. After a random delay it turns red — click (or press Space) as fast as you can. Click while it's still green and that round doesn't count — click again to retry it. Five rounds, then you'll see your average."
       />
       <ReactionGame />
     </div>

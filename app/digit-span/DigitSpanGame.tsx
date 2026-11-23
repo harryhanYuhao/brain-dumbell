@@ -114,7 +114,8 @@ export function DigitSpanGame() {
   }
 
   function finish(score: number) {
-    setBest(recordBest(bestKey(round), score));
+    const recorded = recordBest(bestKey(round), score);
+    setBest(recorded.isNew || recorded.value > 0 ? recorded : null);
     setLongest(score);
     setPhase("done");
   }
@@ -135,6 +136,7 @@ export function DigitSpanGame() {
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.key === "Escape") return setPhase("idle");
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (phase !== "input") return;
     if (/^[0-9]$/.test(e.key)) press(Number(e.key));
     else if (e.key === "Backspace") setEntry(entry.slice(0, -1));

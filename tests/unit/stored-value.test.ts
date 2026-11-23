@@ -1,0 +1,163 @@
+import { act, renderHook } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import {
+  asRecord,
+  createStoredValue,
+  pickBool,
+  pickInt,
+  pickOne,
+  readNumber,
+  recordBest,
+  writeNumber,
+} from "../../app/lib/stored-value";
+
+describe("readNumber / writeNumber", () => {
+  it("round-trips a number", () => {
+    writeNumber("best", 42);
+    expect(readNumber("best")).toBe(42);
+    writeNumber("best", -3.5);
+    expect(readNumber("best")).toBe(-3.5);
+  });
+
+  it("returns null for missing or unreadable values", () => {
+    expect(readNumber("missing")).toBeNull();
+    localStorage.setItem("junk", "abc");
+    expect(readNumber("junk")).toBeNull();
+    localStorage.setItem("empty", "");
+    expect(readNumber("empty")).toBeNull();
+  });
+
+  it("survives unavailable storage", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    expect(readNumber("anything")).toBeNull();
+    expect(() => writeNumber("anything", 1)).not.toThrow();
+  });
+});
+
+describe("recordBest", () => {
+  it("keeps the highest score", () => {
+    expect(recordBest("high", 5)).toEqual({ value: 5, isNew: true });
+    expect(recordBest("high", 3)).toEqual({ value: 5, isNew: false });
+    expect(recordBest("high", 7)).toEqual({ value: 7, isNew: true });
+  });
+
+  it("keeps the lowest score when lower is better", () => {
+    expect(recordBest("low", 300, true)).toEqual({ value: 300, isNew: true });
+    expect(recordBest("low", 400, true)).toEqual({ value: 300, isNew: false });
+    expect(recordBest("low", 250, true)).toEqual({ value: 250, isNew: true });
+  });
+
+  it("does not treat a first zero as a new best for higher-is-better scores", () => {
+    expect(recordBest("zero", 0)).toEqual({ value: 0, isNew: false });
+    expect(readNumber("zero")).toBeNull();
+  });
+
+  it("reads a corrupted best as no best at all", () => {
+    localStorage.setItem("corrupt", "");
+    expect(recordBest("corrupt", 10)).toEqual({ value: 10, isNew: true });
+  });
+});
+
+describe("createStoredValue", () => {
+  it("returns the fallback until something is saved", () => {
+    const store = createStoredValue("settings:a", { size: 4 }, asRecord);
+    const { result } = renderHook(() => store.useValue());
+    expect(result.current).toEqual({ size: 4 });
+  });
+
+  it("re-renders every subscriber on save and persists the value", () => {
+    let sanitized: unknown = null;
+    const store = createStoredValue("settings:b", { size: 4 }, (raw) => {
+      sanitized = raw;
+      return raw as { size: number };
+    });
+    const first = renderHook(() => store.useValue());
+    const second = renderHook(() => store.useValue());
+
+    act(() => store.save({ size: 6 }));
+
+    expect(first.result.current).toEqual({ size: 6 });
+    expect(second.result.current).toEqual({ size: 6 });
+    expect(sanitized).toEqual({ size: 6 });
+    expect(JSON.parse(localStorage.getItem("settings:b")!)).toEqual({ size: 6 });
+  });
+
+  it("sanitizes values already in storage", () => {
+    localStorage.setItem("settings:c", JSON.stringify({ size: 99, extra: true }));
+    const store = createStoredValue("settings:c", { size: 4 }, (raw) => {
+      const record = asRecord(raw);
+      return { size: pickInt(record.size, [3, 9], 4) };
+    });
+    const { result } = renderHook(() => store.useValue());
+    expect(result.current).toEqual({ size: 9 });
+  });
+
+  it("falls back when stored JSON is corrupt", () => {
+    localStorage.setItem("settings:d", "{not json");
+    const store = createStoredValue("settings:d", { size: 4 }, asRecord);
+    const { result } = renderHook(() => store.useValue());
+    expect(result.current).toEqual({ size: 4 });
+  });
+
+  it("keeps working when localStorage throws", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    const store = createStoredValue("settings:e", { size: 4 }, asRecord);
+    const { result } = renderHook(() => store.useValue());
+
+    act(() => store.save({ size: 8 }));
+
+    expect(result.current).toEqual({ size: 8 });
+    expect(setItem).toHaveBeenCalled();
+  });
+
+  it("reacts to a storage event from another tab", () => {
+    const store = createStoredValue("settings:f", { size: 4 }, asRecord);
+    const { result } = renderHook(() => store.useValue());
+
+    act(() => {
+      localStorage.setItem("settings:f", JSON.stringify({ size: 7 }));
+      window.dispatchEvent(new StorageEvent("storage", { key: "settings:f" }));
+    });
+
+    expect(result.current).toEqual({ size: 7 });
+  });
+});
+
+describe("sanitizing helpers", () => {
+  it("pickInt only accepts integers and clamps them", () => {
+    expect(pickInt(5, [1, 6], 2)).toBe(5);
+    expect(pickInt(0, [1, 6], 2)).toBe(1);
+    expect(pickInt(99, [1, 6], 2)).toBe(6);
+    expect(pickInt(2.5, [1, 6], 2)).toBe(2);
+    expect(pickInt("3", [1, 6], 2)).toBe(2);
+    expect(pickInt(NaN, [1, 6], 2)).toBe(2);
+    expect(pickInt(undefined, [1, 6], 2)).toBe(2);
+  });
+
+  it("pickOne only accepts known options", () => {
+    expect(pickOne("dark", ["light", "dark"], "light")).toBe("dark");
+    expect(pickOne("blue", ["light", "dark"], "light")).toBe("light");
+    expect(pickOne(20, [10, 20], 10)).toBe(20);
+    expect(pickOne(null, [10, 20], 10)).toBe(10);
+  });
+
+  it("pickBool only accepts booleans", () => {
+    expect(pickBool(true, false)).toBe(true);
+    expect(pickBool("true", true)).toBe(true);
+    expect(pickBool(0, true)).toBe(true);
+  });
+
+  it("asRecord turns anything else into an empty object", () => {
+    expect(asRecord({ a: 1 })).toEqual({ a: 1 });
+    expect(asRecord(null)).toEqual({});
+    expect(asRecord("x")).toEqual({});
+    expect(asRecord(3)).toEqual({});
+  });
+});

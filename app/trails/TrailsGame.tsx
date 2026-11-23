@@ -97,6 +97,7 @@ export function TrailsGame() {
   function tap(i: number, at: number) {
     if (phase !== "playing" || i < done) return;
     if (i !== done) {
+      if (wrong === i) return;
       setErrors(errors + 1);
       setWrong(i);
       return;

@@ -183,6 +183,12 @@ export function PairsGame() {
                 onPointerDown={(e) => {
                   if (e.button === 0) flip(i, e.timeStamp);
                 }}
+                onKeyDown={(e) => {
+                  if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+                    e.preventDefault();
+                    flip(i, e.timeStamp);
+                  }
+                }}
                 className={`grid aspect-square touch-manipulation select-none place-items-center rounded-xl border-2 text-3xl transition-all duration-200 sm:text-4xl ${
                   matched.has(i)
                     ? "border-green-500/50 bg-green-500/10"
