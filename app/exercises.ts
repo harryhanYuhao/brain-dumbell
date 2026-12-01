@@ -48,15 +48,6 @@ export const exercises: Exercise[] = [
     category: "memory",
   },
   {
-    href: "/digit-span",
-    name: "Digit Span",
-    tagline: "Verbal memory span",
-    description:
-      "Digits flash one at a time. Type them back, forwards or in reverse. Each success adds a digit.",
-    icon: "7",
-    category: "memory",
-  },
-  {
     href: "/corsi",
     name: "Corsi Blocks",
     tagline: "Spatial memory span",
