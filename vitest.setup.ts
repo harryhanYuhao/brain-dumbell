@@ -19,7 +19,7 @@ window.addEventListener(
   true,
 );
 
-// jsdom ships no matchMedia; the theme toggle asks for it when no theme is saved.
+// jsdom ships no matchMedia, so stub it for any component that queries it.
 if (!window.matchMedia) {
   window.matchMedia = ((query: string) => ({
     matches: false,

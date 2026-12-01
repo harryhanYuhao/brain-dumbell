@@ -232,7 +232,7 @@ export function GoNoGoGame() {
             if (e.button === 0) press(e.timeStamp);
           }}
           className={`grid h-64 touch-manipulation select-none place-items-center rounded-xl border-2 bg-background transition-colors sm:h-72 ${
-            flash === null ? "border-transparent" : flash ? "border-green-500/60" : "border-red-500/70"
+            flash === null ? "border-transparent" : flash ? "border-success/60" : "border-danger/70"
           }`}
           aria-label="Press for GO"
         >
@@ -249,10 +249,10 @@ export function GoNoGoGame() {
 function Shape({ kind, small }: { kind: Kind; small?: boolean }) {
   const size = small ? "size-14" : "size-36 sm:size-40";
   return kind === "go" ? (
-    <span className={`${size} rounded-full bg-green-500`} />
+    <span className={`${size} rounded-full bg-success`} />
   ) : (
     <span
-      className={`${size} grid place-items-center bg-red-500 font-black tracking-wider text-white ${
+      className={`${size} grid place-items-center bg-danger font-black tracking-wider text-white ${
         small ? "text-xs" : "text-3xl"
       }`}
       style={{ clipPath: "polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%)" }}

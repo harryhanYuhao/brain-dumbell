@@ -278,7 +278,7 @@ export function StroopGame() {
             <p className="text-sm uppercase tracking-widest text-muted">Correct answers</p>
             <p className="text-7xl font-bold tabular-nums">{correct.length}</p>
             {best?.isNew ? (
-              <p className="font-medium text-accent">New personal best! 🎉</p>
+              <p className="font-medium text-accent">New personal best</p>
             ) : (
               best && <p className="text-sm text-muted">Personal best: {best.score}</p>
             )}
@@ -352,7 +352,7 @@ export function StroopGame() {
         <ProgressBar value={remaining / (round.durationSec * 1000)} />
         {trial && (
           <div
-            className={`flex h-48 flex-col items-center justify-center gap-3 rounded-xl border-2 bg-background transition-colors sm:h-56 ${flash === null ? "border-transparent" : flash.ok ? "border-green-500/60" : "border-red-500/70"
+            className={`flex h-48 flex-col items-center justify-center gap-3 rounded-xl border-2 bg-background transition-colors sm:h-56 ${flash === null ? "border-transparent" : flash.ok ? "border-success/60" : "border-danger/70"
               }`}
           >
             {round.mode === "switch" && (

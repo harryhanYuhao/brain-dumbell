@@ -208,7 +208,7 @@ export function TimeSenseGame() {
               <span className="text-6xl font-bold tabular-nums">{last.actual.toFixed(2)}s</span>
               <span
                 className={`text-lg font-semibold ${
-                  Math.abs(errorPct(last)) <= 5 ? "text-green-600 dark:text-green-400" : "text-muted"
+                  Math.abs(errorPct(last)) <= 5 ? "text-success" : "text-muted"
                 }`}
               >
                 {signedPct(errorPct(last))} vs {last.target}s

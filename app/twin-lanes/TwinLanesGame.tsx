@@ -60,7 +60,7 @@ type World = {
 type Phase = "idle" | "playing" | "done";
 
 const HANDS = ["left", "right"] as const;
-const COLOR: Record<Hand, string> = { left: "text-red-500", right: "text-blue-500" };
+const COLOR: Record<Hand, string> = { left: "text-hand-left", right: "text-hand-right" };
 const laneX = (hand: Hand, lane: Lane) => (hand === "left" ? 0 : W / 2) + 50 + lane * 100;
 const randomLane = (): Lane => (Math.random() < 0.5 ? 0 : 1);
 
@@ -260,12 +260,12 @@ export function TwinLanesGame() {
           </Field>
           <div className="grid gap-4 rounded-xl bg-background px-4 py-6 text-sm text-muted sm:grid-cols-2">
             <p>
-              <strong className="text-red-500">Red car</strong> · left hand ·{" "}
+              <strong className="text-hand-left">Red car</strong> · left hand ·{" "}
               <kbd className="rounded border border-border px-1.5 font-mono text-xs text-foreground">A</kbd>{" "}
               <kbd className="rounded border border-border px-1.5 font-mono text-xs text-foreground">D</kbd>
             </p>
             <p>
-              <strong className="text-blue-500">Blue car</strong> · right hand ·{" "}
+              <strong className="text-hand-right">Blue car</strong> · right hand ·{" "}
               <kbd className="rounded border border-border px-1.5 font-mono text-xs text-foreground">←</kbd>{" "}
               <kbd className="rounded border border-border px-1.5 font-mono text-xs text-foreground">→</kbd>
             </p>

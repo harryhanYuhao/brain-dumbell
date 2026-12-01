@@ -265,7 +265,7 @@ export function SymbolDigitGame() {
         <KeyTable mapping={mapping} onPick={answer} />
         <div
           className={`flex h-40 items-center justify-center gap-4 rounded-xl border-2 bg-background transition-colors sm:gap-6 ${
-            flash === null ? "border-transparent" : flash.ok ? "border-green-500/60" : "border-red-500/70"
+            flash === null ? "border-transparent" : flash.ok ? "border-success/60" : "border-danger/70"
           }`}
         >
           {queue.slice(0, PREVIEW + 1).map((g, i) => (

@@ -47,7 +47,7 @@ type Result = { hand: Hand; correct: boolean; rt: number; swapped: boolean };
 type Phase = "idle" | "playing" | "done";
 
 const HANDS = ["left", "right"] as const;
-const COLOR: Record<Hand, string> = { left: "text-red-500", right: "text-blue-500" };
+const COLOR: Record<Hand, string> = { left: "text-hand-left", right: "text-hand-right" };
 const CHOICES: Record<Hand, [string, string]> = { left: ["Odd", "Even"], right: ["Vowel", "Consonant"] };
 const KEY_LABEL: Record<Hand, [string, string]> = { left: ["A", "D"], right: ["←", "→"] };
 const KEYS: Record<string, [Hand, Choice]> = {
@@ -83,14 +83,14 @@ function CardFace({ pair, hand }: { pair: Pair; hand: Hand }) {
   return (
     <div
       className={`relative grid aspect-square w-full max-w-44 place-items-center rounded-2xl border-4 bg-background transition-colors ${
-        answer === null ? "border-current" : answer ? "border-green-500/70" : "border-red-500/80"
+        answer === null ? "border-current" : answer ? "border-success/70" : "border-danger/80"
       } ${COLOR[hand]}`}
     >
       <span className={`font-mono text-7xl font-bold ${answer === null ? "" : "opacity-30"}`}>
         {hand === "left" ? pair.digit : pair.letter}
       </span>
       {answer !== null && (
-        <span className={`absolute text-5xl font-bold ${answer ? "text-green-500" : "text-red-500"}`}>
+        <span className={`absolute text-5xl font-bold ${answer ? "text-success" : "text-danger"}`}>
           {answer ? "✓" : "✗"}
         </span>
       )}

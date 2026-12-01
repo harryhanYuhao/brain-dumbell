@@ -52,8 +52,8 @@ type Beats = Record<Hand, (number | null)[]>;
 
 const HANDS = ["left", "right"] as const;
 const COLOR: Record<Hand, { text: string; bg: string }> = {
-  left: { text: "text-red-500", bg: "bg-red-500" },
-  right: { text: "text-blue-500", bg: "bg-blue-500" },
+  left: { text: "text-hand-left", bg: "bg-hand-left" },
+  right: { text: "text-hand-right", bg: "bg-hand-right" },
 };
 
 function parse(rhythm: Settings["rhythm"]): Record<Hand, number> {
@@ -294,8 +294,8 @@ export function PolyrhythmGame() {
           </div>
           <p className="rounded-xl bg-background px-4 py-5 text-center text-sm text-muted">
             Turn your sound on. After a {COUNT_IN}-cycle count-in, tap{" "}
-            <strong className="text-red-500">F</strong> with your left hand on the low clicks and{" "}
-            <strong className="text-blue-500">J</strong> with your right on the high clicks, for {CYCLES}{" "}
+            <strong className="text-hand-left">F</strong> with your left hand on the low clicks and{" "}
+            <strong className="text-hand-right">J</strong> with your right on the high clicks, for {CYCLES}{" "}
             cycles.
           </p>
           <div className="flex justify-center">

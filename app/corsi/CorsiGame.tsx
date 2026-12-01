@@ -301,7 +301,7 @@ export function CorsiGame() {
             <p className="text-sm uppercase tracking-widest text-muted">Your Corsi span</p>
             <p className="text-7xl font-bold tabular-nums">{longest}</p>
             {best?.isNew ? (
-              <p className="font-medium text-accent">New personal best! 🎉</p>
+              <p className="font-medium text-accent">New personal best</p>
             ) : (
               best && <p className="text-sm text-muted">Personal best: {best.span}</p>
             )}
@@ -358,8 +358,8 @@ export function CorsiGame() {
           className={`text-center text-lg font-semibold ${
             phase === "feedback"
               ? outcome === "pass"
-                ? "text-green-600 dark:text-green-400"
-                : "text-red-600 dark:text-red-400"
+                ? "text-success"
+                : "text-danger"
               : phase === "input"
                 ? "text-accent"
                 : "text-muted"
@@ -423,7 +423,7 @@ function Board({
           }}
           className={`absolute touch-manipulation rounded-lg border-2 transition-colors duration-100 ${
             wrong === i
-              ? "border-red-500 bg-red-500"
+              ? "border-danger bg-danger"
               : lit === i
                 ? "border-accent bg-accent"
                 : "border-border bg-surface enabled:hover:border-accent"

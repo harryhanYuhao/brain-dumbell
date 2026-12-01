@@ -130,7 +130,7 @@ export function CalculationGame() {
             </p>
             <p className="text-7xl font-bold tabular-nums">{correctCount}</p>
             {best?.isNew ? (
-              <p className="font-medium text-accent">New personal best! 🎉</p>
+              <p className="font-medium text-accent">New personal best</p>
             ) : (
               best && (
                 <p className="text-sm text-muted">Personal best: {best.score}</p>
@@ -149,13 +149,13 @@ export function CalculationGame() {
                 {mistakes.map((m, i) => (
                   <li
                     key={i}
-                    className="flex justify-between gap-4 rounded-md bg-red-500/10 px-3 py-1.5"
+                    className="flex justify-between gap-4 rounded-md bg-danger/10 px-3 py-1.5"
                   >
                     <span className="break-all">
                       {problemToText(m.problem, round.numberType)} ={" "}
                       {formatValue(m.problem.answer, round.numberType)}
                     </span>
-                    <span className="text-red-600 line-through dark:text-red-400">
+                    <span className="text-danger line-through">
                       {m.given}
                     </span>
                   </li>
@@ -228,13 +228,13 @@ export function CalculationGame() {
             }}
             className={`w-48 rounded-xl border-2 bg-background px-4 py-3 text-center font-mono text-3xl tabular-nums outline-none transition-colors focus:border-accent ${
               flash === "right"
-                ? "border-green-500"
+                ? "border-success"
                 : flash === "wrong" || flash === "invalid"
-                  ? "border-red-500"
+                  ? "border-danger"
                   : "border-border"
             }`}
           />
-          <p className={`text-sm ${flash === "invalid" ? "text-red-600 dark:text-red-400" : "text-muted"}`}>
+          <p className={`text-sm ${flash === "invalid" ? "text-danger" : "text-muted"}`}>
             {flash === "invalid" ? "Couldn't read that answer. " : ""}
             {hint ? `${hint} · ` : ""}Enter to submit
           </p>

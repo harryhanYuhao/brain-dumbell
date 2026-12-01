@@ -191,10 +191,10 @@ export function PairsGame() {
                 }}
                 className={`grid aspect-square touch-manipulation select-none place-items-center rounded-xl border-2 text-3xl transition-all duration-200 sm:text-4xl ${
                   matched.has(i)
-                    ? "border-green-500/50 bg-green-500/10"
+                    ? "border-success/50 bg-success/10"
                     : faceUp
                       ? open.length === 2
-                        ? "border-red-500/60 bg-surface"
+                        ? "border-danger/60 bg-surface"
                         : "border-accent bg-surface"
                       : "border-border bg-accent-soft hover:border-accent"
                 }`}

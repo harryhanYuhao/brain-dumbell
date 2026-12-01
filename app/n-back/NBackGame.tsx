@@ -277,7 +277,7 @@ export function NBackGame() {
             <p className="text-sm uppercase tracking-widest text-muted">Accuracy at {n}-back</p>
             <p className="text-7xl font-bold tabular-nums">{accuracy}%</p>
             {best?.isNew ? (
-              <p className="font-medium text-accent">New personal best! 🎉</p>
+              <p className="font-medium text-accent">New personal best</p>
             ) : (
               best && <p className="text-sm text-muted">Personal best: {best.accuracy}%</p>
             )}
@@ -362,9 +362,9 @@ export function NBackGame() {
               disabled={index < 0}
               className={`flex touch-manipulation select-none flex-col items-center rounded-xl border-2 py-4 font-semibold transition-colors disabled:opacity-50 ${
                 feedback[c] === "hit"
-                  ? "border-green-500 bg-green-500/15"
+                  ? "border-success bg-success/15"
                   : feedback[c] === "wrong"
-                    ? "border-red-500 bg-red-500/15"
+                    ? "border-danger bg-danger/15"
                     : "border-border bg-surface hover:border-accent"
               }`}
             >
@@ -395,12 +395,12 @@ function Explainer({ n }: { n: number }) {
           const match = i === n;
           return (
             <div key={i} className="flex flex-col items-center gap-1.5">
-              <div className={`grid grid-cols-3 gap-0.5 rounded-md p-1 ${match ? "ring-2 ring-green-500" : ""}`}>
+              <div className={`grid grid-cols-3 gap-0.5 rounded-md p-1 ${match ? "ring-2 ring-success" : ""}`}>
                 {Array.from({ length: 9 }, (_, c) => (
                   <span key={c} className={`size-2.5 rounded-[2px] ${c === cell ? "bg-accent" : "bg-border"}`} />
                 ))}
               </div>
-              <span className={`text-xs ${match ? "font-semibold text-green-600 dark:text-green-400" : "text-muted"}`}>
+              <span className={`text-xs ${match ? "font-semibold text-success" : "text-muted"}`}>
                 {match ? "match!" : `#${i + 1}`}
               </span>
             </div>

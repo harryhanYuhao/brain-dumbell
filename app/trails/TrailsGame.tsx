@@ -247,7 +247,7 @@ function Board({
           }}
           className={`absolute grid -translate-1/2 touch-manipulation select-none place-items-center rounded-full border-2 text-sm font-bold transition-colors sm:text-base ${
             wrong === i
-              ? "border-red-500 bg-red-500 text-white"
+              ? "border-danger bg-danger text-white"
               : i < done
                 ? "border-accent bg-accent text-white"
                 : "border-border bg-surface enabled:hover:border-accent"

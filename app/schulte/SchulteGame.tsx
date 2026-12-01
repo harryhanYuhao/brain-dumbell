@@ -159,7 +159,7 @@ export function SchulteGame() {
             <p className="text-sm uppercase tracking-widest text-muted">Your time</p>
             <p className="text-7xl font-bold tabular-nums">{formatTime(elapsed)}</p>
             {best?.isNew ? (
-              <p className="font-medium text-accent">New personal best! 🎉</p>
+              <p className="font-medium text-accent">New personal best</p>
             ) : (
               best && <p className="text-sm text-muted">Personal best: {formatTime(best.ms)}</p>
             )}
@@ -236,7 +236,7 @@ export function SchulteGame() {
                 aria-label={String(value)}
                 className={`grid aspect-square touch-manipulation select-none place-items-center rounded-lg border font-mono font-bold tabular-nums transition-colors duration-150 ${CELL_TEXT[round.size]} ${
                   missed
-                    ? "border-red-500 bg-red-500/15 text-red-600 dark:text-red-400"
+                    ? "border-danger bg-danger/15 text-danger"
                     : found
                       ? "border-transparent bg-accent-soft text-accent/40"
                       : "border-border bg-background hover:border-accent"

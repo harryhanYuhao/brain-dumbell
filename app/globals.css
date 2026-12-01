@@ -1,80 +1,36 @@
 @import "tailwindcss";
 
+/*
+ * Light-only theme: warm paper, ink text and a deep ink-blue accent.
+ * Every colour lives here as a plain CSS variable so components only ever
+ * reference a token (bg-surface, text-danger, …) and never a raw hex value.
+ */
 :root {
-  --background: #f6f5f1;
-  --surface: #ffffff;
-  --foreground: #1b1b1f;
-  --muted: #6b6b76;
-  --border: #e3e1da;
-  --accent: #5b4bdb;
-  --accent-soft: #ece9fd;
-  --stroop-red: #ff0a0a;
-  --stroop-blue: #2563eb;
-  --stroop-green: #16a34a;
-  --stroop-yellow: #fafa33;
-  --stroop-purple: #9333ea;
-  --stroop-orange: #ff7518;
-  --stroop-pink: #db2777;
-  --stroop-brown: #a47449;
-  --stroop-cyan: #0891b2;
-  --stroop-gray: #c0c0c0;
+  --background: #f4f1ea;
+  --surface: #fefcf7;
+  --foreground: #1b1a17;
+  --muted: #6c6659;
+  --border: #e0dbce;
+  --accent: #3872ab;
+  --accent-soft: #e7edf6;
+  --success: #2f7a4f;
+  --danger: #b03b2e;
+  --warning: #e2a93b;
+  /* Fixed red/blue pair used to label the left and right hand in the games. */
+  --hand-left: #c0392b;
+  --hand-right: #2c6fb5;
+  /* Ink colours the Stroop exercise can paint a word in. */
+  --stroop-red: #fa0a0a;
+  --stroop-blue: #1565c0;
+  --stroop-green: #2e7d32;
+  --stroop-yellow: #f9ef3d;
+  --stroop-purple: #bb00ff;
+  --stroop-orange: #ff8000;
+  --stroop-pink: #ff44bc;
+  --stroop-brown: #795548;
+  --stroop-cyan: #00707c;
+  --stroop-gray: #4e4e4e;
   color-scheme: light;
-}
-
-/* Dark when chosen explicitly, or when the system prefers it and no choice was saved. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --background: #111114;
-    --surface: #1b1b20;
-    --foreground: #ececf1;
-    --muted: #9a9aa6;
-    --border: #2c2c34;
-    --accent: #9d92ff;
-    --accent-soft: #26233f;
-    --stroop-red: #f87171;
-    --stroop-blue: #60a5fa;
-    --stroop-green: #4ade80;
-    --stroop-yellow: #facc15;
-    --stroop-purple: #c084fc;
-    --stroop-orange: #fb923c;
-    --stroop-pink: #f472b6;
-    --stroop-brown: #c08a5b;
-    --stroop-cyan: #22d3ee;
-    --stroop-gray: #a1a1aa;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --background: #111114;
-  --surface: #1b1b20;
-  --foreground: #ececf1;
-  --muted: #9a9aa6;
-  --border: #2c2c34;
-  --accent: #9d92ff;
-  --accent-soft: #26233f;
-  --stroop-red: #f87171;
-  --stroop-blue: #60a5fa;
-  --stroop-green: #4ade80;
-  --stroop-yellow: #facc15;
-  --stroop-purple: #c084fc;
-  --stroop-orange: #fb923c;
-  --stroop-pink: #f472b6;
-  --stroop-brown: #c08a5b;
-  --stroop-cyan: #22d3ee;
-  --stroop-gray: #a1a1aa;
-  color-scheme: dark;
-}
-
-@custom-variant dark {
-  &:where([data-theme="dark"], [data-theme="dark"] *) {
-    @slot;
-  }
-  @media (prefers-color-scheme: dark) {
-    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
-      @slot;
-    }
-  }
 }
 
 @theme inline {
@@ -85,6 +41,11 @@
   --color-border: var(--border);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-hand-left: var(--hand-left);
+  --color-hand-right: var(--hand-right);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ExercisesMenu } from "./components/ExercisesMenu";
-import { ThemeToggle } from "./components/ThemeToggle";
-import { themeScript } from "./theme";
 import { exercises } from "./exercises";
 import { Analytics } from "@vercel/analytics/next"
 import { GoogleAnalytics } from "@next/third-parties/google";
@@ -32,11 +30,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-      suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
+      {/* Next 16 bails out of static prerendering when the root layout renders no
+          <head>. It stays empty now that the light/dark theme script is gone. */}
+      <head />
       <body className="flex min-h-full flex-col font-sans">
         <header className="border-b border-border">
           <nav className="mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
@@ -54,7 +51,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             <div className="flex items-center gap-1">
               <ExercisesMenu exercises={exercises} />
-              <ThemeToggle />
             </div>
           </nav>
         </header>

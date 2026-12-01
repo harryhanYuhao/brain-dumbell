@@ -62,8 +62,8 @@ const KEY_LABEL: Record<Hand, Record<Dir, string>> = {
 };
 
 const HAND_STYLE: Record<Hand, { text: string; ring: string; name: string }> = {
-  left: { text: "text-red-500", ring: "border-red-500/60", name: "Red" },
-  right: { text: "text-blue-500", ring: "border-blue-500/60", name: "Blue" },
+  left: { text: "text-hand-left", ring: "border-hand-left/60", name: "Red" },
+  right: { text: "text-hand-right", ring: "border-hand-right/60", name: "Blue" },
 };
 
 const randomDir = () => DIRS[Math.floor(Math.random() * DIRS.length)];

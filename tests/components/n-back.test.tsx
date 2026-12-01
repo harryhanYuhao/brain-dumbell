@@ -35,11 +35,11 @@ describe("NBackGame", () => {
 
     const response = screen.getByRole("button", { name: /position match/i });
     fireEvent.keyDown(document.body, { key: "a", ctrlKey: true });
-    expect(response.className).not.toMatch(/border-(red|green)-500/);
+    expect(response.className).not.toMatch(/border-(danger|success)/);
 
     // A reply on item 1 is a false alarm (nothing is one step back yet).
     fireEvent.keyDown(document.body, { key: "A" });
-    expect(response.className).toMatch(/border-red-500/);
+    expect(response.className).toMatch(/border-danger/);
   });
 
   it("stops any spoken letters when the game unmounts", () => {

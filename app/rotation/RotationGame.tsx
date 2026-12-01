@@ -305,7 +305,7 @@ export function RotationGame() {
           <div
             key={results.length}
             className={`grid grid-cols-2 place-items-center gap-4 rounded-xl border-2 bg-background p-4 transition-colors ${
-              flash === null ? "border-transparent" : flash.ok ? "border-green-500/60" : "border-red-500/70"
+              flash === null ? "border-transparent" : flash.ok ? "border-success/60" : "border-danger/70"
             }`}
           >
             <Shape cells={trial.cells} deg={trial.leftDeg} />

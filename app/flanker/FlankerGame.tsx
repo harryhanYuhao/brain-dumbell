@@ -251,7 +251,7 @@ export function FlankerGame() {
         {trial && (
           <div
             className={`relative h-56 overflow-hidden rounded-xl border-2 bg-background transition-colors sm:h-64 ${
-              flash === null ? "border-transparent" : flash.ok ? "border-green-500/60" : "border-red-500/70"
+              flash === null ? "border-transparent" : flash.ok ? "border-success/60" : "border-danger/70"
             }`}
           >
             <div

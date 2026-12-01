@@ -210,8 +210,8 @@ export function PatternMemoryGame() {
           className={`text-center text-lg font-semibold ${
             phase === "feedback"
               ? passed
-                ? "text-green-600 dark:text-green-400"
-                : "text-red-600 dark:text-red-400"
+                ? "text-success"
+                : "text-danger"
               : phase === "input"
                 ? "text-accent"
                 : "text-muted"
@@ -247,7 +247,7 @@ export function PatternMemoryGame() {
                 }}
                 className={`touch-manipulation rounded-lg border-2 transition-colors duration-150 ${
                   wrong.has(i)
-                    ? "border-red-500 bg-red-500/80"
+                    ? "border-danger bg-danger/80"
                     : lit && pattern.has(i)
                       ? found.has(i) || phase === "showing"
                         ? "border-accent bg-accent"

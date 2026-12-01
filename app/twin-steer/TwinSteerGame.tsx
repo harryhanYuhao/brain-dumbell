@@ -53,7 +53,7 @@ type World = {
 type Phase = "idle" | "playing" | "done";
 
 const HANDS = ["left", "right"] as const;
-const COLOR: Record<Hand, string> = { left: "text-red-500", right: "text-blue-500" };
+const COLOR: Record<Hand, string> = { left: "text-hand-left", right: "text-hand-right" };
 const STEP: Record<Dir, Point> = {
   up: { x: 0, y: -1 },
   down: { x: 0, y: 1 },
@@ -266,8 +266,8 @@ export function TwinSteerGame() {
             </Field>
           </div>
           <p className="rounded-xl bg-background px-4 py-5 text-center text-sm text-muted">
-            Hold <strong className="text-red-500">W A S D</strong> to drive the red dot and{" "}
-            <strong className="text-blue-500">the arrow keys</strong> to drive the blue one, both at
+            Hold <strong className="text-hand-left">W A S D</strong> to drive the red dot and{" "}
+            <strong className="text-hand-right">the arrow keys</strong> to drive the blue one, both at
             once. Each dot collects the ring of its own colour, and rings appear anywhere, so your
             paths will cross. Don&apos;t let the dots collide: a crash freezes both for a moment.
           </p>

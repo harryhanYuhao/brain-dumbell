@@ -43,7 +43,7 @@ export default function Home() {
                 <li key={exercise.href}>
                   <Link
                     href={exercise.href}
-                    className="group flex h-full flex-col gap-3 rounded-2xl border border-border bg-surface p-5 transition hover:-translate-y-0.5 hover:border-accent hover:shadow-lg"
+                    className="group flex h-full flex-col gap-3 rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-accent"
                   >
                     <div className="flex items-center gap-3">
                       <span

@@ -41,7 +41,7 @@ type Feedback = { text: string; ok: boolean; id: number };
 type Phase = "idle" | "playing" | "done";
 
 const HANDS = ["left", "right"] as const;
-const COLOR: Record<Hand, string> = { left: "text-red-500", right: "text-blue-500" };
+const COLOR: Record<Hand, string> = { left: "text-hand-left", right: "text-hand-right" };
 
 const pick = (s: string) => s[Math.floor(Math.random() * s.length)];
 
@@ -200,8 +200,8 @@ export function ChordsGame() {
               <KeyCap hand="right" letter="k" pressed={false} />
             </div>
             <p className="max-w-md text-sm text-muted">
-              Press the <strong className="text-red-500">red</strong> letter with your left hand and the{" "}
-              <strong className="text-blue-500">blue</strong> one with your right at exactly the same
+              Press the <strong className="text-hand-left">red</strong> letter with your left hand and the{" "}
+              <strong className="text-hand-right">blue</strong> one with your right at exactly the same
               moment, like a piano chord. Needs a physical keyboard.
             </p>
           </div>
@@ -273,7 +273,7 @@ export function ChordsGame() {
         <p
           key={feedback?.id}
           className={`text-center text-sm font-medium ${
-            feedback === null ? "text-muted" : feedback.ok ? "text-green-600 dark:text-green-400" : "text-red-500"
+            feedback === null ? "text-muted" : feedback.ok ? "text-success" : "text-danger"
           }`}
         >
           {feedback?.text ?? "Press both keys together"}

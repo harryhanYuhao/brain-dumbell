@@ -108,17 +108,17 @@ export function ReactionGame() {
       hint: `${ROUNDS} rounds`,
     },
     waiting: {
-      className: "bg-green-500 text-white",
+      className: "bg-success text-white",
       title: "Wait for red…",
       hint: "Don't click yet",
     },
     go: {
-      className: "bg-red-500 text-white",
+      className: "bg-danger text-white",
       title: "CLICK!",
       hint: "",
     },
     early: {
-      className: "bg-amber-400 text-amber-950",
+      className: "bg-warning text-foreground",
       title: "Too soon!",
       hint: "That round doesn't count. Click to try it again.",
     },

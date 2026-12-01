@@ -208,7 +208,7 @@ export function ResultHeadline({
       <p className="text-sm uppercase tracking-widest text-muted">{label}</p>
       <p className="text-7xl font-bold tabular-nums">{value}</p>
       {best?.isNew ? (
-        <p className="font-medium text-accent">New personal best! 🎉</p>
+        <p className="font-medium text-accent">New personal best</p>
       ) : (
         best && <p className="text-sm text-muted">Personal best: {best.value}</p>
       )}

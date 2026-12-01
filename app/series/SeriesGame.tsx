@@ -304,7 +304,7 @@ export function SeriesGame() {
         {puzzle && (
           <div
             className={`flex flex-col items-center gap-4 rounded-xl border-2 bg-background px-4 py-8 text-center transition-colors ${
-              feedback === null ? "border-transparent" : feedback.correct ? "border-green-500/60" : "border-red-500/70"
+              feedback === null ? "border-transparent" : feedback.correct ? "border-success/60" : "border-danger/70"
             }`}
           >
             <p className="font-mono text-2xl font-bold tabular-nums sm:text-4xl">
@@ -314,7 +314,7 @@ export function SeriesGame() {
               <div className="flex flex-col items-center gap-1" aria-live="polite">
                 <p
                   className={`font-semibold ${
-                    feedback.correct ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"
+                    feedback.correct ? "text-success" : "text-danger"
                   }`}
                 >
                   {feedback.correct ? "Correct!" : `The answer was ${puzzle.answer}`}
