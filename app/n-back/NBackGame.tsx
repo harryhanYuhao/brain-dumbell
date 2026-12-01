@@ -11,6 +11,7 @@ import {
   Stat,
   Stepper,
 } from "../components/ui";
+import { SetupCard } from "../components/SetupCard";
 import {
   asRecord,
   createStoredValue,
@@ -215,43 +216,47 @@ export function NBackGame() {
   if (phase === "idle" || !round) {
     const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
       store.save({ ...settings, [key]: value });
+    const speed = SPEEDS.find((s) => s.value === settings.intervalMs)?.label.toLowerCase();
+    const mode = speechOk ? settings.mode : "single";
     return (
-      <Card>
-        <div className="flex flex-col gap-8">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field label="N (steps back)" hint={`Match against the item ${settings.n} step${settings.n > 1 ? "s" : ""} ago`}>
-              <Stepper value={settings.n} range={N_RANGE} onChange={(v) => set("n", v)} label="steps back" />
-            </Field>
-            <Field label="Speed" hint={`A new item every ${settings.intervalMs / 1000}s`}>
-              <Segmented options={[...SPEEDS]} value={settings.intervalMs} onChange={(v) => set("intervalMs", v)} />
-            </Field>
-            <Field
-              label="Mode"
-              hint={
-                !speechOk
-                  ? "Dual mode needs speech, which this browser doesn't support"
-                  : settings.mode === "dual"
-                    ? "Positions and spoken letters at the same time; turn your sound on"
-                    : "Positions only"
-              }
-              wide
-            >
-              <Segmented
-                options={[
-                  { value: "single", label: "Single (position)" },
-                  { value: "dual", label: "Dual (position + sound)" },
-                ]}
-                value={speechOk ? settings.mode : "single"}
-                onChange={(v) => set("mode", v)}
-              />
-            </Field>
+      <SetupCard
+        onStart={() => start()}
+        startLabel={`Start · ${BASE_TRIALS + settings.n} items`}
+        summary={`${settings.n}-back · ${mode} · ${speed}`}
+        settings={
+          <div className="flex flex-col gap-8">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field label="N (steps back)" hint={`Match against the item ${settings.n} step${settings.n > 1 ? "s" : ""} ago`}>
+                <Stepper value={settings.n} range={N_RANGE} onChange={(v) => set("n", v)} label="steps back" />
+              </Field>
+              <Field label="Speed" hint={`A new item every ${settings.intervalMs / 1000}s`}>
+                <Segmented options={[...SPEEDS]} value={settings.intervalMs} onChange={(v) => set("intervalMs", v)} />
+              </Field>
+              <Field
+                label="Mode"
+                hint={
+                  !speechOk
+                    ? "Dual mode needs speech, which this browser doesn't support"
+                    : settings.mode === "dual"
+                      ? "Positions and spoken letters at the same time; turn your sound on"
+                      : "Positions only"
+                }
+                wide
+              >
+                <Segmented
+                  options={[
+                    { value: "single", label: "Single (position)" },
+                    { value: "dual", label: "Dual (position + sound)" },
+                  ]}
+                  value={mode}
+                  onChange={(v) => set("mode", v)}
+                />
+              </Field>
+            </div>
+            <Explainer n={settings.n} />
           </div>
-          <Explainer n={settings.n} />
-          <div className="flex justify-center">
-            <PrimaryButton onClick={() => start()}>Start · {BASE_TRIALS + settings.n} items</PrimaryButton>
-          </div>
-        </div>
-      </Card>
+        }
+      />
     );
   }
 

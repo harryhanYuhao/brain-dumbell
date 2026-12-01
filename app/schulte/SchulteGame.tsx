@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Card, Field, PrimaryButton, Stat, Stepper, Switch } from "../components/ui";
+import { SetupCard } from "../components/SetupCard";
 import { readNumber, writeNumber } from "../lib/stored-value";
 import {
   DEFAULT_SCHULTE,
@@ -107,47 +108,49 @@ export function SchulteGame() {
     const set = <K extends keyof SchulteSettings>(key: K, value: SchulteSettings[K]) =>
       saveSchulteSettings({ ...settings, [key]: value });
     const isDefault = JSON.stringify(settings) === JSON.stringify(DEFAULT_SCHULTE);
+    const flags = [settings.markFound ? "found numbers marked" : "no marks", settings.reshuffle && "reshuffles"];
     return (
-      <Card>
-        <div className="flex flex-col gap-8">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field
-              label="Board size"
-              hint={`${settings.size} × ${settings.size} — numbers 1 to ${settings.size ** 2}`}
-            >
-              <Stepper
-                value={settings.size}
-                range={SIZE_RANGE}
-                onChange={(v) => set("size", v)}
-                label="rows and columns"
-              />
-            </Field>
-            <Field label="Mark found numbers" hint="Off is harder: you have to remember where you are">
-              <Switch checked={settings.markFound} onChange={(v) => set("markFound", v)}>
-                {settings.markFound ? "On" : "Off"}
-              </Switch>
-            </Field>
-            <Field label="Reshuffle after each tap" hint="The board scrambles every time you find a number">
-              <Switch checked={settings.reshuffle} onChange={(v) => set("reshuffle", v)}>
-                {settings.reshuffle ? "On" : "Off"}
-              </Switch>
-            </Field>
-          </div>
-          <BoardPreview size={settings.size} />
-          <div className="flex flex-col items-center gap-3">
-            <PrimaryButton onClick={start}>Start</PrimaryButton>
+      <SetupCard
+        onStart={start}
+        summary={[`${settings.size} × ${settings.size}`, ...flags].filter(Boolean).join(" · ")}
+        settings={
+          <div className="flex flex-col gap-8">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field
+                label="Board size"
+                hint={`${settings.size} × ${settings.size} — numbers 1 to ${settings.size ** 2}`}
+              >
+                <Stepper
+                  value={settings.size}
+                  range={SIZE_RANGE}
+                  onChange={(v) => set("size", v)}
+                  label="rows and columns"
+                />
+              </Field>
+              <Field label="Mark found numbers" hint="Off is harder: you have to remember where you are">
+                <Switch checked={settings.markFound} onChange={(v) => set("markFound", v)}>
+                  {settings.markFound ? "On" : "Off"}
+                </Switch>
+              </Field>
+              <Field label="Reshuffle after each tap" hint="The board scrambles every time you find a number">
+                <Switch checked={settings.reshuffle} onChange={(v) => set("reshuffle", v)}>
+                  {settings.reshuffle ? "On" : "Off"}
+                </Switch>
+              </Field>
+            </div>
+            <BoardPreview size={settings.size} />
             {!isDefault && (
               <button
                 type="button"
                 onClick={() => saveSchulteSettings(DEFAULT_SCHULTE)}
-                className="text-sm text-muted hover:text-foreground"
+                className="mx-auto text-sm text-muted hover:text-foreground"
               >
                 Reset to defaults
               </button>
             )}
           </div>
-        </div>
-      </Card>
+        }
+      />
     );
   }
 

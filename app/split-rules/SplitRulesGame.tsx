@@ -12,6 +12,7 @@ import {
   Segmented,
   Stat,
 } from "../components/ui";
+import { SetupCard } from "../components/SetupCard";
 import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
 
 const DURATIONS = [30, 60, 90] as const;
@@ -82,9 +83,8 @@ function CardFace({ pair, hand }: { pair: Pair; hand: Hand }) {
   const answer = pair.answers[hand];
   return (
     <div
-      className={`relative grid aspect-square w-full max-w-44 place-items-center rounded-2xl border-4 bg-background transition-colors ${
-        answer === null ? "border-current" : answer ? "border-success/70" : "border-danger/80"
-      } ${COLOR[hand]}`}
+      className={`relative grid aspect-square w-full max-w-44 place-items-center rounded-2xl border-4 bg-background transition-colors ${answer === null ? "border-current" : answer ? "border-success/70" : "border-danger/80"
+        } ${COLOR[hand]}`}
     >
       <span className={`font-mono text-7xl font-bold ${answer === null ? "" : "opacity-30"}`}>
         {hand === "left" ? pair.digit : pair.letter}
@@ -198,40 +198,42 @@ export function SplitRulesGame() {
     const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
       store.save({ ...settings, [key]: value });
     return (
-      <Card>
-        <div className="flex flex-col gap-8">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field label="Time limit">
-              <Segmented
-                options={DURATIONS.map((d) => ({ value: d, label: `${d}s` }))}
-                value={settings.durationSec}
-                onChange={(v) => set("durationSec", v)}
-              />
-            </Field>
-            <Field
-              label="Layout"
-              hint={
-                settings.layout === "fixed"
-                  ? "The number is always on the left, the letter on the right"
-                  : "The cards swap sides at random, but the number still belongs to your left hand"
-              }
-            >
-              <Segmented
-                options={[
-                  { value: "fixed", label: "Fixed" },
-                  { value: "crossed", label: "Crossed" },
-                ]}
-                value={settings.layout}
-                onChange={(v) => set("layout", v)}
-              />
-            </Field>
+      <SetupCard
+        onStart={start}
+        startLabel={`Start · ${settings.durationSec}s`}
+        summary={`${settings.layout} layout`}
+        settings={
+          <div className="flex flex-col gap-8">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field label="Time limit">
+                <Segmented
+                  options={DURATIONS.map((d) => ({ value: d, label: `${d}s` }))}
+                  value={settings.durationSec}
+                  onChange={(v) => set("durationSec", v)}
+                />
+              </Field>
+              <Field
+                label="Layout"
+                hint={
+                  settings.layout === "fixed"
+                    ? "The number is always on the left, the letter on the right"
+                    : "The cards swap sides at random, but the number still belongs to your left hand"
+                }
+              >
+                <Segmented
+                  options={[
+                    { value: "fixed", label: "Fixed" },
+                    { value: "crossed", label: "Crossed" },
+                  ]}
+                  value={settings.layout}
+                  onChange={(v) => set("layout", v)}
+                />
+              </Field>
+            </div>
+            {rules}
           </div>
-          {rules}
-          <div className="flex justify-center">
-            <PrimaryButton onClick={start}>Start · {settings.durationSec}s</PrimaryButton>
-          </div>
-        </div>
-      </Card>
+        }
+      />
     );
   }
 

@@ -12,6 +12,7 @@ import {
   Segmented,
   Stat,
 } from "../components/ui";
+import { SetupCard } from "../components/SetupCard";
 import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
 
 const DURATIONS = [30, 60, 90] as const;
@@ -215,55 +216,57 @@ export function TwoHandsGame() {
     const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
       store.save({ ...settings, [key]: value });
     return (
-      <Card>
-        <div className="flex flex-col gap-8">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field label="Time limit">
-              <Segmented
-                options={DURATIONS.map((d) => ({ value: d, label: `${d}s` }))}
-                value={settings.durationSec}
-                onChange={(v) => set("durationSec", v)}
-              />
-            </Field>
-            <Field
-              label="Rule"
-              hint={
-                settings.rule === "follow"
-                  ? "Press the way each arrow points"
-                  : "Press the opposite way to each arrow — much harder"
-              }
-            >
-              <Segmented
-                options={[
-                  { value: "follow", label: "Follow" },
-                  { value: "reverse", label: "Reverse" },
-                ]}
-                value={settings.rule}
-                onChange={(v) => set("rule", v)}
-              />
-            </Field>
+      <SetupCard
+        onStart={start}
+        startLabel={`Start · ${settings.durationSec}s`}
+        summary={`${settings.rule} rule`}
+        settings={
+          <div className="flex flex-col gap-8">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field label="Time limit">
+                <Segmented
+                  options={DURATIONS.map((d) => ({ value: d, label: `${d}s` }))}
+                  value={settings.durationSec}
+                  onChange={(v) => set("durationSec", v)}
+                />
+              </Field>
+              <Field
+                label="Rule"
+                hint={
+                  settings.rule === "follow"
+                    ? "Press the way each arrow points"
+                    : "Press the opposite way to each arrow — much harder"
+                }
+              >
+                <Segmented
+                  options={[
+                    { value: "follow", label: "Follow" },
+                    { value: "reverse", label: "Reverse" },
+                  ]}
+                  value={settings.rule}
+                  onChange={(v) => set("rule", v)}
+                />
+              </Field>
+            </div>
+            <div className="grid gap-3 rounded-xl bg-background px-4 py-6 text-center sm:grid-cols-2">
+              {(["left", "right"] as const).map((hand) => (
+                <div key={hand} className="flex flex-col items-center gap-2">
+                  <Arrow dir={hand === "left" ? "up" : "left"} className={HAND_STYLE[hand].text} />
+                  <span className="text-sm text-muted">
+                    <strong className={HAND_STYLE[hand].text}>{HAND_STYLE[hand].name}</strong> ·{" "}
+                    {hand} hand · press{" "}
+                    <kbd className="rounded border border-border px-1.5 font-mono text-xs text-foreground">
+                      {hand === "left"
+                        ? KEY_LABEL.left[settings.rule === "follow" ? "up" : "down"]
+                        : KEY_LABEL.right[settings.rule === "follow" ? "left" : "right"]}
+                    </kbd>
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="grid gap-3 rounded-xl bg-background px-4 py-6 text-center sm:grid-cols-2">
-            {(["left", "right"] as const).map((hand) => (
-              <div key={hand} className="flex flex-col items-center gap-2">
-                <Arrow dir={hand === "left" ? "up" : "left"} className={HAND_STYLE[hand].text} />
-                <span className="text-sm text-muted">
-                  <strong className={HAND_STYLE[hand].text}>{HAND_STYLE[hand].name}</strong> ·{" "}
-                  {hand} hand · press{" "}
-                  <kbd className="rounded border border-border px-1.5 font-mono text-xs text-foreground">
-                    {hand === "left"
-                      ? KEY_LABEL.left[settings.rule === "follow" ? "up" : "down"]
-                      : KEY_LABEL.right[settings.rule === "follow" ? "left" : "right"]}
-                  </kbd>
-                </span>
-              </div>
-            ))}
-          </div>
-          <div className="flex justify-center">
-            <PrimaryButton onClick={start}>Start · {settings.durationSec}s</PrimaryButton>
-          </div>
-        </div>
-      </Card>
+        }
+      />
     );
   }
 

@@ -11,6 +11,7 @@ import {
   Segmented,
   Stat,
 } from "../components/ui";
+import { SetupCard } from "../components/SetupCard";
 import { shuffle } from "../lib/random";
 import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
 
@@ -131,26 +132,27 @@ export function PatternMemoryGame() {
 
   if (phase === "idle") {
     return (
-      <Card>
-        <div className="flex flex-col gap-8">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field label="Show time" hint={`The pattern is visible for ${settings.showMs / 1000}s`}>
-              <Segmented
-                options={[...SHOW_TIMES]}
-                value={settings.showMs}
-                onChange={(v) => store.save({ ...settings, showMs: v })}
-              />
-            </Field>
+      <SetupCard
+        onStart={start}
+        summary={`pattern shown for ${settings.showMs / 1000}s`}
+        settings={
+          <div className="flex flex-col gap-8">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field label="Show time" hint={`The pattern is visible for ${settings.showMs / 1000}s`}>
+                <Segmented
+                  options={[...SHOW_TIMES]}
+                  value={settings.showMs}
+                  onChange={(v) => store.save({ ...settings, showMs: v })}
+                />
+              </Field>
+            </div>
+            <p className="text-sm text-muted">
+              Level 1 lights up {tilesFor(1)} tiles, and every level adds one more. The grid grows
+              as you go. Three wrong tiles fail the level, and you have {LIVES} lives.
+            </p>
           </div>
-          <p className="text-sm text-muted">
-            Level 1 lights up {tilesFor(1)} tiles, and every level adds one more. The grid grows
-            as you go. Three wrong tiles fail the level, and you have {LIVES} lives.
-          </p>
-          <div className="flex justify-center">
-            <PrimaryButton onClick={start}>Start</PrimaryButton>
-          </div>
-        </div>
-      </Card>
+        }
+      />
     );
   }
 

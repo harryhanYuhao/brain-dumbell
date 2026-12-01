@@ -6,21 +6,14 @@ import { DEFAULT_SETTINGS, type Settings } from "../../app/calculation/problems"
 
 function renderPanel(settings: Settings = DEFAULT_SETTINGS) {
   const onChange = vi.fn();
-  const onStart = vi.fn();
-  render(<SettingsPanel settings={settings} onChange={onChange} onStart={onStart} />);
-  return { onChange, onStart };
+  render(<SettingsPanel settings={settings} onChange={onChange} />);
+  return { onChange };
 }
 
 describe("SettingsPanel", () => {
-  it("shows a preview and starts a round", async () => {
-    const user = userEvent.setup();
-    const { onStart } = renderPanel();
-
+  it("shows a preview", () => {
+    renderPanel();
     expect(screen.getByText("Example question")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Start · 20s" })).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Start · 20s" }));
-    expect(onStart).toHaveBeenCalledOnce();
   });
 
   it("changes the number of digits", async () => {
@@ -85,7 +78,7 @@ describe("SettingsPanel", () => {
   it("offers a reset only when settings differ from the defaults", async () => {
     const user = userEvent.setup();
     const { unmount } = render(
-      <SettingsPanel settings={DEFAULT_SETTINGS} onChange={() => {}} onStart={() => {}} />,
+      <SettingsPanel settings={DEFAULT_SETTINGS} onChange={() => {}} />,
     );
     expect(screen.queryByRole("button", { name: /reset to defaults/i })).not.toBeInTheDocument();
     unmount();
@@ -95,7 +88,6 @@ describe("SettingsPanel", () => {
       <SettingsPanel
         settings={{ ...DEFAULT_SETTINGS, digits: 4 }}
         onChange={onChange}
-        onStart={() => {}}
       />,
     );
     await user.click(screen.getByRole("button", { name: /reset to defaults/i }));

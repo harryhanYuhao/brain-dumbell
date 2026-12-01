@@ -12,6 +12,7 @@ import {
   Segmented,
   Stat,
 } from "../components/ui";
+import { SetupCard } from "../components/SetupCard";
 import { shuffle } from "../lib/random";
 import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
 
@@ -176,45 +177,47 @@ export function SymbolDigitGame() {
     const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
       store.save({ ...settings, [key]: value });
     return (
-      <Card>
-        <div className="flex flex-col gap-8">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field label="Time limit">
-              <Segmented
-                options={DURATIONS.map((d) => ({ value: d, label: `${d}s` }))}
-                value={settings.durationSec}
-                onChange={(v) => set("durationSec", v)}
-              />
-            </Field>
-            <Field
-              label="Key"
-              hint={
-                settings.key === "shuffled"
-                  ? "Symbols get new digits every run, so you must keep checking the key"
-                  : "Same key every run, so you can learn it by heart"
-              }
-            >
-              <Segmented
-                options={[
-                  { value: "shuffled", label: "Shuffled" },
-                  { value: "fixed", label: "Fixed" },
-                ]}
-                value={settings.key}
-                onChange={(v) => set("key", v)}
-              />
-            </Field>
+      <SetupCard
+        onStart={start}
+        startLabel={`Start · ${settings.durationSec}s`}
+        summary={`${settings.key} key`}
+        settings={
+          <div className="flex flex-col gap-8">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field label="Time limit">
+                <Segmented
+                  options={DURATIONS.map((d) => ({ value: d, label: `${d}s` }))}
+                  value={settings.durationSec}
+                  onChange={(v) => set("durationSec", v)}
+                />
+              </Field>
+              <Field
+                label="Key"
+                hint={
+                  settings.key === "shuffled"
+                    ? "Symbols get new digits every run, so you must keep checking the key"
+                    : "Same key every run, so you can learn it by heart"
+                }
+              >
+                <Segmented
+                  options={[
+                    { value: "shuffled", label: "Shuffled" },
+                    { value: "fixed", label: "Fixed" },
+                  ]}
+                  value={settings.key}
+                  onChange={(v) => set("key", v)}
+                />
+              </Field>
+            </div>
+            <div className="flex flex-col gap-2 rounded-xl bg-background p-4">
+              <span className="text-center text-xs uppercase tracking-wider text-muted">
+                The key{settings.key === "shuffled" ? " (example)" : ""}
+              </span>
+              <KeyTable mapping={mapping} />
+            </div>
           </div>
-          <div className="flex flex-col gap-2 rounded-xl bg-background p-4">
-            <span className="text-center text-xs uppercase tracking-wider text-muted">
-              The key{settings.key === "shuffled" ? " (example)" : ""}
-            </span>
-            <KeyTable mapping={mapping} />
-          </div>
-          <div className="flex justify-center">
-            <PrimaryButton onClick={start}>Start · {settings.durationSec}s</PrimaryButton>
-          </div>
-        </div>
-      </Card>
+        }
+      />
     );
   }
 

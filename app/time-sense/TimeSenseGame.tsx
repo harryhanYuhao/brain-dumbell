@@ -11,6 +11,7 @@ import {
   Segmented,
   Stat,
 } from "../components/ui";
+import { SetupCard } from "../components/SetupCard";
 import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
 
 const TARGETS = [3, 5, 10, 0] as const; // 0 = a random target each round
@@ -97,40 +98,41 @@ export function TimeSenseGame() {
     const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
       store.save({ ...settings, [key]: value });
     return (
-      <Card>
-        <div className="flex flex-col gap-8">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field
-              label="Target"
-              hint={
-                settings.targetSec
-                  ? `Stop at exactly ${settings.targetSec} seconds`
-                  : `A new target between ${RANDOM_RANGE[0]} and ${RANDOM_RANGE[1]} seconds each round`
-              }
-            >
-              <Segmented
-                options={TARGETS.map((t) => ({ value: t, label: t ? `${t}s` : "Random" }))}
-                value={settings.targetSec}
-                onChange={(v) => set("targetSec", v)}
-              />
-            </Field>
-            <Field label="Rounds">
-              <Segmented
-                options={ROUND_COUNTS.map((n) => ({ value: n, label: String(n) }))}
-                value={settings.rounds}
-                onChange={(v) => set("rounds", v)}
-              />
-            </Field>
+      <SetupCard
+        onStart={start}
+        summary={`${settings.targetSec ? `${settings.targetSec}s target` : "random target"} · ${settings.rounds} rounds`}
+        settings={
+          <div className="flex flex-col gap-8">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field
+                label="Target"
+                hint={
+                  settings.targetSec
+                    ? `Stop at exactly ${settings.targetSec} seconds`
+                    : `A new target between ${RANDOM_RANGE[0]} and ${RANDOM_RANGE[1]} seconds each round`
+                }
+              >
+                <Segmented
+                  options={TARGETS.map((t) => ({ value: t, label: t ? `${t}s` : "Random" }))}
+                  value={settings.targetSec}
+                  onChange={(v) => set("targetSec", v)}
+                />
+              </Field>
+              <Field label="Rounds">
+                <Segmented
+                  options={ROUND_COUNTS.map((n) => ({ value: n, label: String(n) }))}
+                  value={settings.rounds}
+                  onChange={(v) => set("rounds", v)}
+                />
+              </Field>
+            </div>
+            <p className="text-sm text-muted">
+              No clock, no ticking: just you. Counting &ldquo;one-thousand, two-thousand&rdquo; is
+              allowed, but see how close you get by feel alone.
+            </p>
           </div>
-          <p className="text-sm text-muted">
-            No clock, no ticking: just you. Counting &ldquo;one-thousand, two-thousand&rdquo; is
-            allowed, but see how close you get by feel alone.
-          </p>
-          <div className="flex justify-center">
-            <PrimaryButton onClick={start}>Start</PrimaryButton>
-          </div>
-        </div>
-      </Card>
+        }
+      />
     );
   }
 

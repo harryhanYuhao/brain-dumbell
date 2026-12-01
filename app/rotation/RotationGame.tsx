@@ -12,6 +12,7 @@ import {
   Segmented,
   Stat,
 } from "../components/ui";
+import { SetupCard } from "../components/SetupCard";
 import { seededRng, type Rng } from "../lib/random";
 import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
 
@@ -204,57 +205,59 @@ export function RotationGame() {
     // Seeded, so the server and browser draw the same example.
     const example = makeTrial(settings, seededRng(3));
     return (
-      <Card>
-        <div className="flex flex-col gap-8">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field label="Time limit">
-              <Segmented
-                options={DURATIONS.map((d) => ({ value: d, label: `${d}s` }))}
-                value={settings.durationSec}
-                onChange={(v) => set("durationSec", v)}
-              />
-            </Field>
-            <Field label="Shape size" hint={`Shapes made of ${settings.cells} squares`}>
-              <Segmented
-                options={SIZES.map((n) => ({ value: n, label: String(n) }))}
-                value={settings.cells}
-                onChange={(v) => set("cells", v)}
-              />
-            </Field>
-            <Field
-              label="Angles"
-              hint={
-                settings.angles === "right"
-                  ? "Turned by 90°, 180° or 270°"
-                  : "Both shapes turned by any angle. Harder"
-              }
-            >
-              <Segmented
-                options={[
-                  { value: "right", label: "Right angles" },
-                  { value: "any", label: "Any angle" },
-                ]}
-                value={settings.angles}
-                onChange={(v) => set("angles", v)}
-              />
-            </Field>
-          </div>
-          <div className="flex flex-col items-center gap-2 rounded-xl bg-background px-4 py-6 text-center">
-            <span className="text-xs uppercase tracking-wider text-muted">Example</span>
-            <div className="grid w-full max-w-sm grid-cols-2 gap-4">
-              <Shape cells={example.cells} deg={example.leftDeg} />
-              <Shape cells={example.cells} deg={example.rightDeg} flipped />
+      <SetupCard
+        onStart={start}
+        startLabel={`Start · ${settings.durationSec}s`}
+        summary={`${settings.cells}-square shapes · ${settings.angles === "right" ? "right angles" : "any angle"}`}
+        settings={
+          <div className="flex flex-col gap-8">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field label="Time limit">
+                <Segmented
+                  options={DURATIONS.map((d) => ({ value: d, label: `${d}s` }))}
+                  value={settings.durationSec}
+                  onChange={(v) => set("durationSec", v)}
+                />
+              </Field>
+              <Field label="Shape size" hint={`Shapes made of ${settings.cells} squares`}>
+                <Segmented
+                  options={SIZES.map((n) => ({ value: n, label: String(n) }))}
+                  value={settings.cells}
+                  onChange={(v) => set("cells", v)}
+                />
+              </Field>
+              <Field
+                label="Angles"
+                hint={
+                  settings.angles === "right"
+                    ? "Turned by 90°, 180° or 270°"
+                    : "Both shapes turned by any angle. Harder"
+                }
+              >
+                <Segmented
+                  options={[
+                    { value: "right", label: "Right angles" },
+                    { value: "any", label: "Any angle" },
+                  ]}
+                  value={settings.angles}
+                  onChange={(v) => set("angles", v)}
+                />
+              </Field>
             </div>
-            <span className="text-sm text-muted">
-              The answer is <strong className="text-foreground">Mirror</strong>: no amount of
-              turning makes the right one match the left.
-            </span>
+            <div className="flex flex-col items-center gap-2 rounded-xl bg-background px-4 py-6 text-center">
+              <span className="text-xs uppercase tracking-wider text-muted">Example</span>
+              <div className="grid w-full max-w-sm grid-cols-2 gap-4">
+                <Shape cells={example.cells} deg={example.leftDeg} />
+                <Shape cells={example.cells} deg={example.rightDeg} flipped />
+              </div>
+              <span className="text-sm text-muted">
+                The answer is <strong className="text-foreground">Mirror</strong>: no amount of
+                turning makes the right one match the left.
+              </span>
+            </div>
           </div>
-          <div className="flex justify-center">
-            <PrimaryButton onClick={start}>Start · {settings.durationSec}s</PrimaryButton>
-          </div>
-        </div>
-      </Card>
+        }
+      />
     );
   }
 

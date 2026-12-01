@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Field, PrimaryButton, Segmented, Stepper, Switch } from "../components/ui";
+import { Field, Segmented, Stepper, Switch } from "../components/ui";
 import { ProblemView } from "./ProblemView";
 import {
   DEFAULT_SETTINGS,
@@ -21,11 +21,9 @@ import {
 export function SettingsPanel({
   settings,
   onChange,
-  onStart,
 }: {
   settings: Settings;
   onChange: (settings: Settings) => void;
-  onStart: () => void;
 }) {
   // The preview is seeded, so server and client render the same example.
   const [seed, setSeed] = useState(1);
@@ -139,18 +137,15 @@ export function SettingsPanel({
         />
       </div>
 
-      <div className="flex flex-col items-center gap-3">
-        <PrimaryButton onClick={onStart}>Start · {settings.durationSec}s</PrimaryButton>
-        {!isDefault && (
-          <button
-            type="button"
-            onClick={() => onChange(DEFAULT_SETTINGS)}
-            className="text-sm text-muted hover:text-foreground"
-          >
-            Reset to defaults
-          </button>
-        )}
-      </div>
+      {!isDefault && (
+        <button
+          type="button"
+          onClick={() => onChange(DEFAULT_SETTINGS)}
+          className="mx-auto text-sm text-muted hover:text-foreground"
+        >
+          Reset to defaults
+        </button>
+      )}
     </div>
   );
 }

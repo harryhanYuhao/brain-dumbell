@@ -28,7 +28,7 @@ function advance(ms: number) {
 describe("ReactionGame", () => {
   it("starts when Space is pressed with nothing focused", () => {
     render(<ReactionGame />);
-    expect(screen.getByText("Click to start")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start · 5 rounds" })).toBeInTheDocument();
 
     press();
 
@@ -38,7 +38,7 @@ describe("ReactionGame", () => {
   it("ignores Space combined with a modifier", () => {
     render(<ReactionGame />);
     press({ ctrlKey: true });
-    expect(screen.getByText("Click to start")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start · 5 rounds" })).toBeInTheDocument();
   });
 
   it("shows the go signal after the delay and times the press", () => {

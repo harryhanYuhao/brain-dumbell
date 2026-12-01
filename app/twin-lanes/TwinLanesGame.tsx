@@ -11,6 +11,7 @@ import {
   Segmented,
   Stat,
 } from "../components/ui";
+import { SetupCard } from "../components/SetupCard";
 import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
 
 const PACES = ["calm", "brisk", "fast"] as const;
@@ -246,40 +247,41 @@ export function TwinLanesGame() {
 
   if (phase === "idle") {
     return (
-      <Card>
-        <div className="flex flex-col gap-8">
-          <Field
-            label="Starting pace"
-            hint="Everything speeds up the longer you survive, whichever pace you start at."
-          >
-            <Segmented
-              options={PACES.map((p) => ({ value: p, label: p[0].toUpperCase() + p.slice(1) }))}
-              value={settings.pace}
-              onChange={(pace) => store.save({ ...settings, pace })}
-            />
-          </Field>
-          <div className="grid gap-4 rounded-xl bg-background px-4 py-6 text-sm text-muted sm:grid-cols-2">
-            <p>
-              <strong className="text-hand-left">Red car</strong> · left hand ·{" "}
-              <kbd className="rounded border border-border px-1.5 font-mono text-xs text-foreground">A</kbd>{" "}
-              <kbd className="rounded border border-border px-1.5 font-mono text-xs text-foreground">D</kbd>
-            </p>
-            <p>
-              <strong className="text-hand-right">Blue car</strong> · right hand ·{" "}
-              <kbd className="rounded border border-border px-1.5 font-mono text-xs text-foreground">←</kbd>{" "}
-              <kbd className="rounded border border-border px-1.5 font-mono text-xs text-foreground">→</kbd>
-            </p>
-            <p className="sm:col-span-2">
-              Catch every <strong className="text-foreground">circle</strong>, dodge every{" "}
-              <strong className="text-foreground">square</strong>. Missing a circle or hitting a square
-              costs one of your {LIVES} lives.
-            </p>
+      <SetupCard
+        onStart={start}
+        summary={`${settings.pace} starting pace`}
+        settings={
+          <div className="flex flex-col gap-8">
+            <Field
+              label="Starting pace"
+              hint="Everything speeds up the longer you survive, whichever pace you start at."
+            >
+              <Segmented
+                options={PACES.map((p) => ({ value: p, label: p[0].toUpperCase() + p.slice(1) }))}
+                value={settings.pace}
+                onChange={(pace) => store.save({ ...settings, pace })}
+              />
+            </Field>
+            <div className="grid gap-4 rounded-xl bg-background px-4 py-6 text-sm text-muted sm:grid-cols-2">
+              <p>
+                <strong className="text-hand-left">Red car</strong> · left hand ·{" "}
+                <kbd className="rounded border border-border px-1.5 font-mono text-xs text-foreground">A</kbd>{" "}
+                <kbd className="rounded border border-border px-1.5 font-mono text-xs text-foreground">D</kbd>
+              </p>
+              <p>
+                <strong className="text-hand-right">Blue car</strong> · right hand ·{" "}
+                <kbd className="rounded border border-border px-1.5 font-mono text-xs text-foreground">←</kbd>{" "}
+                <kbd className="rounded border border-border px-1.5 font-mono text-xs text-foreground">→</kbd>
+              </p>
+              <p className="sm:col-span-2">
+                Catch every <strong className="text-foreground">circle</strong>, dodge every{" "}
+                <strong className="text-foreground">square</strong>. Missing a circle or hitting a square
+                costs one of your {LIVES} lives.
+              </p>
+            </div>
           </div>
-          <div className="flex justify-center">
-            <PrimaryButton onClick={start}>Start</PrimaryButton>
-          </div>
-        </div>
-      </Card>
+        }
+      />
     );
   }
 

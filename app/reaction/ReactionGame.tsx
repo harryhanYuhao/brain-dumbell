@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Card, PrimaryButton, Stat } from "../components/ui";
+import { SetupCard } from "../components/SetupCard";
 
 const ROUNDS = 5;
 const MIN_DELAY_MS = 1500;
@@ -101,12 +102,11 @@ export function ReactionGame() {
     );
   }
 
+  if (phase === "idle") {
+    return <SetupCard onStart={restart} startLabel={`Start · ${ROUNDS} rounds`} />;
+  }
+
   const panel = {
-    idle: {
-      className: "bg-accent text-white",
-      title: "Click to start",
-      hint: `${ROUNDS} rounds`,
-    },
     waiting: {
       className: "bg-success text-white",
       title: "Wait for red…",

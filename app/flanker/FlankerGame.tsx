@@ -12,6 +12,7 @@ import {
   Segmented,
   Stat,
 } from "../components/ui";
+import { SetupCard } from "../components/SetupCard";
 import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
 
 const DURATIONS = [30, 60, 90] as const;
@@ -147,54 +148,56 @@ export function FlankerGame() {
     const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
       store.save({ ...settings, [key]: value });
     return (
-      <Card>
-        <div className="flex flex-col gap-8">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field label="Time limit">
-              <Segmented
-                options={DURATIONS.map((d) => ({ value: d, label: `${d}s` }))}
-                value={settings.durationSec}
-                onChange={(v) => set("durationSec", v)}
-              />
-            </Field>
-            <Field label="Flankers" hint={`${settings.flankers} arrows on each side of the middle one`}>
-              <Segmented
-                options={SIDES.map((n) => ({ value: n, label: `${n * 2 + 1} arrows` }))}
-                value={settings.flankers}
-                onChange={(v) => set("flankers", v)}
-              />
-            </Field>
-            <Field
-              label="Position"
-              hint={
-                settings.position === "fixed"
-                  ? "Arrows always appear in the centre"
-                  : "Arrows jump around, so you can't fix your eyes in advance"
-              }
-            >
-              <Segmented
-                options={[
-                  { value: "fixed", label: "Fixed" },
-                  { value: "jitter", label: "Jumping" },
-                ]}
-                value={settings.position}
-                onChange={(v) => set("position", v)}
-              />
-            </Field>
+      <SetupCard
+        onStart={start}
+        startLabel={`Start · ${settings.durationSec}s`}
+        summary={`${settings.flankers * 2 + 1} arrows · ${settings.position === "fixed" ? "fixed" : "jumping"} position`}
+        settings={
+          <div className="flex flex-col gap-8">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field label="Time limit">
+                <Segmented
+                  options={DURATIONS.map((d) => ({ value: d, label: `${d}s` }))}
+                  value={settings.durationSec}
+                  onChange={(v) => set("durationSec", v)}
+                />
+              </Field>
+              <Field label="Flankers" hint={`${settings.flankers} arrows on each side of the middle one`}>
+                <Segmented
+                  options={SIDES.map((n) => ({ value: n, label: `${n * 2 + 1} arrows` }))}
+                  value={settings.flankers}
+                  onChange={(v) => set("flankers", v)}
+                />
+              </Field>
+              <Field
+                label="Position"
+                hint={
+                  settings.position === "fixed"
+                    ? "Arrows always appear in the centre"
+                    : "Arrows jump around, so you can't fix your eyes in advance"
+                }
+              >
+                <Segmented
+                  options={[
+                    { value: "fixed", label: "Fixed" },
+                    { value: "jitter", label: "Jumping" },
+                  ]}
+                  value={settings.position}
+                  onChange={(v) => set("position", v)}
+                />
+              </Field>
+            </div>
+            <div className="flex flex-col items-center gap-2 rounded-xl bg-background px-4 py-6 text-center">
+              <span className="text-xs uppercase tracking-wider text-muted">Example</span>
+              <Arrows trial={{ target: "left", congruent: false, dx: 0, dy: 0 }} flankers={settings.flankers} />
+              <span className="text-sm text-muted">
+                The answer is <strong className="text-foreground">Left</strong>: only the middle
+                arrow counts.
+              </span>
+            </div>
           </div>
-          <div className="flex flex-col items-center gap-2 rounded-xl bg-background px-4 py-6 text-center">
-            <span className="text-xs uppercase tracking-wider text-muted">Example</span>
-            <Arrows trial={{ target: "left", congruent: false, dx: 0, dy: 0 }} flankers={settings.flankers} />
-            <span className="text-sm text-muted">
-              The answer is <strong className="text-foreground">Left</strong>: only the middle
-              arrow counts.
-            </span>
-          </div>
-          <div className="flex justify-center">
-            <PrimaryButton onClick={start}>Start · {settings.durationSec}s</PrimaryButton>
-          </div>
-        </div>
-      </Card>
+        }
+      />
     );
   }
 

@@ -12,6 +12,7 @@ import {
   Segmented,
   Stat,
 } from "../components/ui";
+import { SetupCard } from "../components/SetupCard";
 import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
 
 const LEVELS = ["easy", "medium", "hard"] as const;
@@ -218,50 +219,52 @@ export function SeriesGame() {
     const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
       store.save({ ...settings, [key]: value });
     return (
-      <Card>
-        <div className="flex flex-col gap-8">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field
-              label="Difficulty"
-              hint={
-                settings.level === "easy"
-                  ? "Steady steps: add, subtract or double"
-                  : settings.level === "medium"
-                    ? "Growing gaps, alternating steps, squares"
-                    : "Fibonacci-style sums, interleaved series, primes, cubes"
-              }
-            >
-              <Segmented
-                options={[
-                  { value: "easy", label: "Easy" },
-                  { value: "medium", label: "Medium" },
-                  { value: "hard", label: "Hard" },
-                ]}
-                value={settings.level}
-                onChange={(v) => set("level", v)}
-              />
-            </Field>
-            <Field label="Questions">
-              <Segmented
-                options={QUESTION_COUNTS.map((n) => ({ value: n, label: String(n) }))}
-                value={settings.questions}
-                onChange={(v) => set("questions", v)}
-              />
-            </Field>
+      <SetupCard
+        onStart={start}
+        startLabel={`Start · ${settings.questions} questions`}
+        summary={`${settings.level} difficulty`}
+        settings={
+          <div className="flex flex-col gap-8">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field
+                label="Difficulty"
+                hint={
+                  settings.level === "easy"
+                    ? "Steady steps: add, subtract or double"
+                    : settings.level === "medium"
+                      ? "Growing gaps, alternating steps, squares"
+                      : "Fibonacci-style sums, interleaved series, primes, cubes"
+                }
+              >
+                <Segmented
+                  options={[
+                    { value: "easy", label: "Easy" },
+                    { value: "medium", label: "Medium" },
+                    { value: "hard", label: "Hard" },
+                  ]}
+                  value={settings.level}
+                  onChange={(v) => set("level", v)}
+                />
+              </Field>
+              <Field label="Questions">
+                <Segmented
+                  options={QUESTION_COUNTS.map((n) => ({ value: n, label: String(n) }))}
+                  value={settings.questions}
+                  onChange={(v) => set("questions", v)}
+                />
+              </Field>
+            </div>
+            <div className="flex flex-col items-center gap-2 rounded-xl bg-background px-4 py-6 text-center">
+              <span className="text-xs uppercase tracking-wider text-muted">Example</span>
+              <span className="font-mono text-2xl font-bold">2, 5, 9, 14, 20, ?</span>
+              <span className="text-sm text-muted">
+                The answer is <strong className="text-foreground">27</strong>: the gap grows by 1
+                each time.
+              </span>
+            </div>
           </div>
-          <div className="flex flex-col items-center gap-2 rounded-xl bg-background px-4 py-6 text-center">
-            <span className="text-xs uppercase tracking-wider text-muted">Example</span>
-            <span className="font-mono text-2xl font-bold">2, 5, 9, 14, 20, ?</span>
-            <span className="text-sm text-muted">
-              The answer is <strong className="text-foreground">27</strong>: the gap grows by 1
-              each time.
-            </span>
-          </div>
-          <div className="flex justify-center">
-            <PrimaryButton onClick={start}>Start · {settings.questions} questions</PrimaryButton>
-          </div>
-        </div>
-      </Card>
+        }
+      />
     );
   }
 

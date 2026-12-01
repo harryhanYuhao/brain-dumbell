@@ -12,6 +12,7 @@ import {
   Segmented,
   Stat,
 } from "../components/ui";
+import { SetupCard } from "../components/SetupCard";
 import { shuffle } from "../lib/random";
 import { asRecord, createStoredValue, pickOne, readNumber, recordBest } from "../lib/stored-value";
 
@@ -144,39 +145,41 @@ export function GoNoGoGame() {
     const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
       store.save({ ...settings, [key]: value });
     return (
-      <Card>
-        <div className="flex flex-col gap-8">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field label="Trials" hint={`About ${Math.round(settings.trials * NO_GO_SHARE)} of them are STOP`}>
-              <Segmented
-                options={TRIAL_COUNTS.map((t) => ({ value: t, label: String(t) }))}
-                value={settings.trials}
-                onChange={(v) => set("trials", v)}
-              />
-            </Field>
-            <Field label="Response window" hint={`Each shape stays up for ${settings.windowMs} ms`}>
-              <Segmented options={[...WINDOWS]} value={settings.windowMs} onChange={(v) => set("windowMs", v)} />
-            </Field>
-          </div>
-          <div className="flex justify-center gap-10 rounded-xl bg-background px-4 py-6 text-center text-sm text-muted">
-            <div className="flex flex-col items-center gap-2">
-              <Shape kind="go" small />
-              <span>
-                <strong className="text-foreground">Go</strong>: press
-              </span>
+      <SetupCard
+        onStart={start}
+        startLabel={`Start · ${settings.trials} trials`}
+        summary={`${settings.windowMs} ms response window`}
+        settings={
+          <div className="flex flex-col gap-8">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field label="Trials" hint={`About ${Math.round(settings.trials * NO_GO_SHARE)} of them are STOP`}>
+                <Segmented
+                  options={TRIAL_COUNTS.map((t) => ({ value: t, label: String(t) }))}
+                  value={settings.trials}
+                  onChange={(v) => set("trials", v)}
+                />
+              </Field>
+              <Field label="Response window" hint={`Each shape stays up for ${settings.windowMs} ms`}>
+                <Segmented options={[...WINDOWS]} value={settings.windowMs} onChange={(v) => set("windowMs", v)} />
+              </Field>
             </div>
-            <div className="flex flex-col items-center gap-2">
-              <Shape kind="nogo" small />
-              <span>
-                <strong className="text-foreground">Stop</strong>: do nothing
-              </span>
+            <div className="flex justify-center gap-10 rounded-xl bg-background px-4 py-6 text-center text-sm text-muted">
+              <div className="flex flex-col items-center gap-2">
+                <Shape kind="go" small />
+                <span>
+                  <strong className="text-foreground">Go</strong>: press
+                </span>
+              </div>
+              <div className="flex flex-col items-center gap-2">
+                <Shape kind="nogo" small />
+                <span>
+                  <strong className="text-foreground">Stop</strong>: do nothing
+                </span>
+              </div>
             </div>
           </div>
-          <div className="flex justify-center">
-            <PrimaryButton onClick={start}>Start · {settings.trials} trials</PrimaryButton>
-          </div>
-        </div>
-      </Card>
+        }
+      />
     );
   }
 

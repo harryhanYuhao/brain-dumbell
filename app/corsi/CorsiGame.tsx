@@ -10,6 +10,7 @@ import {
   Stat,
   Stepper,
 } from "../components/ui";
+import { SetupCard } from "../components/SetupCard";
 import { seededRng, shuffle, type Rng } from "../lib/random";
 import {
   asRecord,
@@ -213,83 +214,84 @@ export function CorsiGame() {
     // Seeded, so the server and browser draw the same example layout.
     const preview = makeLayout(settings, seededRng(7));
     return (
-      <Card>
-        <div className="flex flex-col gap-8">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field
-              label="Direction"
-              hint={
-                settings.direction === "forward"
-                  ? "Repeat the sequence in the same order"
-                  : "Repeat it in reverse: last block first. Much harder"
-              }
-            >
-              <Segmented
-                options={[
-                  { value: "forward", label: "Forward" },
-                  { value: "backward", label: "Backward" },
-                ]}
-                value={settings.direction}
-                onChange={(v) => set("direction", v)}
+      <SetupCard
+        onStart={start}
+        summary={`${settings.direction} · starts at ${settings.startSpan} blocks · ${settings.layout} layout`}
+        settings={
+          <div className="flex flex-col gap-8">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field
+                label="Direction"
+                hint={
+                  settings.direction === "forward"
+                    ? "Repeat the sequence in the same order"
+                    : "Repeat it in reverse: last block first. Much harder"
+                }
+              >
+                <Segmented
+                  options={[
+                    { value: "forward", label: "Forward" },
+                    { value: "backward", label: "Backward" },
+                  ]}
+                  value={settings.direction}
+                  onChange={(v) => set("direction", v)}
+                />
+              </Field>
+              <Field label="Speed" hint={`${settings.stepMs / 1000}s per block`}>
+                <Segmented options={[...SPEEDS]} value={settings.stepMs} onChange={(v) => set("stepMs", v)} />
+              </Field>
+              <Field
+                label="Board size"
+                hint={`${boardOf(settings.size).grid ** 2} blocks${settings.size === "standard" ? "" : " on a bigger board"}`}
+              >
+                <Segmented
+                  options={BOARD_SIZES.map((b) => ({ value: b.value, label: b.label }))}
+                  value={settings.size}
+                  onChange={(v) => set("size", v)}
+                />
+              </Field>
+              <Field
+                label="Block layout"
+                hint={
+                  settings.layout === "random"
+                    ? "Blocks scattered at random spots, new every run"
+                    : "Blocks in neat rows and columns"
+                }
+              >
+                <Segmented
+                  options={[
+                    { value: "random", label: "Random" },
+                    { value: "grid", label: "Grid" },
+                  ]}
+                  value={settings.layout}
+                  onChange={(v) => set("layout", v)}
+                />
+              </Field>
+              <Field label="Starting length" hint={`First sequence has ${settings.startSpan} blocks`}>
+                <Stepper
+                  value={settings.startSpan}
+                  range={START_RANGE}
+                  onChange={(v) => set("startSpan", v)}
+                  label="blocks"
+                />
+              </Field>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Board
+                blocks={preview}
+                size={settings.size}
+                lit={null}
+                disabled
               />
-            </Field>
-            <Field label="Speed" hint={`${settings.stepMs / 1000}s per block`}>
-              <Segmented options={[...SPEEDS]} value={settings.stepMs} onChange={(v) => set("stepMs", v)} />
-            </Field>
-            <Field
-              label="Board size"
-              hint={`${boardOf(settings.size).grid ** 2} blocks${settings.size === "standard" ? "" : " on a bigger board"}`}
-            >
-              <Segmented
-                options={BOARD_SIZES.map((b) => ({ value: b.value, label: b.label }))}
-                value={settings.size}
-                onChange={(v) => set("size", v)}
-              />
-            </Field>
-            <Field
-              label="Block layout"
-              hint={
-                settings.layout === "random"
-                  ? "Blocks scattered at random spots, new every run"
-                  : "Blocks in neat rows and columns"
-              }
-            >
-              <Segmented
-                options={[
-                  { value: "random", label: "Random" },
-                  { value: "grid", label: "Grid" },
-                ]}
-                value={settings.layout}
-                onChange={(v) => set("layout", v)}
-              />
-            </Field>
-            <Field label="Starting length" hint={`First sequence has ${settings.startSpan} blocks`}>
-              <Stepper
-                value={settings.startSpan}
-                range={START_RANGE}
-                onChange={(v) => set("startSpan", v)}
-                label="blocks"
-              />
-            </Field>
+              {settings.layout === "random" && (
+                <p className="text-center text-xs text-muted">
+                  Example layout. Every run gets a new random one.
+                </p>
+              )}
+            </div>
           </div>
-          <div className="flex flex-col gap-2">
-            <Board
-              blocks={preview}
-              size={settings.size}
-              lit={null}
-              disabled
-            />
-            {settings.layout === "random" && (
-              <p className="text-center text-xs text-muted">
-                Example layout. Every run gets a new random one.
-              </p>
-            )}
-          </div>
-          <div className="flex justify-center">
-            <PrimaryButton onClick={start}>Start</PrimaryButton>
-          </div>
-        </div>
-      </Card>
+        }
+      />
     );
   }
 

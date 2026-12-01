@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
-import { ExercisesMenu } from "./components/ExercisesMenu";
-import { exercises } from "./exercises";
+import { SiteHeader } from "./components/SiteHeader";
 import { Analytics } from "@vercel/analytics/next"
 import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
@@ -35,26 +33,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <head>. It stays empty now that the light/dark theme script is gone. */}
       <head />
       <body className="flex min-h-full flex-col font-sans">
-        <header className="border-b border-border">
-          <nav className="mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-            <Link
-              href="/"
-              className="flex items-center gap-2 whitespace-nowrap font-semibold"
-            >
-              <span
-                aria-hidden
-                className="grid size-8 place-items-center rounded-lg bg-accent text-sm text-white"
-              >
-                🧠
-              </span>
-              Brain Dumbell
-            </Link>
-            <div className="flex items-center gap-1">
-              <ExercisesMenu exercises={exercises} />
-            </div>
-          </nav>
-        </header>
-        <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-10 sm:px-6">
+        <SiteHeader />
+        <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pb-10 pt-2 sm:px-6">
           {children}
         </main>
         <footer className="border-t border-border py-6 text-center text-xs text-muted">

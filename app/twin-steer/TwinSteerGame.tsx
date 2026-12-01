@@ -12,6 +12,7 @@ import {
   Segmented,
   Stat,
 } from "../components/ui";
+import { SetupCard } from "../components/SetupCard";
 import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
 
 const DURATIONS = [30, 60, 90] as const;
@@ -244,38 +245,40 @@ export function TwinSteerGame() {
     const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
       store.save({ ...settings, [key]: value });
     return (
-      <Card>
-        <div className="flex flex-col gap-8">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field label="Time limit">
-              <Segmented
-                options={DURATIONS.map((d) => ({ value: d, label: `${d}s` }))}
-                value={settings.durationSec}
-                onChange={(v) => set("durationSec", v)}
-              />
-            </Field>
-            <Field label="Dot speed">
-              <Segmented
-                options={[
-                  { value: "steady", label: "Steady" },
-                  { value: "quick", label: "Quick" },
-                ]}
-                value={settings.speed}
-                onChange={(v) => set("speed", v)}
-              />
-            </Field>
+      <SetupCard
+        onStart={start}
+        startLabel={`Start · ${settings.durationSec}s`}
+        summary={`${settings.speed} dots`}
+        settings={
+          <div className="flex flex-col gap-8">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field label="Time limit">
+                <Segmented
+                  options={DURATIONS.map((d) => ({ value: d, label: `${d}s` }))}
+                  value={settings.durationSec}
+                  onChange={(v) => set("durationSec", v)}
+                />
+              </Field>
+              <Field label="Dot speed">
+                <Segmented
+                  options={[
+                    { value: "steady", label: "Steady" },
+                    { value: "quick", label: "Quick" },
+                  ]}
+                  value={settings.speed}
+                  onChange={(v) => set("speed", v)}
+                />
+              </Field>
+            </div>
+            <p className="rounded-xl bg-background px-4 py-5 text-center text-sm text-muted">
+              Hold <strong className="text-hand-left">W A S D</strong> to drive the red dot and{" "}
+              <strong className="text-hand-right">the arrow keys</strong> to drive the blue one, both at
+              once. Each dot collects the ring of its own colour, and rings appear anywhere, so your
+              paths will cross. Don&apos;t let the dots collide: a crash freezes both for a moment.
+            </p>
           </div>
-          <p className="rounded-xl bg-background px-4 py-5 text-center text-sm text-muted">
-            Hold <strong className="text-hand-left">W A S D</strong> to drive the red dot and{" "}
-            <strong className="text-hand-right">the arrow keys</strong> to drive the blue one, both at
-            once. Each dot collects the ring of its own colour, and rings appear anywhere, so your
-            paths will cross. Don&apos;t let the dots collide: a crash freezes both for a moment.
-          </p>
-          <div className="flex justify-center">
-            <PrimaryButton onClick={start}>Start · {settings.durationSec}s</PrimaryButton>
-          </div>
-        </div>
-      </Card>
+        }
+      />
     );
   }
 

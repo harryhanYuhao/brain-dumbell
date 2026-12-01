@@ -26,6 +26,8 @@ describe("SchulteGame", () => {
       JSON.stringify({ size: 4, markFound: true, reshuffle: false }),
     );
     render(<SchulteGame />);
+    expect(screen.getByText(/^4 × 4 ·/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     expect(screen.getByText(/4 × 4 — numbers 1 to 16/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
@@ -40,6 +42,7 @@ describe("SchulteGame", () => {
       JSON.stringify({ size: 99, markFound: "yes", reshuffle: null }),
     );
     render(<SchulteGame />);
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     expect(screen.getByText(/9 × 9 — numbers 1 to 81/)).toBeInTheDocument();
   });
 

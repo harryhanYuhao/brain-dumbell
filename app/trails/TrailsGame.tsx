@@ -11,6 +11,7 @@ import {
   Segmented,
   Stat,
 } from "../components/ui";
+import { SetupCard } from "../components/SetupCard";
 import { seededRng, type Rng } from "../lib/random";
 import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
 
@@ -126,41 +127,42 @@ export function TrailsGame() {
     const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
       store.save({ ...settings, [key]: value });
     return (
-      <Card>
-        <div className="flex flex-col gap-8">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field
-              label="Part"
-              hint={
-                settings.part === "A"
-                  ? "Numbers only: 1 → 2 → 3 …"
-                  : "Alternate numbers and letters: 1 → A → 2 → B …"
-              }
-            >
-              <Segmented
-                options={[
-                  { value: "A", label: "A · Numbers" },
-                  { value: "B", label: "B · Switching" },
-                ]}
-                value={settings.part}
-                onChange={(v) => set("part", v)}
-              />
-            </Field>
-            <Field label="Circles">
-              <Segmented
-                options={COUNTS.map((n) => ({ value: n, label: String(n) }))}
-                value={settings.count}
-                onChange={(v) => set("count", v)}
-              />
-            </Field>
+      <SetupCard
+        onStart={start}
+        summary={`Part ${settings.part} (${settings.part === "A" ? "numbers" : "switching"}) · ${settings.count} circles`}
+        settings={
+          <div className="flex flex-col gap-8">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field
+                label="Part"
+                hint={
+                  settings.part === "A"
+                    ? "Numbers only: 1 → 2 → 3 …"
+                    : "Alternate numbers and letters: 1 → A → 2 → B …"
+                }
+              >
+                <Segmented
+                  options={[
+                    { value: "A", label: "A · Numbers" },
+                    { value: "B", label: "B · Switching" },
+                  ]}
+                  value={settings.part}
+                  onChange={(v) => set("part", v)}
+                />
+              </Field>
+              <Field label="Circles">
+                <Segmented
+                  options={COUNTS.map((n) => ({ value: n, label: String(n) }))}
+                  value={settings.count}
+                  onChange={(v) => set("count", v)}
+                />
+              </Field>
+            </div>
+            {/* Seeded, so the server and browser draw the same example. */}
+            <Board points={scatter(settings.count, seededRng(11))} names={labels(settings)} done={2} />
           </div>
-          {/* Seeded, so the server and browser draw the same example. */}
-          <Board points={scatter(settings.count, seededRng(11))} names={labels(settings)} done={2} />
-          <div className="flex justify-center">
-            <PrimaryButton onClick={start}>Start</PrimaryButton>
-          </div>
-        </div>
-      </Card>
+        }
+      />
     );
   }
 

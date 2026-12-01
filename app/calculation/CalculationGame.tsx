@@ -16,6 +16,7 @@ import {
 } from "./problems";
 import { eq, parseRational } from "./rational";
 import { SettingsPanel } from "./SettingsPanel";
+import { SetupCard } from "../components/SetupCard";
 import { saveSettings, useSettings } from "./settings-store";
 
 type Attempt = { problem: Problem; given: string; correct: boolean };
@@ -109,10 +110,15 @@ export function CalculationGame() {
   const correctCount = attempts.filter((x) => x.correct).length;
 
   if (phase === "idle") {
+    const ops = OPERATIONS.filter((o) => settings.ops.includes(o.op)).map((o) => o.symbol).join(" ");
+    const type = NUMBER_TYPES.find((t) => t.value === settings.numberType)?.label.toLowerCase();
     return (
-      <Card>
-        <SettingsPanel settings={settings} onChange={saveSettings} onStart={start} />
-      </Card>
+      <SetupCard
+        onStart={start}
+        startLabel={`Start · ${settings.durationSec}s`}
+        summary={`${ops} · ${settings.digits}-digit ${type} · ${settings.terms} numbers per question`}
+        settings={<SettingsPanel settings={settings} onChange={saveSettings} />}
+      />
     );
   }
 
@@ -226,13 +232,12 @@ export function CalculationGame() {
               setAnswer(e.target.value.replace(/[^0-9./\- −]/g, ""));
               if (flash === "invalid") setFlash(null);
             }}
-            className={`w-48 rounded-xl border-2 bg-background px-4 py-3 text-center font-mono text-3xl tabular-nums outline-none transition-colors focus:border-accent ${
-              flash === "right"
+            className={`w-48 rounded-xl border-2 bg-background px-4 py-3 text-center font-mono text-3xl tabular-nums outline-none transition-colors focus:border-accent ${flash === "right"
                 ? "border-success"
                 : flash === "wrong" || flash === "invalid"
                   ? "border-danger"
                   : "border-border"
-            }`}
+              }`}
           />
           <p className={`text-sm ${flash === "invalid" ? "text-danger" : "text-muted"}`}>
             {flash === "invalid" ? "Couldn't read that answer. " : ""}

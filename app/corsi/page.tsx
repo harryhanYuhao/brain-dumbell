@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ExerciseHeader } from "../components/ExerciseHeader";
+import { ExerciseIntro } from "../components/SetupCard";
 import { CorsiGame } from "./CorsiGame";
 
 export const metadata: Metadata = { title: "Corsi Blocks" };
@@ -7,11 +7,12 @@ export const metadata: Metadata = { title: "Corsi Blocks" };
 export default function CorsiPage() {
   return (
     <div className="flex flex-col gap-8">
-      <ExerciseHeader
+      <ExerciseIntro
         title="Corsi Blocks"
         instructions="Watch the blocks light up one by one, then tap them in the same order. Get it right and the sequence grows by one. You have two tries at each length, and your score is the longest sequence you remember."
-      />
-      <CorsiGame />
+      >
+        <CorsiGame />
+      </ExerciseIntro>
     </div>
   );
 }

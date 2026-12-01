@@ -12,6 +12,7 @@ import {
   Segmented,
   Stat,
 } from "../components/ui";
+import { SetupCard } from "../components/SetupCard";
 import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
 
 const DURATIONS = [30, 60, 90] as const;
@@ -168,48 +169,50 @@ export function ChordsGame() {
     const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
       store.save({ ...settings, [key]: value });
     return (
-      <Card>
-        <div className="flex flex-col gap-8">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field label="Time limit">
-              <Segmented
-                options={DURATIONS.map((d) => ({ value: d, label: `${d}s` }))}
-                value={settings.durationSec}
-                onChange={(v) => set("durationSec", v)}
-              />
-            </Field>
-            <Field
-              label="Sync window"
-              hint={`Both keys must go down within ${settings.windowMs} ms of each other`}
-            >
-              <Segmented
-                options={[
-                  { value: 40, label: "Tight" },
-                  { value: 80, label: "Normal" },
-                  { value: 150, label: "Loose" },
-                ]}
-                value={settings.windowMs}
-                onChange={(v) => set("windowMs", v)}
-              />
-            </Field>
-          </div>
-          <div className="flex flex-col items-center gap-4 rounded-xl bg-background px-4 py-6 text-center">
-            <div className="flex items-center gap-4">
-              <KeyCap hand="left" letter="f" pressed={false} />
-              <span className="text-3xl text-muted">+</span>
-              <KeyCap hand="right" letter="k" pressed={false} />
+      <SetupCard
+        onStart={start}
+        startLabel={`Start · ${settings.durationSec}s`}
+        summary={`${settings.windowMs} ms sync window`}
+        settings={
+          <div className="flex flex-col gap-8">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field label="Time limit">
+                <Segmented
+                  options={DURATIONS.map((d) => ({ value: d, label: `${d}s` }))}
+                  value={settings.durationSec}
+                  onChange={(v) => set("durationSec", v)}
+                />
+              </Field>
+              <Field
+                label="Sync window"
+                hint={`Both keys must go down within ${settings.windowMs} ms of each other`}
+              >
+                <Segmented
+                  options={[
+                    { value: 40, label: "Tight" },
+                    { value: 80, label: "Normal" },
+                    { value: 150, label: "Loose" },
+                  ]}
+                  value={settings.windowMs}
+                  onChange={(v) => set("windowMs", v)}
+                />
+              </Field>
             </div>
-            <p className="max-w-md text-sm text-muted">
-              Press the <strong className="text-hand-left">red</strong> letter with your left hand and the{" "}
-              <strong className="text-hand-right">blue</strong> one with your right at exactly the same
-              moment, like a piano chord. Needs a physical keyboard.
-            </p>
+            <div className="flex flex-col items-center gap-4 rounded-xl bg-background px-4 py-6 text-center">
+              <div className="flex items-center gap-4">
+                <KeyCap hand="left" letter="f" pressed={false} />
+                <span className="text-3xl text-muted">+</span>
+                <KeyCap hand="right" letter="k" pressed={false} />
+              </div>
+              <p className="max-w-md text-sm text-muted">
+                Press the <strong className="text-hand-left">red</strong> letter with your left hand and the{" "}
+                <strong className="text-hand-right">blue</strong> one with your right at exactly the same
+                moment, like a piano chord. Needs a physical keyboard.
+              </p>
+            </div>
           </div>
-          <div className="flex justify-center">
-            <PrimaryButton onClick={start}>Start · {settings.durationSec}s</PrimaryButton>
-          </div>
-        </div>
-      </Card>
+        }
+      />
     );
   }
 

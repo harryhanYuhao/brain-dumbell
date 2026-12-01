@@ -11,6 +11,7 @@ import {
   Segmented,
   Stat,
 } from "../components/ui";
+import { SetupCard } from "../components/SetupCard";
 import { shuffle } from "../lib/random";
 import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
 
@@ -110,27 +111,28 @@ export function PairsGame() {
 
   if (phase === "idle") {
     return (
-      <Card>
-        <div className="flex flex-col gap-8">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field label="Pairs" hint={`${settings.pairs * 2} cards`}>
-              <Segmented
-                options={PAIR_COUNTS.map((n) => ({ value: n, label: String(n) }))}
-                value={settings.pairs}
-                onChange={(v) => store.save({ ...settings, pairs: v })}
-              />
-            </Field>
+      <SetupCard
+        onStart={start}
+        summary={`${settings.pairs} pairs`}
+        settings={
+          <div className="flex flex-col gap-8">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field label="Pairs" hint={`${settings.pairs * 2} cards`}>
+                <Segmented
+                  options={PAIR_COUNTS.map((n) => ({ value: n, label: String(n) }))}
+                  value={settings.pairs}
+                  onChange={(v) => store.save({ ...settings, pairs: v })}
+                />
+              </Field>
+            </div>
+            <p className="text-sm text-muted">
+              A perfect memory needs only {settings.pairs} moves, but you can&apos;t know where
+              anything is until you&apos;ve seen it. Around {settings.pairs * 2} moves is a strong
+              result.
+            </p>
           </div>
-          <p className="text-sm text-muted">
-            A perfect memory needs only {settings.pairs} moves, but you can&apos;t know where
-            anything is until you&apos;ve seen it. Around {settings.pairs * 2} moves is a strong
-            result.
-          </p>
-          <div className="flex justify-center">
-            <PrimaryButton onClick={start}>Start</PrimaryButton>
-          </div>
-        </div>
-      </Card>
+        }
+      />
     );
   }
 

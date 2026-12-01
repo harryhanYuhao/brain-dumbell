@@ -12,6 +12,7 @@ import {
   Stat,
   Stepper,
 } from "../components/ui";
+import { SetupCard } from "../components/SetupCard";
 import {
   asRecord,
   createStoredValue,
@@ -185,78 +186,80 @@ export function StroopGame() {
     const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
       store.save({ ...settings, [key]: value });
     return (
-      <Card>
-        <div className="flex flex-col gap-8">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field label="Colours" hint={COLORS.slice(0, settings.colors).map((c) => c.name).join(", ")}>
-              <Stepper
-                value={settings.colors}
-                range={[3, COLORS.length]}
-                onChange={(v) => set("colors", v)}
-                label="colours"
-              />
-            </Field>
-            <Field label="Time limit">
-              <Segmented
-                options={DURATIONS.map((d) => ({ value: d, label: `${d}s` }))}
-                value={settings.durationSec}
-                onChange={(v) => set("durationSec", v)}
-              />
-            </Field>
-            <Field
-              label="Mode"
-              hint={
-                settings.mode === "classic"
-                  ? "Always answer the ink colour"
-                  : settings.mode === "switch"
-                    ? "A cue above each word says whether to answer the INK or the WORD"
-                    : "Word and ink always match — measures your baseline reaction time"
-              }
-              wide
-            >
-              <Segmented
-                options={[
-                  { value: "classic", label: "Classic" },
-                  { value: "switch", label: "Switch" },
-                  { value: "benchmark", label: "Benchmark" },
-                ]}
-                value={settings.mode}
-                onChange={(v) => set("mode", v)}
-              />
-            </Field>
-          </div>
-          <div className="flex flex-col items-center gap-2 rounded-xl bg-background px-4 py-6 text-center">
-            <span className="text-xs uppercase tracking-wider text-muted">Example</span>
-            {settings.mode === "switch" && (
-              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-accent">
-                Cue: INK
-              </span>
-            )}
-            <span
-              className="text-5xl font-black tracking-wide"
-              style={{ color: "var(--stroop-blue)" }}
-            >
-              {settings.mode === "benchmark" ? "BLUE" : "RED"}
-            </span>
-            <span className="text-sm text-muted">
-              {settings.mode === "switch" ? (
-                <>
-                  The cue decides: <strong className="text-foreground">INK</strong> → Blue,{" "}
-                  <strong className="text-foreground">WORD</strong> → Red.
-                </>
-              ) : (
-                <>
-                  The answer is <strong className="text-foreground">Blue</strong>
-                  {settings.mode === "benchmark" ? "." : ": the ink, not the word."}
-                </>
+      <SetupCard
+        onStart={start}
+        startLabel={`Start · ${settings.durationSec}s`}
+        summary={`${settings.mode} mode · ${settings.colors} colours`}
+        settings={
+          <div className="flex flex-col gap-8">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field label="Colours" hint={COLORS.slice(0, settings.colors).map((c) => c.name).join(", ")}>
+                <Stepper
+                  value={settings.colors}
+                  range={[3, COLORS.length]}
+                  onChange={(v) => set("colors", v)}
+                  label="colours"
+                />
+              </Field>
+              <Field label="Time limit">
+                <Segmented
+                  options={DURATIONS.map((d) => ({ value: d, label: `${d}s` }))}
+                  value={settings.durationSec}
+                  onChange={(v) => set("durationSec", v)}
+                />
+              </Field>
+              <Field
+                label="Mode"
+                hint={
+                  settings.mode === "classic"
+                    ? "Always answer the ink colour"
+                    : settings.mode === "switch"
+                      ? "A cue above each word says whether to answer the INK or the WORD"
+                      : "Word and ink always match — measures your baseline reaction time"
+                }
+                wide
+              >
+                <Segmented
+                  options={[
+                    { value: "classic", label: "Classic" },
+                    { value: "switch", label: "Switch" },
+                    { value: "benchmark", label: "Benchmark" },
+                  ]}
+                  value={settings.mode}
+                  onChange={(v) => set("mode", v)}
+                />
+              </Field>
+            </div>
+            <div className="flex flex-col items-center gap-2 rounded-xl bg-background px-4 py-6 text-center">
+              <span className="text-xs uppercase tracking-wider text-muted">Example</span>
+              {settings.mode === "switch" && (
+                <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-accent">
+                  Cue: INK
+                </span>
               )}
-            </span>
+              <span
+                className="text-5xl font-black tracking-wide"
+                style={{ color: "var(--stroop-blue)" }}
+              >
+                {settings.mode === "benchmark" ? "BLUE" : "RED"}
+              </span>
+              <span className="text-sm text-muted">
+                {settings.mode === "switch" ? (
+                  <>
+                    The cue decides: <strong className="text-foreground">INK</strong> → Blue,{" "}
+                    <strong className="text-foreground">WORD</strong> → Red.
+                  </>
+                ) : (
+                  <>
+                    The answer is <strong className="text-foreground">Blue</strong>
+                    {settings.mode === "benchmark" ? "." : ": the ink, not the word."}
+                  </>
+                )}
+              </span>
+            </div>
           </div>
-          <div className="flex justify-center">
-            <PrimaryButton onClick={start}>Start · {settings.durationSec}s</PrimaryButton>
-          </div>
-        </div>
-      </Card>
+        }
+      />
     );
   }
 

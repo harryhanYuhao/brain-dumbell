@@ -12,6 +12,7 @@ import {
   Segmented,
   Stat,
 } from "../components/ui";
+import { SetupCard } from "../components/SetupCard";
 import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
 
 const RHYTHMS = ["1:2", "2:3", "3:4", "3:5"] as const;
@@ -254,55 +255,56 @@ export function PolyrhythmGame() {
       store.save({ ...settings, [key]: value });
     const counts = parse(settings.rhythm);
     return (
-      <Card>
-        <div className="flex flex-col gap-8">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field
-              label="Rhythm"
-              hint={`Left hand taps ${counts.left}, right hand taps ${counts.right} in the same time`}
-            >
-              <Segmented
-                options={RHYTHMS.map((r) => ({ value: r, label: r.replace(":", " : ") }))}
-                value={settings.rhythm}
-                onChange={(v) => set("rhythm", v)}
-              />
-            </Field>
-            <Field label="Tempo">
-              <Segmented
-                options={TEMPOS.map((t) => ({ value: t, label: t[0].toUpperCase() + t.slice(1) }))}
-                value={settings.tempo}
-                onChange={(v) => set("tempo", v)}
-              />
-            </Field>
-            <Field
-              label="Guide clicks"
-              hint={
-                settings.guide === "on"
-                  ? "Clicks play all the way through"
-                  : "Clicks stop after the count-in; keep the beat yourself"
-              }
-            >
-              <Segmented
-                options={[
-                  { value: "on", label: "Always" },
-                  { value: "count-in", label: "Count-in only" },
-                ]}
-                value={settings.guide}
-                onChange={(v) => set("guide", v)}
-              />
-            </Field>
+      <SetupCard
+        onStart={start}
+        summary={`${counts.left} : ${counts.right} · ${settings.tempo} tempo · ${settings.guide === "on" ? "clicks throughout" : "count-in only"}`}
+        settings={
+          <div className="flex flex-col gap-8">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field
+                label="Rhythm"
+                hint={`Left hand taps ${counts.left}, right hand taps ${counts.right} in the same time`}
+              >
+                <Segmented
+                  options={RHYTHMS.map((r) => ({ value: r, label: r.replace(":", " : ") }))}
+                  value={settings.rhythm}
+                  onChange={(v) => set("rhythm", v)}
+                />
+              </Field>
+              <Field label="Tempo">
+                <Segmented
+                  options={TEMPOS.map((t) => ({ value: t, label: t[0].toUpperCase() + t.slice(1) }))}
+                  value={settings.tempo}
+                  onChange={(v) => set("tempo", v)}
+                />
+              </Field>
+              <Field
+                label="Guide clicks"
+                hint={
+                  settings.guide === "on"
+                    ? "Clicks play all the way through"
+                    : "Clicks stop after the count-in; keep the beat yourself"
+                }
+              >
+                <Segmented
+                  options={[
+                    { value: "on", label: "Always" },
+                    { value: "count-in", label: "Count-in only" },
+                  ]}
+                  value={settings.guide}
+                  onChange={(v) => set("guide", v)}
+                />
+              </Field>
+            </div>
+            <p className="rounded-xl bg-background px-4 py-5 text-center text-sm text-muted">
+              Turn your sound on. After a {COUNT_IN}-cycle count-in, tap{" "}
+              <strong className="text-hand-left">F</strong> with your left hand on the low clicks and{" "}
+              <strong className="text-hand-right">J</strong> with your right on the high clicks, for {CYCLES}{" "}
+              cycles.
+            </p>
           </div>
-          <p className="rounded-xl bg-background px-4 py-5 text-center text-sm text-muted">
-            Turn your sound on. After a {COUNT_IN}-cycle count-in, tap{" "}
-            <strong className="text-hand-left">F</strong> with your left hand on the low clicks and{" "}
-            <strong className="text-hand-right">J</strong> with your right on the high clicks, for {CYCLES}{" "}
-            cycles.
-          </p>
-          <div className="flex justify-center">
-            <PrimaryButton onClick={start}>Start</PrimaryButton>
-          </div>
-        </div>
-      </Card>
+        }
+      />
     );
   }
 
