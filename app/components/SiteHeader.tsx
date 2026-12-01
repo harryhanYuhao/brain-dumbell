@@ -16,34 +16,29 @@ export function SiteHeader() {
   return (
     <header className="border-b border-border">
       <nav
-        className={`mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-4 sm:px-6 ${
-          inExercise ? "py-2" : "py-4"
-        }`}
+        className={`mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-4 sm:px-6 ${inExercise ? "py-2" : "py-4"
+          }`}
       >
         <Link
           href="/"
-          className={`flex items-center gap-2 whitespace-nowrap font-semibold ${
-            inExercise ? "text-sm" : ""
-          }`}
+          className={`flex items-center gap-2 whitespace-nowrap font-semibold`}
         >
           <span
             aria-hidden
-            className={`grid place-items-center rounded-lg bg-accent text-white ${
-              inExercise ? "size-7 text-xs" : "size-8 text-sm"
-            }`}
+            className={`grid place-items-center rounded-lg bg-accent text-white ${inExercise ? "size-7 text-xs" : "size-8 text-sm"
+              }`}
           >
             🧠
           </span>
           Brain Dumbell
+          <span className="pl-2 text-muted font-medium">{inExercise ? "Exercises" : ""}</span>
         </Link>
         <div className="flex items-center gap-1">
-          <ExercisesMenu exercises={exercises} />
           <Link
             href="/about"
             aria-current={pathname === "/about" ? "page" : undefined}
-            className={`rounded-md px-3 py-1.5 text-sm transition-colors hover:bg-accent-soft hover:text-foreground ${
-              pathname === "/about" ? "text-foreground" : "text-muted"
-            }`}
+            className={`rounded-md px-3 py-1.5 text-sm transition-colors hover:bg-accent-soft hover:text-foreground ${pathname === "/about" ? "text-foreground" : "text-muted"
+              }`}
           >
             About
           </Link>
