@@ -38,6 +38,15 @@ export function SiteHeader() {
         </Link>
         <div className="flex items-center gap-1">
           <ExercisesMenu exercises={exercises} />
+          <Link
+            href="/about"
+            aria-current={pathname === "/about" ? "page" : undefined}
+            className={`rounded-md px-3 py-1.5 text-sm transition-colors hover:bg-accent-soft hover:text-foreground ${
+              pathname === "/about" ? "text-foreground" : "text-muted"
+            }`}
+          >
+            About
+          </Link>
         </div>
       </nav>
     </header>

@@ -36,9 +36,11 @@ describe("exercise catalogue", () => {
   });
 
   it("lists every exercise page that exists", () => {
+    const nonExercisePages = new Set(["/about"]);
     const pages = readdirSync(appDir, { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && existsSync(resolve(appDir, entry.name, "page.tsx")))
-      .map((entry) => `/${entry.name}`);
+      .map((entry) => `/${entry.name}`)
+      .filter((href) => !nonExercisePages.has(href));
     const listed = new Set(exercises.map((e) => e.href));
     expect([...listed].sort()).toEqual(pages.sort());
   });
