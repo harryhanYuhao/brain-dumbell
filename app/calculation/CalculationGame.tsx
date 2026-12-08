@@ -17,6 +17,7 @@ import {
 import { eq, parseRational } from "./rational";
 import { SettingsPanel } from "./SettingsPanel";
 import { SetupCard } from "../components/SetupCard";
+import { useCountdown } from "../components/Countdown";
 import { saveSettings, useSettings } from "./settings-store";
 
 type Attempt = { problem: Problem; given: string; correct: boolean };
@@ -109,12 +110,16 @@ export function CalculationGame() {
 
   const correctCount = attempts.filter((x) => x.correct).length;
 
+  const countdown = useCountdown(start);
+  if (countdown.screen) return countdown.screen;
+
   if (phase === "idle") {
     const ops = OPERATIONS.filter((o) => settings.ops.includes(o.op)).map((o) => o.symbol).join(" ");
     const type = NUMBER_TYPES.find((t) => t.value === settings.numberType)?.label.toLowerCase();
     return (
       <SetupCard
-        onStart={start}
+        onStart={countdown.begin}
+        countdown
         startLabel={`Start · ${settings.durationSec}s`}
         summary={`${ops} · ${settings.digits}-digit ${type} · ${settings.terms} numbers per question`}
         settings={<SettingsPanel settings={settings} onChange={saveSettings} />}
@@ -170,7 +175,7 @@ export function CalculationGame() {
             </div>
           )}
           <div className="flex flex-wrap justify-center gap-3">
-            <PrimaryButton onClick={start}>Try again</PrimaryButton>
+            <PrimaryButton onClick={countdown.begin}>Try again</PrimaryButton>
             <button
               type="button"
               onClick={() => setPhase("idle")}

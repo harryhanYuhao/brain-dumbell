@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Card, Field, PrimaryButton, Stat, Stepper, Switch } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
+import { useCountdown } from "../components/Countdown";
 import { readNumber, writeNumber } from "../lib/stored-value";
 import {
   DEFAULT_SCHULTE,
@@ -14,6 +15,7 @@ import {
 } from "./settings";
 
 type Phase = "idle" | "playing" | "done";
+
 
 function shuffled(count: number) {
   const cells = Array.from({ length: count }, (_, i) => i + 1);
@@ -74,8 +76,8 @@ export function SchulteGame() {
     setElapsed(0);
     setMiss(null);
     setBest(null);
-    setPhase("playing");
     startedAt.current = performance.now();
+    setPhase("playing");
   }
 
   // `at` is the input event's timeStamp — same clock as performance.now().
@@ -104,6 +106,9 @@ export function SchulteGame() {
     if (round.reshuffle) setCells(shuffled(total));
   }
 
+  const countdown = useCountdown(start);
+  if (countdown.screen) return countdown.screen;
+
   if (phase === "idle") {
     const set = <K extends keyof SchulteSettings>(key: K, value: SchulteSettings[K]) =>
       saveSchulteSettings({ ...settings, [key]: value });
@@ -111,7 +116,8 @@ export function SchulteGame() {
     const flags = [settings.markFound ? "found numbers marked" : "no marks", settings.reshuffle && "reshuffles"];
     return (
       <SetupCard
-        onStart={start}
+        onStart={countdown.begin}
+        countdown
         summary={[`${settings.size} × ${settings.size}`, ...flags].filter(Boolean).join(" · ")}
         settings={
           <div className="flex flex-col gap-8">
@@ -177,7 +183,7 @@ export function SchulteGame() {
             <Stat label="Per number" value={formatTime(elapsed / total)} />
           </dl>
           <div className="flex flex-wrap justify-center gap-3">
-            <PrimaryButton onClick={start}>Try again</PrimaryButton>
+            <PrimaryButton onClick={countdown.begin}>Try again</PrimaryButton>
             <button
               type="button"
               onClick={() => setPhase("idle")}

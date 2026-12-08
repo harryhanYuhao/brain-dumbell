@@ -12,6 +12,7 @@ import {
   Stat,
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
+import { useCountdown } from "../components/Countdown";
 import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
 
 const PACES = ["calm", "brisk", "fast"] as const;
@@ -245,10 +246,14 @@ export function TwinLanesGame() {
     return () => window.removeEventListener("keydown", onKey);
   }, [phase]);
 
+  const countdown = useCountdown(start);
+  if (countdown.screen) return countdown.screen;
+
   if (phase === "idle") {
     return (
       <SetupCard
-        onStart={start}
+        onStart={countdown.begin}
+        countdown
         summary={`${settings.pace} starting pace`}
         settings={
           <div className="flex flex-col gap-8">
@@ -299,7 +304,7 @@ export function TwinLanesGame() {
             <Stat label="Blue (right)" value={view.caught.right} />
           </dl>
           <div className="flex flex-wrap justify-center gap-3">
-            <PrimaryButton onClick={start}>Try again</PrimaryButton>
+            <PrimaryButton onClick={countdown.begin}>Try again</PrimaryButton>
             <SecondaryButton onClick={() => setPhase("idle")}>Change settings</SecondaryButton>
           </div>
         </div>

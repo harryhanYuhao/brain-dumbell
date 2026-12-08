@@ -12,6 +12,7 @@ import {
   Stat,
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
+import { useCountdown } from "../components/Countdown";
 import { shuffle } from "../lib/random";
 import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
 
@@ -109,10 +110,14 @@ export function PairsGame() {
     return () => window.removeEventListener("keydown", onKey);
   }, [phase]);
 
+  const countdown = useCountdown(start);
+  if (countdown.screen) return countdown.screen;
+
   if (phase === "idle") {
     return (
       <SetupCard
-        onStart={start}
+        onStart={countdown.begin}
+        countdown
         summary={`${settings.pairs} pairs`}
         settings={
           <div className="flex flex-col gap-8">
@@ -151,7 +156,7 @@ export function PairsGame() {
             <Stat label="Wasted moves" value={moves - round.pairs} />
           </dl>
           <div className="flex flex-wrap justify-center gap-3">
-            <PrimaryButton onClick={start}>Play again</PrimaryButton>
+            <PrimaryButton onClick={countdown.begin}>Play again</PrimaryButton>
             <SecondaryButton onClick={() => setPhase("idle")}>Change settings</SecondaryButton>
           </div>
         </div>

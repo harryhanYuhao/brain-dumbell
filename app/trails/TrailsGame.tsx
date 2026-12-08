@@ -12,6 +12,7 @@ import {
   Stat,
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
+import { useCountdown } from "../components/Countdown";
 import { seededRng, type Rng } from "../lib/random";
 import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
 
@@ -123,12 +124,16 @@ export function TrailsGame() {
     return () => window.removeEventListener("keydown", onKey);
   }, [phase]);
 
+  const countdown = useCountdown(start);
+  if (countdown.screen) return countdown.screen;
+
   if (phase === "idle") {
     const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
       store.save({ ...settings, [key]: value });
     return (
       <SetupCard
-        onStart={start}
+        onStart={countdown.begin}
+        countdown
         summary={`Part ${settings.part} (${settings.part === "A" ? "numbers" : "switching"}) · ${settings.count} circles`}
         settings={
           <div className="flex flex-col gap-8">
@@ -186,7 +191,7 @@ export function TrailsGame() {
               : "Part B adds switching between two sequences. Compare it with your Part A time: a smaller gap means more flexible thinking."}
           </p>
           <div className="flex flex-wrap justify-center gap-3">
-            <PrimaryButton onClick={start}>Try again</PrimaryButton>
+            <PrimaryButton onClick={countdown.begin}>Try again</PrimaryButton>
             <SecondaryButton onClick={() => setPhase("idle")}>Change settings</SecondaryButton>
           </div>
         </div>

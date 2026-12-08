@@ -13,6 +13,7 @@ import {
   Stat,
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
+import { useCountdown } from "../components/Countdown";
 import { seededRng, type Rng } from "../lib/random";
 import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
 
@@ -199,6 +200,9 @@ export function RotationGame() {
     return () => window.removeEventListener("keydown", onKey);
   }, [phase]);
 
+  const countdown = useCountdown(start);
+  if (countdown.screen) return countdown.screen;
+
   if (phase === "idle") {
     const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
       store.save({ ...settings, [key]: value });
@@ -206,7 +210,8 @@ export function RotationGame() {
     const example = makeTrial(settings, seededRng(3));
     return (
       <SetupCard
-        onStart={start}
+        onStart={countdown.begin}
+        countdown
         startLabel={`Start · ${settings.durationSec}s`}
         summary={`${settings.cells}-square shapes · ${settings.angles === "right" ? "right angles" : "any angle"}`}
         settings={
@@ -283,7 +288,7 @@ export function RotationGame() {
             longer to picture: that delay is the mental rotation itself.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
-            <PrimaryButton onClick={start}>Try again</PrimaryButton>
+            <PrimaryButton onClick={countdown.begin}>Try again</PrimaryButton>
             <SecondaryButton onClick={() => setPhase("idle")}>Change settings</SecondaryButton>
           </div>
         </div>

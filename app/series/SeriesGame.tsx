@@ -13,6 +13,7 @@ import {
   Stat,
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
+import { useCountdown } from "../components/Countdown";
 import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
 
 const LEVELS = ["easy", "medium", "hard"] as const;
@@ -215,12 +216,16 @@ export function SeriesGame() {
     return () => window.removeEventListener("keydown", onKey);
   }, [phase]);
 
+  const countdown = useCountdown(start);
+  if (countdown.screen) return countdown.screen;
+
   if (phase === "idle") {
     const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
       store.save({ ...settings, [key]: value });
     return (
       <SetupCard
-        onStart={start}
+        onStart={countdown.begin}
+        countdown
         startLabel={`Start · ${settings.questions} questions`}
         summary={`${settings.level} difficulty`}
         settings={
@@ -283,7 +288,7 @@ export function SeriesGame() {
             <Stat label="Per question" value={seconds(elapsed / round.questions)} />
           </dl>
           <div className="flex flex-wrap justify-center gap-3">
-            <PrimaryButton onClick={start}>Try again</PrimaryButton>
+            <PrimaryButton onClick={countdown.begin}>Try again</PrimaryButton>
             <SecondaryButton onClick={() => setPhase("idle")}>Change settings</SecondaryButton>
           </div>
         </div>

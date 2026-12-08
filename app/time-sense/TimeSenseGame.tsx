@@ -6,6 +6,7 @@ import {
   ExitButton,
   Field,
   PrimaryButton,
+  ProgressBar,
   ResultHeadline,
   SecondaryButton,
   Segmented,
@@ -31,7 +32,10 @@ const store = createStoredValue("brain-dumbell:time-sense-settings", DEFAULTS, (
 
 const bestKey = (s: Settings) => `brain-dumbell:time-sense-best:${s.targetSec}|${s.rounds}`;
 
-type Phase = "idle" | "ready" | "timing" | "result" | "done";
+type Phase = "idle" | "example" | "ready" | "timing" | "result" | "done";
+
+/** Pause on the full bar before the example hands over to the real round. */
+const EXAMPLE_HOLD_MS = 800;
 type Attempt = { target: number; actual: number };
 
 const errorPct = (a: Attempt) => ((a.actual - a.target) / a.target) * 100;
@@ -49,19 +53,54 @@ export function TimeSenseGame() {
   const [target, setTarget] = useState(settings.targetSec);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [best, setBest] = useState<{ value: string; isNew: boolean } | null>(null);
+  const [exampleMs, setExampleMs] = useState(0);
   const startedAt = useRef(0);
+  const exampleStartedAt = useRef(0);
+
+  // Show what the target feels like: a bar filling up over exactly `target` seconds.
+  function showExample() {
+    exampleStartedAt.current = performance.now();
+    setExampleMs(0);
+    setPhase("example");
+  }
+
+  // A fresh target gets an example first; a repeat of the same target goes straight to ready.
+  function nextRound(nextTarget: number, previous: number | null) {
+    setTarget(nextTarget);
+    if (nextTarget === previous) setPhase("ready");
+    else showExample();
+  }
 
   function start() {
     setRound(settings);
     setAttempts([]);
     setBest(null);
-    setTarget(pickTarget(settings));
-    setPhase("ready");
+    nextRound(pickTarget(settings), null);
   }
+
+  useEffect(() => {
+    if (phase !== "example") return;
+    const total = target * 1000;
+    let hold: ReturnType<typeof setTimeout> | undefined;
+    const tick = setInterval(() => {
+      const ms = performance.now() - exampleStartedAt.current;
+      setExampleMs(Math.min(ms, total));
+      if (ms >= total) {
+        clearInterval(tick);
+        hold = setTimeout(() => setPhase("ready"), EXAMPLE_HOLD_MS);
+      }
+    }, 50);
+    return () => {
+      clearInterval(tick);
+      clearTimeout(hold);
+    };
+  }, [phase, target]);
 
   // `at` is the input event's timeStamp (same clock as performance.now()).
   function act(at: number) {
-    if (phase === "ready") {
+    if (phase === "example") {
+      setPhase("ready"); // skip the example
+    } else if (phase === "ready") {
       startedAt.current = at;
       setPhase("timing");
     } else if (phase === "timing") {
@@ -74,8 +113,7 @@ export function TimeSenseGame() {
         setBest({ value: `${b.value.toFixed(1)}%`, isNew: b.isNew });
         setPhase("done");
       } else {
-        setTarget(pickTarget(round));
-        setPhase("ready");
+        nextRound(pickTarget(round), target);
       }
     }
   }
@@ -128,7 +166,8 @@ export function TimeSenseGame() {
             </div>
             <p className="text-sm text-muted">
               No clock, no ticking: just you. Counting &ldquo;one-thousand, two-thousand&rdquo; is
-              allowed, but see how close you get by feel alone.
+              allowed, but see how close you get by feel alone. Each new target is shown once first, so
+              you know how long it is.
             </p>
           </div>
         }
@@ -192,6 +231,20 @@ export function TimeSenseGame() {
             phase === "timing" ? "border-accent bg-accent-soft" : "border-transparent bg-background"
           }`}
         >
+          {phase === "example" && (
+            <>
+              <span className="text-sm uppercase tracking-widest text-muted">
+                This is what {target}s feels like
+              </span>
+              <span className="text-6xl font-bold tabular-nums text-accent">
+                {(exampleMs / 1000).toFixed(1)}s
+              </span>
+              <div className="w-full max-w-xs" role="progressbar" aria-valuenow={exampleMs} aria-valuemax={target * 1000}>
+                <ProgressBar value={exampleMs / (target * 1000)} />
+              </div>
+              <span className="text-sm text-muted">Tap or press Space to skip</span>
+            </>
+          )}
           {phase === "ready" && (
             <>
               <span className="text-sm uppercase tracking-widest text-muted">Target</span>
@@ -221,6 +274,15 @@ export function TimeSenseGame() {
             </>
           )}
         </button>
+        {phase === "ready" && (
+          <button
+            type="button"
+            onClick={showExample}
+            className="mx-auto text-sm text-muted hover:text-foreground"
+          >
+            Show me {target}s again
+          </button>
+        )}
         {attempts.length > 0 && <AttemptList attempts={attempts} />}
       </div>
     </Card>

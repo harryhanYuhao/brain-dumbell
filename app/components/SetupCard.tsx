@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Card, PrimaryButton, SecondaryButton } from "./ui";
+import { CountdownField } from "./Countdown";
 
 type Intro = { title: string; instructions: string };
 
@@ -25,6 +26,7 @@ export function SetupCard({
   startLabel = "Start",
   summary,
   settings,
+  countdown = false,
 }: {
   onStart: () => void;
   startLabel?: ReactNode;
@@ -32,6 +34,8 @@ export function SetupCard({
   summary?: ReactNode;
   /** Omit for exercises with nothing to configure. */
   settings?: ReactNode;
+  /** Timed exercises: adds the shared countdown setting (see useCountdown). */
+  countdown?: boolean;
 }) {
   const { title, instructions } = useContext(IntroContext);
   const [view, setView] = useState<"main" | "settings">("main");
@@ -48,7 +52,9 @@ export function SetupCard({
     setView(next);
   }
 
-  if (view === "settings" && settings) {
+  const hasSettings = !!settings || countdown;
+
+  if (view === "settings" && hasSettings) {
     return (
       <Card>
         <div className="flex flex-col gap-8">
@@ -59,6 +65,11 @@ export function SetupCard({
             </h2>
           </div>
           {settings}
+          {countdown && (
+            <div className={settings ? "border-t border-border pt-6" : undefined}>
+              <CountdownField />
+            </div>
+          )}
           <div className="flex flex-wrap justify-center gap-3">
             <SecondaryButton onClick={() => show("main")}>Done</SecondaryButton>
             <PrimaryButton onClick={onStart}>{startLabel}</PrimaryButton>
@@ -78,7 +89,7 @@ export function SetupCard({
         {summary && <p className="text-sm font-medium text-accent">{summary}</p>}
         <div className="flex flex-wrap justify-center gap-3">
           <PrimaryButton onClick={onStart}>{startLabel}</PrimaryButton>
-          {settings && <SecondaryButton onClick={() => show("settings")}>Settings</SecondaryButton>}
+          {hasSettings && <SecondaryButton onClick={() => show("settings")}>Settings</SecondaryButton>}
         </div>
       </div>
     </Card>

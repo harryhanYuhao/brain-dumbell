@@ -201,6 +201,15 @@ export const exercises: Exercise[] = [
     category: "coordination",
   },
   {
+    href: "/two-snakes",
+    name: "Two Snakes",
+    tagline: "Dual steering",
+    description:
+      "Classic snake, twice over. Steer a red snake with W A S D and a blue one with the arrow keys, each on its own board, and keep both alive as they grow.",
+    icon: "≈",
+    category: "coordination",
+  },
+  {
     href: "/polyrhythm",
     name: "Polyrhythm",
     tagline: "Independent timing",

@@ -1,6 +1,12 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterEach } from "vitest";
+import { afterEach, beforeEach } from "vitest";
+
+// Games start the moment Start is pressed unless a test opts in to the
+// shared "get ready" countdown (brain-dumbell:countdown, see Countdown.tsx).
+beforeEach(() => {
+  localStorage.setItem("brain-dumbell:countdown", '"off"');
+});
 
 // React Testing Library only auto-cleans when Vitest globals are enabled.
 afterEach(() => {

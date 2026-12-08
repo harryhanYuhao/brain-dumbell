@@ -1,12 +1,25 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { STEP_MS } from "../../app/components/Countdown";
 import { SchulteGame } from "../../app/schulte/SchulteGame";
 import { bestKey, DEFAULT_SCHULTE } from "../../app/schulte/settings";
 
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+});
+
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
+function advance(ms: number) {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+}
+
+// The shared countdown is off in tests (vitest.setup.ts), so play starts at once.
 function start() {
   fireEvent.click(screen.getByRole("button", { name: "Start" }));
 }
@@ -30,7 +43,7 @@ describe("SchulteGame", () => {
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     expect(screen.getByText(/4 × 4 — numbers 1 to 16/)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    start();
     for (let value = 1; value <= 16; value++) {
       expect(screen.getByRole("button", { name: String(value) })).toBeInTheDocument();
     }
@@ -44,6 +57,56 @@ describe("SchulteGame", () => {
     render(<SchulteGame />);
     fireEvent.click(screen.getByRole("button", { name: "Settings" }));
     expect(screen.getByText(/9 × 9 — numbers 1 to 81/)).toBeInTheDocument();
+  });
+
+  it("counts down 3, 2, 1 before showing the board when the countdown is on", () => {
+    localStorage.setItem("brain-dumbell:countdown", '"normal"');
+    render(<SchulteGame />);
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+
+    expect(screen.getByRole("status")).toHaveTextContent("3");
+    expect(screen.queryByRole("button", { name: "1" })).not.toBeInTheDocument();
+    advance(1000);
+    expect(screen.getByRole("status")).toHaveTextContent("2");
+    advance(1000);
+    expect(screen.getByRole("status")).toHaveTextContent("1");
+    advance(1000);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "1" })).toBeInTheDocument();
+  });
+
+  it("sets the countdown length in Settings, shared by every timed exercise", () => {
+    render(<SchulteGame />);
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    expect(screen.getByRole("button", { name: "Off" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Quicker" }));
+    expect(localStorage.getItem("brain-dumbell:countdown")).toBe('"quicker"');
+
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    expect(screen.getByRole("status")).toHaveTextContent("3");
+    advance(STEP_MS.quicker);
+    expect(screen.getByRole("status")).toHaveTextContent("2");
+    advance(STEP_MS.quicker);
+    expect(screen.getByRole("status")).toHaveTextContent("1");
+    advance(STEP_MS.quicker);
+    expect(screen.getByRole("button", { name: "1" })).toBeInTheDocument();
+  });
+
+  it("cancels the countdown with Escape or Cancel and goes back", () => {
+    localStorage.setItem("brain-dumbell:countdown", '"normal"');
+    render(<SchulteGame />);
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    advance(1000);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start" })).toBeInTheDocument();
+    // Nothing starts later on its own.
+    advance(5000);
+    expect(screen.queryByRole("button", { name: "1" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("button", { name: "Start" })).toBeInTheDocument();
   });
 
   it("requires the numbers in order and counts mistakes", () => {
