@@ -16,6 +16,7 @@ const eslintConfig = defineConfig([
     "coverage/**",
     // Local package store used when the global pnpm store is read-only.
     ".pnpm-store/**",
+    ".vercel/**",
   ]),
 ]);
 

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ExercisesMenu } from "./ExercisesMenu";
 import { exercises } from "../exercises";
 
 /**
