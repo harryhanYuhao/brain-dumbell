@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { exercises } from "../exercises";
+import { AccountButton } from "./AccountButton";
 
 /**
  * Site chrome for every route. Inside an exercise it steps back — slimmer
@@ -41,6 +42,7 @@ export function SiteHeader() {
           >
             About
           </Link>
+          <AccountButton />
         </div>
       </nav>
     </header>
