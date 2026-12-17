@@ -109,7 +109,7 @@ export function TimeSenseGame() {
     } else if (phase === "result") {
       if (attempts.length >= round.rounds) {
         const avg = attempts.reduce((a, t) => a + Math.abs(errorPct(t)), 0) / attempts.length;
-        const b = recordBest(bestKey(round), Math.round(avg * 10) / 10, true);
+        const b = recordBest(bestKey(round), Math.round(avg * 10) / 10);
         setBest({ value: `${b.value.toFixed(1)}%`, isNew: b.isNew });
         setPhase("done");
       } else {

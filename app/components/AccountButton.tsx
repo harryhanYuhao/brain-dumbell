@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { signOutAndForget } from "../lib/account";
 import { authClient } from "../lib/auth-client";
 
 const linkClass =
@@ -24,15 +25,15 @@ export function AccountButton() {
 
   return (
     <>
-      <span className="hidden max-w-40 truncate px-2 text-sm text-muted sm:inline">
-        {session.user.name || session.user.email}
-      </span>
+      <Link href="/account" className={`max-w-40 truncate ${linkClass}`}>
+        <span className="sm:hidden">Account</span>
+        <span className="hidden sm:inline">{session.user.name || session.user.email}</span>
+      </Link>
       <button
         type="button"
         className={linkClass}
         onClick={async () => {
-          await authClient.signOut();
-          router.push("/");
+          if (await signOutAndForget(session.user.id)) router.push("/");
         }}
       >
         Sign out

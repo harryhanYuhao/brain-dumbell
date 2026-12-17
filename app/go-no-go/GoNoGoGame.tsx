@@ -68,7 +68,7 @@ export function GoNoGoGame() {
     const avg = hits.length ? hits.reduce((a, r) => a + r.rt!, 0) / hits.length : null;
     const previous = readNumber(bestKey(round));
     if (avg !== null && accuracy >= BEST_MIN_ACCURACY) {
-      const b = recordBest(bestKey(round), Math.round(avg), true);
+      const b = recordBest(bestKey(round), Math.round(avg));
       setBest({ value: `${b.value} ms`, isNew: b.isNew });
     } else {
       setBest(previous === null ? null : { value: `${previous} ms`, isNew: false });

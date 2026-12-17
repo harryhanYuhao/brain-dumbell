@@ -58,77 +58,82 @@ Each phase is its own commit. Phases 1–2 give working accounts; 3–4 add sync
 
 ### 0. Setup (manual, in dashboards)
 
-- [ ] Vercel dashboard → Storage → add Neon to the project.
-- [ ] Add Resend and verify the sending domain (add its DNS records).
-- [ ] Add env vars `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `EMAIL_FROM`
-      (`RESEND_API_KEY` and `DATABASE_URL` come from the integrations).
-- [ ] `vercel env pull .env.local`
+- [x] Vercel dashboard → Storage → add Neon to the project.
+- [x] Add Resend and verify the sending domain (add its DNS records).
+- [x] Add env vars `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `EMAIL_FROM`,
+      `RESEND_API_KEY` (`DATABASE_URL` comes from the Neon integration).
+- [x] `vercel env pull .env.local`
 
 ### 1. Database and auth backend
 
-- [ ] `app/lib/db/`: Drizzle schema and client. Migrations generated with
+- [x] `app/lib/db/`: Drizzle schema and client. Migrations generated with
       `drizzle-kit` and run manually, not on every deploy.
-- [ ] `app/lib/auth.ts`: Better Auth config
+- [x] `app/lib/auth.ts`: Better Auth config
   - email + password, verification required before sign-in
   - `sendVerificationEmail` and `sendResetPassword` via Resend
   - auto sign-in after clicking the verification link
   - rate limits stored in the database (in-memory limits don't work across
     serverless Functions)
   - `trustedOrigins` covering preview URLs
-- [ ] `app/api/auth/[...all]/route.ts`: auth endpoints.
-- [ ] `app/lib/auth-client.ts`: client-side `authClient` and `useSession`.
+- [x] `app/api/auth/[...all]/route.ts`: auth endpoints.
+- [x] `app/lib/auth-client.ts`: client-side `authClient` and `useSession`.
 
 ### 2. Auth pages and header
 
-- [ ] Pages: `/sign-up`, `/sign-in`, `/verify-email` ("check your inbox" with a
-      resend button), `/forgot-password`, `/reset-password`.
-- [ ] `SiteHeader` shows "Sign in", or an account menu when signed in. It reads
-      the session in the browser with `useSession()`, so with
-      `cacheComponents` on every exercise page stays static.
+- [x] Pages in `app/(auth)/`: `/sign-up`, `/sign-in`, `/forgot-password`,
+      `/reset-password`, `/email-verified`. Instead of a `/verify-email` page,
+      the forms switch to "check your inbox" (with a resend button), which keeps
+      email addresses out of URLs that analytics record.
+- [x] `SiteHeader` shows "Sign in", or the user's name (linking to `/account`)
+      and "Sign out". It reads the session in the browser with `useSession()`,
+      so with `cacheComponents` on every exercise page stays static.
 
-### 3. Make the storage layer sync-ready (`stored-value.ts`)
+### 3. Make the storage layer sync-ready
 
-- [ ] Every write records a change time and the key's conflict policy, kept in
-      a `brain-dumbell:__sync` entry.
-- [ ] `recordBest` registers `max` / `min` for its key.
-- [ ] Move Schulte, Corsi and Stroop off direct `readNumber` / `writeNumber`
-      onto `recordBest`, so every best score has a direction. Stroop's
-      baseline stays `latest`.
-- [ ] Shared registry of open stores, so data arriving from the server updates
-      screens already open in the same tab (the `storage` event only fires in
-      other tabs).
-- [ ] One pure `merge(local, remote)` function shared by browser and server,
-      unit-tested.
+- [x] `app/lib/sync-policy.ts` (shared by browser and server): `policyFor(key)`
+      derives the conflict rule from the key name (`-best:` keys are `max`,
+      or `min` for Schulte, Go/No-Go, Pairs, Time Sense and Trails; everything
+      else `latest`), and `shouldReplace()` applies it. Deriving it from the
+      key covers values saved before sync existed, and means the server never
+      trusts a client's claim.
+- [x] `stored-value.ts`: every write stamps a change time in
+      `brain-dumbell-sync:times` and fires `CHANGE_EVENT`, so screens already
+      open update when sync writes. `recordBest` takes its direction from
+      `policyFor`. `readAllEntries`, `applyRemoteEntries` and
+      `clearAllEntries` give sync whole-device access.
 
 ### 4. Sync API and client
 
-- [ ] `app/api/sync/route.ts`
-  - **GET** `?since=<cursor>` returns this user's rows changed since then.
-  - **POST** saves a batch of changes using the conflict rules.
-  - Checks the session on every request; accepts only `brain-dumbell:` keys;
-    caps each value at ~8 KB and each request at 500 entries.
-- [ ] `SyncProvider` client component in `layout.tsx`
-  - On sign-in: download everything, merge with local data (including scores
-    saved before the account existed), upload whatever is newer locally.
-  - After that: upload changes 2 s after they happen and when the tab is
-    hidden or closed (`fetch` with `keepalive`); download on page load and
-    when the tab regains focus.
-- [ ] Signed-out visitors: unchanged, data stays on the device.
+- [x] `app/api/sync/route.ts`: one `POST` both uploads changes and returns rows
+      changed since the client's cursor. Conflicts are resolved atomically in
+      the upsert's `WHERE` (mirroring `shouldReplace`), so two devices saving
+      at once can't overwrite a better score. Checks the session; accepts only
+      `brain-dumbell:` keys, ≤ 8 KB per value, ≤ 500 entries per request;
+      clamps future timestamps.
+- [x] `app/lib/sync-client.ts` + `app/components/SyncProvider.tsx` (in
+      `layout.tsx`): on sign-in uploads everything (merging guest data into the
+      account) and downloads the account's; afterwards uploads only changed
+      keys 2 s after a change, flushes with `keepalive` when the tab is hidden,
+      and pulls when the tab is shown again (at most every 30 s) or comes back
+      online. Failed uploads stay queued. If a different account signs in on
+      the device, the previous account's values are dropped, not merged.
+- [x] Signed-out visitors: unchanged, data stays on the device.
 
 ### 5. Account page
 
-- [ ] `/account`: email address, change password, sign out, **delete account**
-      (removes the user and all their data).
-- [ ] On sign-out, clear `brain-dumbell:*` from the device so the next person
-      doesn't see the data or sync it into their own account.
+- [x] `/account`: email address, sign out, change password (signs out other
+      devices), **delete account** (password required; removes the user and,
+      by cascade, all their data).
+- [x] Sign-out saves last changes first (asks before losing unsaved ones), then
+      clears `brain-dumbell:*` from the device.
 
 ### 6. Testing and release
 
-- [ ] Vitest tests for merge rules, the storage layer and the sync client
-      (mocked `fetch`).
-- [ ] End-to-end on a preview deployment with its own Neon branch: sign up →
-      verification email → sign in on two browsers → play on one → score
-      appears on the other.
+- [x] Vitest tests for the conflict rules, the storage layer and the sync
+      client (mocked `fetch`).
+- [ ] End-to-end: sign in on two browsers → play on one → score appears on the
+      other; sign out → device data cleared; delete account.
+- [ ] Deploy and repeat the two-browser check in production.
 
 ## Cost
 

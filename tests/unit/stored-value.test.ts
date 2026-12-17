@@ -1,11 +1,15 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
+  applyRemoteEntries,
   asRecord,
+  CHANGE_EVENT,
+  clearAllEntries,
   createStoredValue,
   pickBool,
   pickInt,
   pickOne,
+  readAllEntries,
   readNumber,
   recordBest,
   writeNumber,
@@ -44,9 +48,10 @@ describe("recordBest", () => {
   });
 
   it("keeps the lowest score when lower is better", () => {
-    expect(recordBest("low", 300, true)).toEqual({ value: 300, isNew: true });
-    expect(recordBest("low", 400, true)).toEqual({ value: 300, isNew: false });
-    expect(recordBest("low", 250, true)).toEqual({ value: 250, isNew: true });
+    const LOW = "brain-dumbell:trails-best:t";
+    expect(recordBest(LOW, 300)).toEqual({ value: 300, isNew: true });
+    expect(recordBest(LOW, 400)).toEqual({ value: 300, isNew: false });
+    expect(recordBest(LOW, 250)).toEqual({ value: 250, isNew: true });
   });
 
   it("does not treat a first zero as a new best for higher-is-better scores", () => {
@@ -159,5 +164,78 @@ describe("sanitizing helpers", () => {
     expect(asRecord(null)).toEqual({});
     expect(asRecord("x")).toEqual({});
     expect(asRecord(3)).toEqual({});
+  });
+});
+
+describe("sync helpers", () => {
+  const BEST = "brain-dumbell:corsi-best:t";
+
+  it("stamps a change time on every write", () => {
+    vi.spyOn(Date, "now").mockReturnValue(1234);
+    writeNumber(BEST, 6);
+    const entry = readAllEntries().find((e) => e.key === BEST);
+    expect(entry).toEqual({ key: BEST, value: 6, updatedAt: 1234 });
+  });
+
+  it("only reads brain-dumbell keys, and never the times record", () => {
+    localStorage.setItem("other-app", "1");
+    writeNumber(BEST, 6);
+    const keys = readAllEntries().map((e) => e.key);
+    expect(keys).toContain(BEST);
+    expect(keys).not.toContain("other-app");
+    expect(keys.some((k) => k.startsWith("brain-dumbell-sync"))).toBe(false);
+  });
+
+  it("gives values saved before syncing existed a time of 0", () => {
+    localStorage.setItem(BEST, "4");
+    expect(readAllEntries().find((e) => e.key === BEST)?.updatedAt).toBe(0);
+  });
+
+  it("applies remote bests only when they are better", () => {
+    writeNumber(BEST, 6);
+    expect(applyRemoteEntries([{ key: BEST, value: 4, updatedAt: Date.now() + 1000 }])).toBe(0);
+    expect(readNumber(BEST)).toBe(6);
+    expect(applyRemoteEntries([{ key: BEST, value: 8, updatedAt: 1 }])).toBe(1);
+    expect(readNumber(BEST)).toBe(8);
+  });
+
+  it("ignores remote keys outside the app's prefix", () => {
+    expect(applyRemoteEntries([{ key: "evil", value: 1, updatedAt: 1 }])).toBe(0);
+    expect(localStorage.getItem("evil")).toBeNull();
+  });
+
+  it("marks remote changes as coming from sync", () => {
+    const seen: unknown[] = [];
+    const listener = (e: Event) => seen.push((e as CustomEvent).detail);
+    window.addEventListener(CHANGE_EVENT, listener);
+    writeNumber(BEST, 1);
+    applyRemoteEntries([{ key: BEST, value: 2, updatedAt: 5 }]);
+    window.removeEventListener(CHANGE_EVENT, listener);
+    expect(seen).toEqual([
+      { key: BEST, fromSync: false },
+      { key: BEST, fromSync: true },
+    ]);
+  });
+
+  it("updates open screens when a remote value arrives", () => {
+    const key = "brain-dumbell:sync-test-settings";
+    const store = createStoredValue(key, { size: 4 }, (raw) => raw as { size: number });
+    const { result } = renderHook(() => store.useValue());
+    act(() => {
+      applyRemoteEntries([{ key, value: { size: 7 }, updatedAt: 10 }]);
+    });
+    expect(result.current).toEqual({ size: 7 });
+  });
+
+  it("clears every synced value and resets open screens", () => {
+    const key = "brain-dumbell:clear-test-settings";
+    const store = createStoredValue(key, { size: 4 }, (raw) => raw as { size: number });
+    const { result } = renderHook(() => store.useValue());
+    act(() => store.save({ size: 9 }));
+    localStorage.setItem("other-app", "1");
+    act(() => clearAllEntries());
+    expect(result.current).toEqual({ size: 4 });
+    expect(readAllEntries()).toEqual([]);
+    expect(localStorage.getItem("other-app")).toBe("1");
   });
 });

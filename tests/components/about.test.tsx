@@ -6,6 +6,11 @@ import { exercises } from "../../app/exercises";
 const pathname = vi.hoisted(() => ({ current: "/about" }));
 vi.mock("next/navigation", () => ({
   usePathname: () => pathname.current,
+  useRouter: () => ({ push: vi.fn() }),
+}));
+// The header's account button asks the server for the session; stay signed out.
+vi.mock("../../app/lib/auth-client", () => ({
+  authClient: { useSession: () => ({ data: null, isPending: false }) },
 }));
 
 const { SiteHeader } = await import("../../app/components/SiteHeader");
@@ -39,5 +44,10 @@ describe("SiteHeader", () => {
     pathname.current = "/";
     render(<SiteHeader />);
     expect(screen.getAllByRole("link", { name: "About" })[1]).not.toHaveAttribute("aria-current");
+  });
+
+  it("offers sign-in when signed out", () => {
+    render(<SiteHeader />);
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/sign-in");
   });
 });

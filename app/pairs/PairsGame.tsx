@@ -95,7 +95,7 @@ export function PairsGame() {
     setOpen([]);
     if (next.size === deck.length) {
       setElapsed(at - t0);
-      setBest(recordBest(bestKey(round), count, true));
+      setBest(recordBest(bestKey(round), count));
       setPhase("done");
     }
   }

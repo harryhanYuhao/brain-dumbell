@@ -108,7 +108,7 @@ export function TrailsGame() {
     if (done + 1 === points.length) {
       const time = at - startedAt.current;
       setElapsed(time);
-      const b = recordBest(bestKey(round), Math.round(time), true);
+      const b = recordBest(bestKey(round), Math.round(time));
       setBest({ value: seconds(b.value), isNew: b.isNew });
       setPhase("done");
     }
