@@ -220,3 +220,28 @@ export function clearAllEntries() {
   resetters.forEach((reset) => reset());
   announce(null, true);
 }
+
+const NO_ENTRIES: SyncEntry[] = [];
+let entriesCache: { signature: string; entries: SyncEntry[] } | null = null;
+
+// Same array back until something changes, as useSyncExternalStore requires.
+function entriesSnapshot() {
+  const entries = readAllEntries();
+  const signature = JSON.stringify(entries);
+  if (entriesCache?.signature !== signature) entriesCache = { signature, entries };
+  return entriesCache.entries;
+}
+
+function subscribeAll(listener: () => void) {
+  window.addEventListener(CHANGE_EVENT, listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    window.removeEventListener(CHANGE_EVENT, listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+/** Every synced value on this device, re-rendering when any of them changes. */
+export function useAllEntries() {
+  return useSyncExternalStore(subscribeAll, entriesSnapshot, () => NO_ENTRIES);
+}

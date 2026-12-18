@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { authClient } from "../lib/auth-client";
-import { FormMessage, SubmitButton, TextField, linkClass } from "./form-parts";
+import { FormMessage, SubmitButton, TextField, linkClass } from "../components/form-parts";
 
 // Where the link in the verification email lands.
 const VERIFIED_URL = "/email-verified";
@@ -13,7 +13,14 @@ function field(e: FormEvent<HTMLFormElement>, name: string) {
   return String(new FormData(e.currentTarget).get(name) ?? "");
 }
 
-function CheckInbox({ email }: { email: string }) {
+function CheckInbox({
+  email,
+  back,
+}: {
+  email: string;
+  /** Returns to the form the user came from, e.g. to fix a mistyped address. */
+  back: { label: string; onClick: () => void };
+}) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   async function resend() {
@@ -41,6 +48,9 @@ function CheckInbox({ email }: { email: string }) {
       {status === "error" && (
         <FormMessage tone="error">Couldn&apos;t send it. Try again in a minute.</FormMessage>
       )}
+      <button type="button" onClick={back.onClick} className={`self-start text-sm ${linkClass}`}>
+        ← {back.label}
+      </button>
     </div>
   );
 }
@@ -49,12 +59,14 @@ export function SignUpForm() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [alreadyRegistered, setAlreadyRegistered] = useState(false);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const email = field(e, "email");
     setPending(true);
     setError(null);
+    setAlreadyRegistered(false);
     const { error } = await authClient.signUp.email({
       name: field(e, "name"),
       email,
@@ -62,11 +74,20 @@ export function SignUpForm() {
       callbackURL: VERIFIED_URL,
     });
     setPending(false);
-    if (error) setError(error.message ?? "Couldn't create the account.");
+    // Set by the sign-up hook in app/lib/auth.ts.
+    if (error?.code === "EMAIL_ALREADY_REGISTERED") setAlreadyRegistered(true);
+    else if (error) setError(error.message ?? "Couldn't create the account.");
     else setSentTo(email);
   }
 
-  if (sentTo) return <CheckInbox email={sentTo} />;
+  if (sentTo) {
+    return (
+      <CheckInbox
+        email={sentTo}
+        back={{ label: "Back to sign up", onClick: () => setSentTo(null) }}
+      />
+    );
+  }
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
@@ -82,6 +103,19 @@ export function SignUpForm() {
         autoComplete="new-password"
       />
       {error && <FormMessage tone="error">{error}</FormMessage>}
+      {alreadyRegistered && (
+        <FormMessage tone="error">
+          This email is already registered.{" "}
+          <Link href="/sign-in" className={linkClass}>
+            Sign in
+          </Link>{" "}
+          or{" "}
+          <Link href="/forgot-password" className={linkClass}>
+            reset your password
+          </Link>
+          .
+        </FormMessage>
+      )}
       <SubmitButton pending={pending}>Create account</SubmitButton>
       <p className="text-sm text-muted">
         Already have an account?{" "}
@@ -115,7 +149,14 @@ export function SignInForm() {
     else setError(error.message ?? "Couldn't sign in.");
   }
 
-  if (unverified) return <CheckInbox email={unverified} />;
+  if (unverified) {
+    return (
+      <CheckInbox
+        email={unverified}
+        back={{ label: "Back to sign in", onClick: () => setUnverified(null) }}
+      />
+    );
+  }
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">

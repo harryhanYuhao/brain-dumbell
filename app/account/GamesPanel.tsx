@@ -1,0 +1,135 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo } from "react";
+import { Stat } from "../components/ui";
+import { categories } from "../exercises";
+import { useAllEntries } from "../lib/stored-value";
+import { summariseGames, timeAgo, type GameSummary } from "./best-scores";
+
+export function GamesPanel() {
+  const entries = useAllEntries();
+  const games = useMemo(() => summariseGames(entries), [entries]);
+  const tracked = games.filter((g) => g.metric);
+  const played = tracked.filter((g) => g.records.length > 0);
+  const records = played.reduce((n, g) => n + g.records.length, 0);
+  const lastPlayed = Math.max(0, ...played.map((g) => g.records[0].updatedAt));
+
+  return (
+    <div className="flex flex-col gap-8">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold">Your games</h1>
+        <p className="text-sm text-muted">
+          Personal bests from every device you&apos;re signed in on. Each setup keeps its own best.
+        </p>
+      </header>
+
+      <dl className="grid gap-3 sm:grid-cols-3">
+        <Stat label="Games played" value={`${played.length} / ${tracked.length}`} />
+        <Stat label="Personal bests" value={records} />
+        <Stat label="Last played" value={played.length ? timeAgo(lastPlayed) : "—"} />
+      </dl>
+
+      {categories.map((category) => (
+        <section key={category.id} aria-labelledby={`cat-${category.id}`}>
+          <h2
+            id={`cat-${category.id}`}
+            className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted"
+          >
+            {category.name}
+          </h2>
+          <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+            {games
+              .filter((g) => g.exercise.category === category.id)
+              .map((game) => (
+                <GameRow key={game.exercise.href} game={game} />
+              ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function GameRow({ game }: { game: GameSummary }) {
+  const { exercise, metric, records, lowerIsBetter } = game;
+  const latest = records[0];
+
+  const summary = (
+    <div className="flex items-center gap-3 px-4 py-3">
+      <span
+        aria-hidden
+        className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft font-bold text-accent"
+      >
+        {exercise.icon}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-medium">{exercise.name}</p>
+        <p className="truncate text-xs text-muted">
+          {latest
+            ? `Played ${timeAgo(latest.updatedAt)}`
+            : metric
+              ? "Not played yet"
+              : "No best score kept"}
+        </p>
+      </div>
+      {latest ? (
+        <>
+          <div className="text-right">
+            <p className="font-semibold tabular-nums">{latest.display}</p>
+            <p className="text-xs text-muted">{metric}</p>
+          </div>
+          <span aria-hidden className="text-muted transition group-open:rotate-90">
+            ›
+          </span>
+        </>
+      ) : (
+        <Link href={exercise.href} className="text-sm text-accent hover:underline">
+          Play →
+        </Link>
+      )}
+    </div>
+  );
+
+  if (!latest) return <li>{summary}</li>;
+
+  return (
+    <li>
+      <details className="group">
+        <summary className="cursor-pointer list-none transition-colors hover:bg-accent-soft/50 [&::-webkit-details-marker]:hidden">
+          {summary}
+        </summary>
+        <div className="flex flex-col gap-3 px-4 pb-4 sm:pl-16">
+          <p className="text-xs text-muted">
+            {records.length === 1 ? "1 setup" : `${records.length} setups`}, most recent first.
+            {lowerIsBetter && " Lower is better."}
+          </p>
+          <ul className="flex flex-col gap-2">
+            {records.map((record) => (
+              <li
+                key={record.setup.join("|")}
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-background px-3 py-2 text-sm"
+              >
+                <span className="flex flex-wrap gap-1">
+                  {record.setup.map((part, i) => (
+                    <span
+                      key={i}
+                      className="rounded border border-border px-1.5 py-0.5 font-mono text-xs text-muted"
+                    >
+                      {part}
+                    </span>
+                  ))}
+                </span>
+                <span className="ml-auto font-semibold tabular-nums">{record.display}</span>
+                <span className="w-24 text-right text-xs text-muted">{timeAgo(record.updatedAt)}</span>
+              </li>
+            ))}
+          </ul>
+          <Link href={exercise.href} className="self-start text-sm text-accent hover:underline">
+            Play {exercise.name} →
+          </Link>
+        </div>
+      </details>
+    </li>
+  );
+}

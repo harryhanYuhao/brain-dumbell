@@ -1,0 +1,64 @@
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+const session = vi.hoisted(() => ({
+  current: null as null | { user: Record<string, unknown> },
+}));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/account",
+  useRouter: () => ({ push: vi.fn() }),
+}));
+vi.mock("../../app/lib/auth-client", () => ({
+  authClient: { useSession: () => ({ data: session.current, isPending: false }) },
+}));
+
+const { AccountShell, RequireSession } = await import("../../app/account/AccountShell");
+const { GamesPanel } = await import("../../app/account/GamesPanel");
+
+function renderAccount() {
+  return render(
+    <AccountShell>
+      <RequireSession>
+        <GamesPanel />
+      </RequireSession>
+    </AccountShell>,
+  );
+}
+
+describe("account pages", () => {
+  it("asks signed-out visitors to sign in", () => {
+    session.current = null;
+    renderAccount();
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/sign-in");
+    expect(screen.queryByRole("navigation", { name: "Account" })).toBeNull();
+  });
+
+  it("shows the nav and every game with its best score", () => {
+    session.current = { user: { id: "u1", name: "Ada", email: "ada@example.test" } };
+    const now = Date.now();
+    localStorage.setItem("brain-dumbell:nback-best:2|single|2500", "85");
+    localStorage.setItem("brain-dumbell:nback-best:3|dual|2000", "62");
+    localStorage.setItem(
+      "brain-dumbell-sync:times",
+      JSON.stringify({
+        "brain-dumbell:nback-best:2|single|2500": now - 2 * 86_400_000,
+        "brain-dumbell:nback-best:3|dual|2000": now - 60_000,
+      }),
+    );
+    renderAccount();
+
+    const nav = screen.getByRole("navigation", { name: "Account" });
+    expect(within(nav).getByRole("link", { name: /games/i })).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: /settings/i })).toHaveAttribute("href", "/account/settings");
+
+    expect(screen.getByText("1 / 21")).toBeInTheDocument(); // games played
+    const nback = screen.getByText("N-Back").closest("li")!;
+    expect(within(nback).getAllByText("62%")[0]).toBeInTheDocument(); // most recent setup first
+    expect(within(nback).getByText("85%")).toBeInTheDocument();
+    expect(within(nback).getByText(/2 setups/)).toBeInTheDocument();
+
+    const corsi = screen.getByText("Corsi Blocks").closest("li")!;
+    expect(within(corsi).getByText("Not played yet")).toBeInTheDocument();
+    expect(within(corsi).getByRole("link", { name: "Play →" })).toHaveAttribute("href", "/corsi");
+  });
+});

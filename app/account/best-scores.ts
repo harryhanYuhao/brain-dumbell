@@ -1,0 +1,112 @@
+import { exercises, type Exercise } from "../exercises";
+import { KEY_PREFIX, policyFor, type SyncEntry } from "../lib/sync-policy";
+
+type Metric = {
+  /** What the number counts, as the exercise's own results screen says it. */
+  label: string;
+  /** Formats a best score; `setup` is the key's settings parts. */
+  format?: (value: number, setup: string[]) => string;
+};
+
+const percent = (v: number) => `${v}%`;
+const seconds = (decimals: number) => (v: number) => `${(v / 1000).toFixed(decimals)}s`;
+
+/** What each exercise's best score measures, by the id in its storage key. */
+const METRICS: Record<string, Metric> = {
+  nback: { label: "Accuracy", format: percent },
+  corsi: { label: "Longest span" },
+  "pattern-memory": { label: "Levels cleared" },
+  pairs: { label: "Fewest moves" },
+  stroop: { label: "Correct answers" },
+  flanker: { label: "Correct answers" },
+  "go-no-go": { label: "Average go time", format: (v) => `${v} ms` },
+  schulte: { label: "Time", format: seconds(2) },
+  "symbol-digit": { label: "Symbols matched" },
+  trails: { label: "Time", format: seconds(1) },
+  "time-sense": { label: "Average error", format: (v) => `${v.toFixed(1)}%` },
+  calculation: { label: "Correct answers" },
+  series: { label: "Correct answers", format: (v, setup) => (setup[1] ? `${v}/${setup[1]}` : `${v}`) },
+  rotation: { label: "Correct answers" },
+  "two-hands": { label: "Pairs cleared" },
+  "twin-lanes": { label: "Circles caught" },
+  "twin-steer": { label: "Rings collected" },
+  "two-snakes": { label: "Food eaten" },
+  polyrhythm: { label: "Beats on time", format: percent },
+  "split-rules": { label: "Correct answers" },
+  chords: { label: "Chords in sync" },
+};
+
+// Storage ids that differ from the exercise's URL.
+const KEY_IDS: Record<string, string> = { "/n-back": "nback" };
+
+export function keyIdFor(exercise: Exercise) {
+  return KEY_IDS[exercise.href] ?? exercise.href.slice(1);
+}
+
+export type BestRecord = {
+  /** The settings this best was set with, e.g. ["2", "single", "2500"]. */
+  setup: string[];
+  value: number;
+  display: string;
+  /** When it was set (ms since epoch); 0 if it predates syncing. */
+  updatedAt: number;
+};
+
+export type GameSummary = {
+  exercise: Exercise;
+  /** Null for exercises that keep no best score. */
+  metric: string | null;
+  lowerIsBetter: boolean;
+  /** One per setup, most recently set first. */
+  records: BestRecord[];
+};
+
+/** Every exercise with the best scores found in `entries`. */
+export function summariseGames(entries: SyncEntry[]): GameSummary[] {
+  return exercises.map((exercise) => {
+    const id = keyIdFor(exercise);
+    const metric = METRICS[id];
+    const prefix = `${KEY_PREFIX}${id}-best:`;
+    const records: BestRecord[] = metric
+      ? entries
+          .filter((e) => e.key.startsWith(prefix) && typeof e.value === "number")
+          .map((e) => {
+            const value = e.value as number;
+            const setup = e.key.slice(prefix.length).split(/[|:]/).filter(Boolean);
+            return {
+              setup,
+              value,
+              display: metric.format ? metric.format(value, setup) : String(value),
+              updatedAt: e.updatedAt,
+            };
+          })
+          .sort((a, b) => b.updatedAt - a.updatedAt)
+      : [];
+    return {
+      exercise,
+      metric: metric?.label ?? null,
+      lowerIsBetter: policyFor(`${prefix}x`) === "min",
+      records,
+    };
+  });
+}
+
+const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
+  ["year", 365 * 24 * 3600],
+  ["month", 30 * 24 * 3600],
+  ["week", 7 * 24 * 3600],
+  ["day", 24 * 3600],
+  ["hour", 3600],
+  ["minute", 60],
+];
+
+/** "3 days ago", "yesterday", "just now"; "a while ago" for unknown (0) times. */
+export function timeAgo(at: number, now = Date.now()) {
+  if (!at) return "a while ago";
+  const secondsAgo = Math.max(0, (now - at) / 1000);
+  const format = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  for (const [unit, size] of UNITS) {
+    if (secondsAgo >= size) return format.format(-Math.floor(secondsAgo / size), unit);
+  }
+  return "just now";
+}

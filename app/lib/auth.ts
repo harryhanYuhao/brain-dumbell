@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { Resend } from "resend";
 import { db } from "./db";
@@ -53,5 +54,22 @@ export const auth = betterAuth({
   },
   user: { deleteUser: { enabled: true } },
   rateLimit: { storage: "database" },
+  hooks: {
+    // With verification required, Better Auth answers a sign-up for an existing
+    // email with a fake success and sends nothing. Say so instead.
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-up/email" || typeof ctx.body?.email !== "string")
+        return;
+      const existing = await ctx.context.internalAdapter.findUserByEmail(
+        ctx.body.email.toLowerCase(),
+      );
+      if (existing) {
+        throw new APIError("UNPROCESSABLE_ENTITY", {
+          code: "EMAIL_ALREADY_REGISTERED",
+          message: "This email is already registered.",
+        });
+      }
+    }),
+  },
   plugins: [nextCookies()], // keep this last
 });
