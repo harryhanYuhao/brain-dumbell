@@ -27,17 +27,8 @@ export function AccountButton() {
     <>
       <Link href="/account" className={`max-w-40 truncate ${linkClass}`}>
         <span className="sm:hidden">Account</span>
-        <span className="hidden sm:inline">{session.user.name || session.user.email}</span>
+        <span className="hidden sm:inline">Profile</span>
       </Link>
-      <button
-        type="button"
-        className={linkClass}
-        onClick={async () => {
-          if (await signOutAndForget(session.user.id)) router.push("/");
-        }}
-      >
-        Sign out
-      </button>
     </>
   );
 }
