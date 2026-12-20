@@ -8,7 +8,16 @@ export type Policy = "latest" | "max" | "min";
 export type SyncEntry = { key: string; value: unknown; updatedAt: number };
 
 /** Exercises whose best score is a time or an error, so lower is better. */
-const LOWER_IS_BETTER = ["schulte", "go-no-go", "pairs", "time-sense", "trails"];
+const LOWER_IS_BETTER = [
+  "schulte",
+  "go-no-go",
+  "pairs",
+  "time-sense",
+  "trails",
+  "flash-field",
+  "number-sense",
+  "spot-the-change",
+];
 
 /** How two devices' values for `key` are reconciled. */
 export function policyFor(key: string): Policy {

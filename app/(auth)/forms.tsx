@@ -116,6 +116,14 @@ export function SignUpForm() {
           .
         </FormMessage>
       )}
+      <p className="text-xs leading-5 text-muted">
+        By creating an account, you agree to our{" "}
+        {/* New tab, so reading it doesn't throw away what's been typed. */}
+        <Link href="/privacy" target="_blank" className={linkClass}>
+          privacy and data agreement
+        </Link>
+        .
+      </p>
       <SubmitButton pending={pending}>Create account</SubmitButton>
       <p className="text-sm text-muted">
         Already have an account?{" "}

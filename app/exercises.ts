@@ -75,6 +75,24 @@ export const exercises: Exercise[] = [
     category: "memory",
   },
   {
+    href: "/snapshot",
+    name: "Colour Snapshot",
+    tagline: "Visual working memory",
+    description:
+      "Coloured squares flash for a quarter of a second, then one comes back. Same colour, or changed? Measures how much you take in at a single glance.",
+    icon: "◧",
+    category: "memory",
+  },
+  {
+    href: "/hidden-pattern",
+    name: "Hidden Pattern",
+    tagline: "Implicit learning",
+    description:
+      "Press the key for whichever lamp lights up, as fast as you can. Hidden in the stream is a pattern your fingers learn before you notice it, and the game measures how much.",
+    icon: "∷",
+    category: "memory",
+  },
+  {
     href: "/stroop",
     name: "Stroop Clash",
     tagline: "Impulse control",
@@ -108,6 +126,33 @@ export const exercises: Exercise[] = [
     description:
       "Find the numbers in order on a scrambled grid as fast as you can. Start at 3 × 3 and work up to 9 × 9.",
     icon: "#",
+    category: "attention",
+  },
+  {
+    href: "/tracking",
+    name: "Object Tracking",
+    tagline: "Divided attention",
+    description:
+      "A few dots light up, then the whole swarm starts moving. Keep track of the ones that lit up as every level gets faster.",
+    icon: "∴",
+    category: "attention",
+  },
+  {
+    href: "/rapid-stream",
+    name: "Rapid Stream",
+    tagline: "Attentional blink",
+    description:
+      "Letters race past ten a second with two digits hidden among them. Catch both, and see the blind spot that opens just after the first.",
+    icon: "»",
+    category: "attention",
+  },
+  {
+    href: "/spot-the-change",
+    name: "Spot the Change",
+    tagline: "Change blindness",
+    description:
+      "Two versions of a scene flicker back and forth with one difference between them. Find it. It can take far longer than you'd believe.",
+    icon: "◐",
     category: "attention",
   },
   {
@@ -147,6 +192,15 @@ export const exercises: Exercise[] = [
     category: "speed",
   },
   {
+    href: "/flash-field",
+    name: "Flash Field",
+    tagline: "Useful field of view",
+    description:
+      "Catch a ring in the centre and a star at the edge from one brief flash. The flashes shrink as you improve, like the speed training in the ACTIVE study.",
+    icon: "✷",
+    category: "speed",
+  },
+  {
     href: "/calculation",
     name: "Quick Maths",
     tagline: "Mental arithmetic",
@@ -171,6 +225,42 @@ export const exercises: Exercise[] = [
     description:
       "Is the shape on the right the same one turned around, or its mirror image? Spin it in your head to find out.",
     icon: "↻",
+    category: "reasoning",
+  },
+  {
+    href: "/tower",
+    name: "Tower of London",
+    tagline: "Planning ahead",
+    description:
+      "Rearrange coloured balls on three pegs to match a goal in as few moves as possible. Plan the whole route first, or try it without moving a thing.",
+    icon: "♜",
+    category: "reasoning",
+  },
+  {
+    href: "/number-sense",
+    name: "Number Sense",
+    tagline: "Approximate number",
+    description:
+      "Two clouds of dots flash up, too briefly to count. Which has more? Tests the gut feel for quantity you use before you ever count.",
+    icon: "≷",
+    category: "reasoning",
+  },
+  {
+    href: "/matrix",
+    name: "Matrix Logic",
+    tagline: "Fluid reasoning",
+    description:
+      "Work out the rules running along every row of a 3×3 grid and fill in the missing piece: pick it from eight, or build it yourself. Starts with one rule and ends with four.",
+    icon: "⊞",
+    category: "reasoning",
+  },
+  {
+    href: "/paper-folding",
+    name: "Fold & Punch",
+    tagline: "Spatial visualization",
+    description:
+      "Follow a sheet of paper as it's folded and punched, then mark where every hole lands once it's opened out. Hard mode folds diagonally.",
+    icon: "◸",
     category: "reasoning",
   },
   {

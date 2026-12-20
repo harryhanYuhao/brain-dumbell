@@ -37,6 +37,41 @@ describe("summariseGames", () => {
     expect(game(games, "/corsi").lowerIsBetter).toBe(false);
   });
 
+  it("formats capacity, acuity, flash time and solve counts", () => {
+    const games = summariseGames([
+      { key: "brain-dumbell:snapshot-best:6|250", value: 3.4, updatedAt: 1 },
+      { key: "brain-dumbell:number-sense-best:750|40", value: 0.183, updatedAt: 1 },
+      { key: "brain-dumbell:flash-field-best:clear|30", value: 83, updatedAt: 1 },
+      { key: "brain-dumbell:tower-best:move|medium|10", value: 7, updatedAt: 1 },
+      { key: "brain-dumbell:rapid-stream-best:100|30", value: 63, updatedAt: 1 },
+      { key: "brain-dumbell:tracking-best:3|8", value: 9, updatedAt: 1 },
+    ]);
+    expect(game(games, "/snapshot").records[0].display).toBe("3.4");
+    expect(game(games, "/number-sense").records[0].display).toBe("0.18");
+    expect(game(games, "/flash-field").records[0].display).toBe("83 ms");
+    expect(game(games, "/tower").records[0].display).toBe("7/10");
+    expect(game(games, "/rapid-stream").records[0].display).toBe("63%");
+    expect(game(games, "/tracking").records[0].display).toBe("9");
+    expect(game(games, "/flash-field").lowerIsBetter).toBe(true);
+    expect(game(games, "/number-sense").lowerIsBetter).toBe(true);
+    expect(game(games, "/snapshot").lowerIsBetter).toBe(false);
+  });
+
+  it("formats the reasoning, memory and attention scores added later", () => {
+    const games = summariseGames([
+      { key: "brain-dumbell:matrix-best:pick|12", value: 9, updatedAt: 1 },
+      { key: "brain-dumbell:paper-folding-best:hard|10", value: 6, updatedAt: 1 },
+      { key: "brain-dumbell:hidden-pattern-best:9", value: 48, updatedAt: 1 },
+      { key: "brain-dumbell:spot-the-change-best:flicker|18", value: 4300, updatedAt: 1 },
+    ]);
+    expect(game(games, "/matrix").records[0].display).toBe("9/12");
+    expect(game(games, "/paper-folding").records[0].display).toBe("6/10");
+    expect(game(games, "/hidden-pattern").records[0].display).toBe("+48 ms");
+    expect(game(games, "/spot-the-change").records[0].display).toBe("4.3s");
+    expect(game(games, "/spot-the-change").lowerIsBetter).toBe(true);
+    expect(game(games, "/hidden-pattern").lowerIsBetter).toBe(false);
+  });
+
   it("shows series scores out of the question count", () => {
     const games = summariseGames([{ key: "brain-dumbell:series-best:easy|10", value: 7, updatedAt: 1 }]);
     expect(game(games, "/series").records[0].display).toBe("7/10");

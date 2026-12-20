@@ -17,6 +17,16 @@ describe("policyFor", () => {
     expect(policyFor("brain-dumbell:pairs-best:8")).toBe("min");
     expect(policyFor("brain-dumbell:time-sense-best:5|5")).toBe("min");
     expect(policyFor("brain-dumbell:trails-best:a|25")).toBe("min");
+    expect(policyFor("brain-dumbell:flash-field-best:clear|30")).toBe("min");
+    expect(policyFor("brain-dumbell:number-sense-best:750|40")).toBe("min");
+    expect(policyFor("brain-dumbell:snapshot-best:6|250")).toBe("max");
+    expect(policyFor("brain-dumbell:tower-best:move|medium|10")).toBe("max");
+    expect(policyFor("brain-dumbell:tracking-best:3|8")).toBe("max");
+    expect(policyFor("brain-dumbell:rapid-stream-best:100|30")).toBe("max");
+    expect(policyFor("brain-dumbell:spot-the-change-best:flicker|18")).toBe("min");
+    expect(policyFor("brain-dumbell:matrix-best:pick|12")).toBe("max");
+    expect(policyFor("brain-dumbell:paper-folding-best:hard|10")).toBe("max");
+    expect(policyFor("brain-dumbell:hidden-pattern-best:9")).toBe("max");
   });
 });
 

@@ -14,6 +14,10 @@ vi.mock("../../app/lib/auth-client", () => ({
 
 const { AccountShell, RequireSession } = await import("../../app/account/AccountShell");
 const { GamesPanel } = await import("../../app/account/GamesPanel");
+const { summariseGames } = await import("../../app/account/best-scores");
+
+// Exercises that keep a best score, so adding one doesn't break these tests.
+const trackedGames = summariseGames([]).filter((g) => g.metric).length;
 
 function renderAccount() {
   return render(
@@ -51,7 +55,7 @@ describe("account pages", () => {
     expect(within(nav).getByRole("link", { name: /games/i })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: /settings/i })).toHaveAttribute("href", "/account/settings");
 
-    expect(screen.getByText("1 / 21")).toBeInTheDocument(); // games played
+    expect(screen.getByText(`1 / ${trackedGames}`)).toBeInTheDocument(); // games played
     const nback = screen.getByText("N-Back").closest("li")!;
     expect(within(nback).getAllByText("62%")[0]).toBeInTheDocument(); // most recent setup first
     expect(within(nback).getByText("85%")).toBeInTheDocument();
