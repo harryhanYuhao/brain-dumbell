@@ -14,24 +14,23 @@ import {
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
 import { useCountdown } from "../components/Countdown";
-import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
+import { createSettingsStore } from "../lib/settings-store";
+import {
+  QUESTION_COUNTS,
+  bestKey,
+  seriesSettings,
+  type SequenceKind,
+  type Settings,
+} from "./settings";
 
-const LEVELS = ["easy", "medium", "hard"] as const;
-type Level = (typeof LEVELS)[number];
-const QUESTION_COUNTS = [10, 20] as const;
+const store = createSettingsStore(seriesSettings);
 
-type Settings = { level: Level; questions: number };
-const DEFAULTS: Settings = { level: "medium", questions: 10 };
-
-const store = createStoredValue("brain-dumbell:series-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    level: pickOne(r.level, LEVELS, DEFAULTS.level),
-    questions: pickOne(r.questions, QUESTION_COUNTS, DEFAULTS.questions),
-  };
-});
-
-const bestKey = (s: Settings) => `brain-dumbell:series-best:${s.level}|${s.questions}`;
+const KIND_HINTS: Record<SequenceKind, string> = {
+  easy: "Steady steps: add, subtract or double",
+  medium: "Growing gaps, alternating steps, squares",
+  hard: "Fibonacci-style sums, interleaved series, primes, cubes",
+};
 
 type Puzzle = { terms: number[]; answer: number; rule: string };
 type Phase = "idle" | "playing" | "done";
@@ -48,7 +47,7 @@ function iterate(start: number, step: (prev: number, i: number) => number, shown
 
 const PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61];
 
-const GENERATORS: Record<Level, (() => Puzzle)[]> = {
+const GENERATORS: Record<SequenceKind, (() => Puzzle)[]> = {
   easy: [
     () => {
       const d = int(2, 9);
@@ -143,7 +142,7 @@ const GENERATORS: Record<Level, (() => Puzzle)[]> = {
   ],
 };
 
-function makePuzzle(level: Level, prev: Puzzle | null): Puzzle {
+function makePuzzle(level: SequenceKind, prev: Puzzle | null): Puzzle {
   for (;;) {
     const pool = GENERATORS[level];
     const p = pool[Math.floor(Math.random() * pool.length)]();
@@ -224,23 +223,15 @@ export function SeriesGame() {
       store.save({ ...settings, [key]: value });
     return (
       <SetupCard
+        levels={store}
         onStart={countdown.begin}
         countdown
         startLabel={`Start · ${settings.questions} questions`}
-        summary={`${settings.level} difficulty`}
+        summary={KIND_HINTS[settings.level]}
         settings={
           <div className="flex flex-col gap-8">
             <div className="grid gap-6 sm:grid-cols-2">
-              <Field
-                label="Difficulty"
-                hint={
-                  settings.level === "easy"
-                    ? "Steady steps: add, subtract or double"
-                    : settings.level === "medium"
-                      ? "Growing gaps, alternating steps, squares"
-                      : "Fibonacci-style sums, interleaved series, primes, cubes"
-                }
-              >
+              <Field label="Sequences" hint={KIND_HINTS[settings.level]}>
                 <Segmented
                   options={[
                     { value: "easy", label: "Easy" },
@@ -278,10 +269,11 @@ export function SeriesGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={seriesSettings.levelOf(round)}
             label="Correct answers"
             value={`${score}/${round.questions}`}
             best={best && { ...best, value: `${best.value}/${round.questions}` }}
-            meta={`${round.level} · ${round.questions} questions`}
+            meta={`${round.level} sequences · ${round.questions} questions`}
           />
           <dl className="grid w-full max-w-sm grid-cols-2 gap-4">
             <Stat label="Total time" value={seconds(elapsed)} />

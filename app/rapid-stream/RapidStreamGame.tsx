@@ -17,7 +17,7 @@ import { SetupCard } from "../components/SetupCard";
 import { useCountdown } from "../components/Countdown";
 import { playFrames } from "../lib/frames";
 import { rate } from "../lib/stats";
-import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
 import {
   blinkCurve,
   blinkDepth,
@@ -30,26 +30,10 @@ import {
   type Report,
   type Stream,
 } from "./rapid-stream";
+import { createSettingsStore } from "../lib/settings-store";
+import { bestKey, rapidStreamSettings, SPEEDS, TRIAL_COUNTS, type Settings } from "./settings";
 
-const SPEEDS = [
-  { value: 133, label: "Slow" },
-  { value: 100, label: "Normal" },
-  { value: 83, label: "Fast" },
-] as const;
-const TRIAL_COUNTS = [20, 30, 40] as const;
-
-type Settings = { soa: number; trials: number };
-const DEFAULTS: Settings = { soa: 100, trials: 30 };
-
-const store = createStoredValue("brain-dumbell:rapid-stream-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    soa: pickOne(r.soa, SPEEDS.map((s) => s.value), DEFAULTS.soa),
-    trials: pickOne(r.trials, TRIAL_COUNTS, DEFAULTS.trials),
-  };
-});
-
-export const bestKey = (s: Settings) => `brain-dumbell:rapid-stream-best:${s.soa}|${s.trials}`;
+const store = createSettingsStore(rapidStreamSettings);
 
 export const FIXATION_MS = 700;
 export const BLANK_MS = 300;
@@ -168,6 +152,7 @@ export function RapidStreamGame() {
       store.save({ ...settings, [key]: value });
     return (
       <SetupCard
+        levels={store}
         onStart={countdown.begin}
         countdown
         summary={`${settings.trials} streams · ${Math.round(1000 / settings.soa)} letters a second`}
@@ -215,6 +200,7 @@ export function RapidStreamGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={rapidStreamSettings.levelOf(round)}
             label="Both digits caught"
             value={`${Math.round(both * 100)}%`}
             best={best && { ...best, value: `${best.value}%` }}

@@ -19,7 +19,7 @@ import { playFrames } from "../lib/frames";
 import { seededRng } from "../lib/random";
 import { startStaircase, stepStaircase, type Staircase } from "../lib/staircase";
 import { rate } from "../lib/stats";
-import { asRecord, createStoredValue, pickBool, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
 import {
   DURATIONS,
   makeTrial,
@@ -34,22 +34,10 @@ import {
   type Gap,
   type Trial,
 } from "./flash-field";
+import { createSettingsStore } from "../lib/settings-store";
+import { bestKey, flashFieldSettings, TRIAL_COUNTS, type Settings } from "./settings";
 
-const TRIAL_COUNTS = [20, 30, 40] as const;
-
-type Settings = { clutter: boolean; trials: number };
-const DEFAULTS: Settings = { clutter: false, trials: 30 };
-
-const store = createStoredValue("brain-dumbell:flash-field-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    clutter: pickBool(r.clutter, DEFAULTS.clutter),
-    trials: pickOne(r.trials, TRIAL_COUNTS, DEFAULTS.trials),
-  };
-});
-
-export const bestKey = (s: Settings) =>
-  `brain-dumbell:flash-field-best:${s.clutter ? "clutter" : "clear"}|${s.trials}`;
+const store = createSettingsStore(flashFieldSettings);
 
 export const FIXATION_MS = 600;
 export const MASK_MS = 300;
@@ -185,6 +173,7 @@ export function FlashFieldGame() {
     const example = { ...makeTrial(settings.clutter, seededRng(4)), level: 0 };
     return (
       <SetupCard
+        levels={store}
         onStart={countdown.begin}
         countdown
         summary={`${settings.trials} flashes · ${settings.clutter ? "with clutter" : "clear field"}`}
@@ -239,6 +228,7 @@ export function FlashFieldGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={flashFieldSettings.levelOf(round)}
             label="Flash time"
             value={`${score ?? DURATIONS[0]} ms`}
             best={best && { ...best, value: `${best.value} ms` }}

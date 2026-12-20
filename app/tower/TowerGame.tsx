@@ -14,7 +14,7 @@ import {
 import { SetupCard } from "../components/SetupCard";
 import { seededRng } from "../lib/random";
 import { mean } from "../lib/stats";
-import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
 import {
   CAPACITY,
   canMove,
@@ -27,30 +27,17 @@ import {
   type Problem,
   type Tower,
 } from "./tower";
+import { createSettingsStore } from "../lib/settings-store";
+import {
+  PROBLEM_SETS,
+  PROBLEMS,
+  bestKey,
+  movesRange,
+  towerSettings,
+  type Settings,
+} from "./settings";
 
-const MODES = ["move", "plan"] as const;
-type Mode = (typeof MODES)[number];
-const LEVELS = [
-  { value: "easy", label: "Easy", range: [2, 4] },
-  { value: "medium", label: "Medium", range: [3, 6] },
-  { value: "hard", label: "Hard", range: [5, 8] },
-] as const;
-type Level = (typeof LEVELS)[number]["value"];
-const levelOf = (level: Level) => LEVELS.find((l) => l.value === level)!;
-export const PROBLEMS = 10;
-
-type Settings = { mode: Mode; level: Level };
-const DEFAULTS: Settings = { mode: "move", level: "medium" };
-
-const store = createStoredValue("brain-dumbell:tower-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    mode: pickOne(r.mode, MODES, DEFAULTS.mode),
-    level: pickOne(r.level, LEVELS.map((l) => l.value), DEFAULTS.level),
-  };
-});
-
-export const bestKey = (s: Settings) => `brain-dumbell:tower-best:${s.mode}|${s.level}|${PROBLEMS}`;
+const store = createSettingsStore(towerSettings);
 
 const BALLS = [
   { name: "red", color: "var(--stroop-red)" },
@@ -90,7 +77,7 @@ export function TowerGame() {
   const firstMoveAt = useRef<number | null>(null);
 
   function beginProblem(index: number, from: Tower | undefined, s: Settings) {
-    const next = makeProblem(moveSchedule(levelOf(s.level).range, PROBLEMS)[index], Math.random, from);
+    const next = makeProblem(moveSchedule(movesRange(s.level), PROBLEMS)[index], Math.random, from);
     setProblem(next);
     setTower(next.start);
     setHeld(null);
@@ -242,12 +229,13 @@ export function TowerGame() {
     const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
       store.save({ ...settings, [key]: value });
     // Seeded, so the server and browser draw the same example.
-    const example = makeProblem(levelOf(settings.level).range[0], seededRng(3));
-    const [lo, hi] = levelOf(settings.level).range;
+    const example = makeProblem(movesRange(settings.level)[0], seededRng(3));
+    const [lo, hi] = movesRange(settings.level);
     return (
       <SetupCard
+        levels={store}
         onStart={start}
-        summary={`${settings.mode === "move" ? "Move the balls" : "Plan only"} · ${settings.level} · ${PROBLEMS} problems of ${lo}–${hi} moves`}
+        summary={`${settings.mode === "move" ? "Move the balls" : "Plan only"} · ${PROBLEMS} problems of ${lo}–${hi} moves`}
         settings={
           <div className="flex flex-col gap-8">
             <div className="grid gap-6 sm:grid-cols-2">
@@ -268,9 +256,9 @@ export function TowerGame() {
                   onChange={(v) => set("mode", v)}
                 />
               </Field>
-              <Field label="Difficulty" hint={`Problems take ${lo} to ${hi} moves, getting harder as you go`}>
+              <Field label="Problems" hint={`Problems take ${lo} to ${hi} moves, getting harder as you go`}>
                 <Segmented
-                  options={LEVELS.map((l) => ({ value: l.value, label: l.label }))}
+                  options={PROBLEM_SETS.map((l) => ({ value: l.value, label: l.label }))}
                   value={settings.level}
                   onChange={(v) => set("level", v)}
                 />
@@ -306,10 +294,11 @@ export function TowerGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={towerSettings.levelOf(round)}
             label={plan ? "Correct answers" : "Perfect solves"}
             value={`${score}/${PROBLEMS}`}
             best={best && { ...best, value: `${best.value}/${PROBLEMS}` }}
-            meta={`${plan ? "plan only" : "move the balls"} · ${round.level}`}
+            meta={`${plan ? "plan only" : "move the balls"} · ${round.level} problems`}
           />
           {plan ? (
             <dl className="grid w-full max-w-md grid-cols-2 gap-4">

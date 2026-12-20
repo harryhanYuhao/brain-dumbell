@@ -1,4 +1,6 @@
 import { exercises, type Exercise } from "../exercises";
+import { gameSettingsFor } from "../game-settings";
+import type { Difficulty } from "../lib/levels";
 import { KEY_PREFIX, policyFor, type SyncEntry } from "../lib/sync-policy";
 
 type Metric = {
@@ -56,6 +58,8 @@ export function keyIdFor(exercise: Exercise) {
 export type BestRecord = {
   /** The settings this best was set with, e.g. ["2", "single", "2500"]. */
   setup: string[];
+  /** The difficulty level those settings are, or null for a game without levels. */
+  level: Difficulty | null;
   value: number;
   display: string;
   /** When it was set (ms since epoch); 0 if it predates syncing. */
@@ -67,15 +71,21 @@ export type GameSummary = {
   /** Null for exercises that keep no best score. */
   metric: string | null;
   lowerIsBetter: boolean;
-  /** One per setup, most recently set first. */
+  /** One per setup: Easy, Standard and Hard first, then the rest, most recently set first. */
   records: BestRecord[];
+  /** The most recently set of `records`, or null if there are none. */
+  latest: BestRecord | null;
 };
+
+const ORDER: Record<Difficulty, number> = { easy: 0, standard: 1, hard: 2, custom: 3 };
+const rank = (r: BestRecord) => (r.level ? ORDER[r.level] : ORDER.custom);
 
 /** Every exercise with the best scores found in `entries`. */
 export function summariseGames(entries: SyncEntry[]): GameSummary[] {
   return exercises.map((exercise) => {
     const id = keyIdFor(exercise);
     const metric = METRICS[id];
+    const levels = gameSettingsFor(id);
     const prefix = `${KEY_PREFIX}${id}-best:`;
     const records: BestRecord[] = metric
       ? entries
@@ -85,18 +95,23 @@ export function summariseGames(entries: SyncEntry[]): GameSummary[] {
             const setup = e.key.slice(prefix.length).split(/[|:]/).filter(Boolean);
             return {
               setup,
+              level: levels ? levels.levelOfKey(e.key) : null,
               value,
               display: metric.format ? metric.format(value, setup) : String(value),
               updatedAt: e.updatedAt,
             };
           })
-          .sort((a, b) => b.updatedAt - a.updatedAt)
+          .sort((a, b) => rank(a) - rank(b) || b.updatedAt - a.updatedAt)
       : [];
     return {
       exercise,
       metric: metric?.label ?? null,
       lowerIsBetter: policyFor(`${prefix}x`) === "min",
       records,
+      latest: records.reduce<BestRecord | null>(
+        (last, r) => (!last || r.updatedAt > last.updatedAt ? r : last),
+        null,
+      ),
     };
   });
 }

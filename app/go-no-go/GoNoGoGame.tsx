@@ -14,30 +14,15 @@ import {
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
 import { shuffle } from "../lib/random";
-import { asRecord, createStoredValue, pickOne, readNumber, recordBest } from "../lib/stored-value";
+import { readNumber, recordBest } from "../lib/stored-value";
+import { createSettingsStore } from "../lib/settings-store";
+import { bestKey, goNoGoSettings, TRIAL_COUNTS, WINDOWS, type Settings } from "./settings";
 
-const TRIAL_COUNTS = [30, 50, 80] as const;
-const WINDOWS = [
-  { value: 900, label: "Relaxed" },
-  { value: 650, label: "Normal" },
-  { value: 450, label: "Quick" },
-] as const;
 const NO_GO_SHARE = 0.3;
 // Only runs at least this accurate can set a best time.
 const BEST_MIN_ACCURACY = 0.9;
 
-type Settings = { trials: number; windowMs: number };
-const DEFAULTS: Settings = { trials: 50, windowMs: 650 };
-
-const store = createStoredValue("brain-dumbell:go-no-go-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    trials: pickOne(r.trials, TRIAL_COUNTS, DEFAULTS.trials),
-    windowMs: pickOne(r.windowMs, WINDOWS.map((w) => w.value), DEFAULTS.windowMs),
-  };
-});
-
-const bestKey = (s: Settings) => `brain-dumbell:go-no-go-best:${s.trials}|${s.windowMs}`;
+const store = createSettingsStore(goNoGoSettings);
 
 type Kind = "go" | "nogo";
 type Result = { kind: Kind; pressed: boolean; rt: number | null };
@@ -146,6 +131,7 @@ export function GoNoGoGame() {
       store.save({ ...settings, [key]: value });
     return (
       <SetupCard
+        levels={store}
         onStart={start}
         startLabel={`Start · ${settings.trials} trials`}
         summary={`${settings.windowMs} ms response window`}
@@ -194,6 +180,7 @@ export function GoNoGoGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={goNoGoSettings.levelOf(round)}
             label="Average go time"
             value={avg === null ? "—" : `${avg}`}
             best={best}

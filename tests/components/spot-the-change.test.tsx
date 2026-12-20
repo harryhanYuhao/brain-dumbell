@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { bestKey, SpotTheChangeGame } from "../../app/spot-the-change/SpotTheChangeGame";
+import { SpotTheChangeGame } from "../../app/spot-the-change/SpotTheChangeGame";
+import { bestKey } from "../../app/spot-the-change/settings";
 import { BLANK_MS, changeSchedule, IMAGE_MS, makeScene, MAX_MS, type Scene } from "../../app/spot-the-change/spot-the-change";
 import { seededRng } from "../../app/lib/random";
 

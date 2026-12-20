@@ -14,26 +14,11 @@ import {
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
 import { useCountdown } from "../components/Countdown";
-import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
+import { createSettingsStore } from "../lib/settings-store";
+import { DURATIONS, bestKey, twoHandsSettings, type Settings } from "./settings";
 
-const DURATIONS = [30, 60, 90] as const;
-const RULES = ["follow", "reverse"] as const;
-
-type Settings = {
-  durationSec: number;
-  rule: (typeof RULES)[number];
-};
-const DEFAULTS: Settings = { durationSec: 30, rule: "follow" };
-
-const store = createStoredValue("brain-dumbell:two-hands-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    durationSec: pickOne(r.durationSec, DURATIONS, DEFAULTS.durationSec),
-    rule: pickOne(r.rule, RULES, DEFAULTS.rule),
-  };
-});
-
-const bestKey = (s: Settings) => `brain-dumbell:two-hands-best:${s.durationSec}|${s.rule}`;
+const store = createSettingsStore(twoHandsSettings);
 
 type Dir = "up" | "down" | "left" | "right";
 type Hand = "left" | "right";
@@ -221,6 +206,7 @@ export function TwoHandsGame() {
       store.save({ ...settings, [key]: value });
     return (
       <SetupCard
+        levels={store}
         onStart={countdown.begin}
         countdown
         startLabel={`Start · ${settings.durationSec}s`}
@@ -285,6 +271,7 @@ export function TwoHandsGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={twoHandsSettings.levelOf(round)}
             label="Pairs cleared"
             value={results.length}
             best={best}

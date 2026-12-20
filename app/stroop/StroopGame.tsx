@@ -5,6 +5,7 @@ import {
   Card,
   ExitButton,
   Field,
+  LevelBadge,
   PrimaryButton,
   ProgressBar,
   SecondaryButton,
@@ -14,51 +15,15 @@ import {
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
 import { useCountdown } from "../components/Countdown";
-import {
-  asRecord,
-  createStoredValue,
-  pickInt,
-  pickOne,
-  readNumber,
-  writeNumber,
-} from "../lib/stored-value";
+import { readNumber, writeNumber } from "../lib/stored-value";
+import { createSettingsStore } from "../lib/settings-store";
+import { bestKey, COLORS, DURATIONS, stroopSettings, type ColorId, type Settings } from "./settings";
 
-const COLORS = [
-  { id: "red", name: "Red" },
-  { id: "blue", name: "Blue" },
-  { id: "green", name: "Green" },
-  { id: "yellow", name: "Yellow" },
-  { id: "purple", name: "Purple" },
-  { id: "orange", name: "Orange" },
-  { id: "pink", name: "Pink" },
-  { id: "brown", name: "Brown" },
-  { id: "cyan", name: "Cyan" },
-  { id: "gray", name: "Gray" },
-] as const;
-type ColorId = (typeof COLORS)[number]["id"];
-
-const DURATIONS = [20, 30, 60] as const;
-const MODES = ["classic", "switch", "benchmark"] as const;
 // Share of trials where word and ink agree; the rest clash.
 const CONGRUENT_SHARE = 0.25;
 
-type Settings = {
-  colors: number;
-  durationSec: number;
-  mode: (typeof MODES)[number];
-};
-const DEFAULTS: Settings = { colors: 4, durationSec: 30, mode: "classic" };
+const store = createSettingsStore(stroopSettings);
 
-const store = createStoredValue("brain-dumbell:stroop-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    colors: pickInt(r.colors, [3, COLORS.length], DEFAULTS.colors),
-    durationSec: pickOne(r.durationSec, DURATIONS, DEFAULTS.durationSec),
-    mode: pickOne(r.mode, MODES, DEFAULTS.mode),
-  };
-});
-
-const bestKey = (s: Settings) => `brain-dumbell:stroop-best:${s.colors}|${s.durationSec}|${s.mode}`;
 // Average reaction time from the latest benchmark round, per colour count
 // (the button layout changes with it).
 const baselineKey = (s: Settings) => `brain-dumbell:stroop-baseline:${s.colors}`;
@@ -191,6 +156,7 @@ export function StroopGame() {
       store.save({ ...settings, [key]: value });
     return (
       <SetupCard
+        levels={store}
         onStart={countdown.begin}
         countdown
         startLabel={`Start · ${settings.durationSec}s`}
@@ -283,6 +249,9 @@ export function StroopGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <div className="flex flex-col items-center gap-1">
+            <div className="mb-1">
+              <LevelBadge level={stroopSettings.levelOf(round)} />
+            </div>
             <p className="text-sm uppercase tracking-widest text-muted">Correct answers</p>
             <p className="text-7xl font-bold tabular-nums">{correct.length}</p>
             {best?.isNew ? (

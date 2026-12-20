@@ -4,22 +4,17 @@ import { useEffect, useEffectEvent, useState } from "react";
 import {
   Card,
   ExitButton,
-  Field,
   PrimaryButton,
   ResultHeadline,
   SecondaryButton,
-  Segmented,
   Stat,
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
 import { shuffle } from "../lib/random";
-import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
+import { createSettingsStore } from "../lib/settings-store";
+import { bestKey, patternMemorySettings, type Settings } from "./settings";
 
-const SHOW_TIMES = [
-  { value: 600, label: "Quick" },
-  { value: 1000, label: "Normal" },
-  { value: 1600, label: "Long" },
-] as const;
 const LIVES = 3;
 // A level fails after this many wrong tiles.
 const MISTAKES_PER_LEVEL = 3;
@@ -27,15 +22,7 @@ const MISTAKES_PER_LEVEL = 3;
 const MAX_FILL = 0.45;
 const MAX_GRID = 7;
 
-type Settings = { showMs: number };
-const DEFAULTS: Settings = { showMs: 1000 };
-
-const store = createStoredValue("brain-dumbell:pattern-memory-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return { showMs: pickOne(r.showMs, SHOW_TIMES.map((s) => s.value), DEFAULTS.showMs) };
-});
-
-const bestKey = (s: Settings) => `brain-dumbell:pattern-memory-best:${s.showMs}`;
+const store = createSettingsStore(patternMemorySettings);
 
 type Phase = "idle" | "showing" | "input" | "feedback" | "done";
 
@@ -133,19 +120,11 @@ export function PatternMemoryGame() {
   if (phase === "idle") {
     return (
       <SetupCard
+        levels={store}
         onStart={start}
         summary={`pattern shown for ${settings.showMs / 1000}s`}
         settings={
           <div className="flex flex-col gap-8">
-            <div className="grid gap-6 sm:grid-cols-2">
-              <Field label="Show time" hint={`The pattern is visible for ${settings.showMs / 1000}s`}>
-                <Segmented
-                  options={[...SHOW_TIMES]}
-                  value={settings.showMs}
-                  onChange={(v) => store.save({ ...settings, showMs: v })}
-                />
-              </Field>
-            </div>
             <p className="text-sm text-muted">
               Level 1 lights up {tilesFor(1)} tiles, and every level adds one more. The grid grows
               as you go. Three wrong tiles fail the level, and you have {LIVES} lives.
@@ -162,10 +141,11 @@ export function PatternMemoryGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={patternMemorySettings.levelOf(round)}
             label="Levels cleared"
             value={cleared}
             best={best}
-            meta={`${SHOW_TIMES.find((s) => s.value === round.showMs)?.label.toLowerCase()} show time`}
+            meta={`pattern shown for ${round.showMs / 1000}s`}
           />
           <dl className="grid w-full max-w-sm grid-cols-2 gap-4">
             <Stat label="Largest pattern" value={cleared ? `${tilesFor(cleared)} tiles` : "—"} />

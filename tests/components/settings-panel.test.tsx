@@ -74,23 +74,4 @@ describe("SettingsPanel", () => {
 
     expect(onChange).toHaveBeenLastCalledWith({ ...DEFAULT_SETTINGS, allowNegative: true });
   });
-
-  it("offers a reset only when settings differ from the defaults", async () => {
-    const user = userEvent.setup();
-    const { unmount } = render(
-      <SettingsPanel settings={DEFAULT_SETTINGS} onChange={() => {}} />,
-    );
-    expect(screen.queryByRole("button", { name: /reset to defaults/i })).not.toBeInTheDocument();
-    unmount();
-
-    const onChange = vi.fn();
-    render(
-      <SettingsPanel
-        settings={{ ...DEFAULT_SETTINGS, digits: 4 }}
-        onChange={onChange}
-      />,
-    );
-    await user.click(screen.getByRole("button", { name: /reset to defaults/i }));
-    expect(onChange).toHaveBeenLastCalledWith(DEFAULT_SETTINGS);
-  });
 });

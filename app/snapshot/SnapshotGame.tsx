@@ -18,7 +18,7 @@ import { useCountdown } from "../components/Countdown";
 import { playFrames } from "../lib/frames";
 import { seededRng } from "../lib/random";
 import { mean } from "../lib/stats";
-import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
 import {
   changePlan,
   colorVar,
@@ -30,28 +30,10 @@ import {
   type ColorId,
   type Trial,
 } from "./snapshot";
+import { createSettingsStore } from "../lib/settings-store";
+import { bestKey, SET_SIZES, SHOW_TIMES, snapshotSettings, TRIAL_COUNTS, type Settings } from "./settings";
 
-const SET_SIZES = [3, 4, 6, 8] as const;
-const SHOW_TIMES = [
-  { value: 100, label: "Blink" },
-  { value: 250, label: "Quick" },
-  { value: 500, label: "Relaxed" },
-] as const;
-const TRIAL_COUNTS = [24, 40, 60] as const;
-
-type Settings = { setSize: number; showMs: number; trials: number };
-const DEFAULTS: Settings = { setSize: 6, showMs: 250, trials: 40 };
-
-const store = createStoredValue("brain-dumbell:snapshot-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    setSize: pickOne(r.setSize, SET_SIZES, DEFAULTS.setSize),
-    showMs: pickOne(r.showMs, SHOW_TIMES.map((s) => s.value), DEFAULTS.showMs),
-    trials: pickOne(r.trials, TRIAL_COUNTS, DEFAULTS.trials),
-  };
-});
-
-export const bestKey = (s: Settings) => `brain-dumbell:snapshot-best:${s.setSize}|${s.showMs}`;
+const store = createSettingsStore(snapshotSettings);
 
 export const FIXATION_MS = 500;
 /** The blank pause between the squares and the one that comes back. */
@@ -152,6 +134,7 @@ export function SnapshotGame() {
     const example = makeTrial(settings.setSize, true, seededRng(5));
     return (
       <SetupCard
+        levels={store}
         onStart={countdown.begin}
         countdown
         summary={`${settings.setSize} squares · shown for ${settings.showMs} ms · ${settings.trials} rounds`}
@@ -210,6 +193,7 @@ export function SnapshotGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={snapshotSettings.levelOf(round)}
             label="Squares held"
             value={k.toFixed(1)}
             best={best && { ...best, value: best.value.toFixed(1) }}

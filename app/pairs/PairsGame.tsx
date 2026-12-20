@@ -14,21 +14,14 @@ import {
 import { SetupCard } from "../components/SetupCard";
 import { useCountdown } from "../components/Countdown";
 import { shuffle } from "../lib/random";
-import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
+import { createSettingsStore } from "../lib/settings-store";
+import { bestKey, PAIR_COUNTS, pairsSettings, type Settings } from "./settings";
 
 const SYMBOLS = ["🍎", "🚀", "🎲", "🌵", "🐙", "🎸", "⚽", "🌙", "🍩", "🦊", "🔑", "🎈"];
-const PAIR_COUNTS = [6, 8, 10, 12] as const;
 const MISMATCH_MS = 800;
 
-type Settings = { pairs: number };
-const DEFAULTS: Settings = { pairs: 8 };
-
-const store = createStoredValue("brain-dumbell:pairs-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return { pairs: pickOne(r.pairs, PAIR_COUNTS, DEFAULTS.pairs) };
-});
-
-const bestKey = (s: Settings) => `brain-dumbell:pairs-best:${s.pairs}`;
+const store = createSettingsStore(pairsSettings);
 
 type Phase = "idle" | "playing" | "done";
 
@@ -116,6 +109,7 @@ export function PairsGame() {
   if (phase === "idle") {
     return (
       <SetupCard
+        levels={store}
         onStart={countdown.begin}
         countdown
         summary={`${settings.pairs} pairs`}
@@ -146,6 +140,7 @@ export function PairsGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={pairsSettings.levelOf(round)}
             label="Moves"
             value={moves}
             best={best}

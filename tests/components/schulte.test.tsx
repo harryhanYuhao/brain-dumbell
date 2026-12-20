@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { STEP_MS } from "../../app/components/Countdown";
 import { SchulteGame } from "../../app/schulte/SchulteGame";
-import { bestKey, DEFAULT_SCHULTE } from "../../app/schulte/settings";
+import { bestKey, DEFAULT_SCHULTE, schulteSettings } from "../../app/schulte/settings";
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
@@ -136,6 +136,21 @@ describe("SchulteGame", () => {
     const stored = Number(localStorage.getItem(bestKey(DEFAULT_SCHULTE)));
     expect(Number.isFinite(stored)).toBe(true);
     expect(stored).toBeGreaterThanOrEqual(0);
+  });
+
+  it("plays the difficulty picked on the setup card and shows it with the time", () => {
+    render(<SchulteGame />);
+    expect(screen.getByRole("button", { name: "Standard" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText(/^5 × 5 ·/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Easy" }));
+    expect(screen.getByText(/^3 × 3 ·/)).toBeInTheDocument();
+    start();
+    playAll(3);
+
+    expect(screen.getByText(/your time/i)).toBeInTheDocument();
+    expect(screen.getByText("Easy")).toBeInTheDocument();
+    expect(localStorage.getItem(bestKey(schulteSettings.presets.easy!))).not.toBeNull();
   });
 
   it("keeps an existing faster best", () => {

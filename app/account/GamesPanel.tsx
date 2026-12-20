@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { Stat } from "../components/ui";
+import { LevelBadge, Stat } from "../components/ui";
 import { categories } from "../exercises";
+import { DIFFICULTY_NAMES } from "../lib/levels";
 import { useAllEntries } from "../lib/stored-value";
 import { summariseGames, timeAgo, type GameSummary } from "./best-scores";
 
@@ -13,14 +14,15 @@ export function GamesPanel() {
   const tracked = games.filter((g) => g.metric);
   const played = tracked.filter((g) => g.records.length > 0);
   const records = played.reduce((n, g) => n + g.records.length, 0);
-  const lastPlayed = Math.max(0, ...played.map((g) => g.records[0].updatedAt));
+  const lastPlayed = Math.max(0, ...played.map((g) => g.latest?.updatedAt ?? 0));
 
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold">Your games</h1>
         <p className="text-sm text-muted">
-          Personal bests from every device you&apos;re signed in on. Each setup keeps its own best.
+          Personal bests from every device you&apos;re signed in on. Each difficulty level and
+          custom setup keeps its own best.
         </p>
       </header>
 
@@ -52,8 +54,7 @@ export function GamesPanel() {
 }
 
 function GameRow({ game }: { game: GameSummary }) {
-  const { exercise, metric, records, lowerIsBetter } = game;
-  const latest = records[0];
+  const { exercise, metric, records, lowerIsBetter, latest } = game;
 
   const summary = (
     <div className="flex items-center gap-3 px-4 py-3">
@@ -67,7 +68,7 @@ function GameRow({ game }: { game: GameSummary }) {
         <p className="truncate font-medium">{exercise.name}</p>
         <p className="truncate text-xs text-muted">
           {latest
-            ? `Played ${timeAgo(latest.updatedAt)}`
+            ? `Played ${timeAgo(latest.updatedAt)}${latest.level ? ` · ${DIFFICULTY_NAMES[latest.level]}` : ""}`
             : metric
               ? "Not played yet"
               : "No best score kept"}
@@ -101,7 +102,7 @@ function GameRow({ game }: { game: GameSummary }) {
         </summary>
         <div className="flex flex-col gap-3 px-4 pb-4 sm:pl-16">
           <p className="text-xs text-muted">
-            {records.length === 1 ? "1 setup" : `${records.length} setups`}, most recent first.
+            {records.length === 1 ? "1 setup" : `${records.length} setups`}.
             {lowerIsBetter && " Lower is better."}
           </p>
           <ul className="flex flex-col gap-2">
@@ -110,15 +111,17 @@ function GameRow({ game }: { game: GameSummary }) {
                 key={record.setup.join("|")}
                 className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-background px-3 py-2 text-sm"
               >
-                <span className="flex flex-wrap gap-1">
-                  {record.setup.map((part, i) => (
-                    <span
-                      key={i}
-                      className="rounded border border-border px-1.5 py-0.5 font-mono text-xs text-muted"
-                    >
-                      {part}
-                    </span>
-                  ))}
+                <span className="flex flex-wrap items-center gap-1">
+                  {record.level && <LevelBadge level={record.level} />}
+                  {(!record.level || record.level === "custom") &&
+                    record.setup.map((part, i) => (
+                      <span
+                        key={i}
+                        className="rounded border border-border px-1.5 py-0.5 font-mono text-xs text-muted"
+                      >
+                        {part}
+                      </span>
+                    ))}
                 </span>
                 <span className="ml-auto font-semibold tabular-nums">{record.display}</span>
                 <span className="w-24 text-right text-xs text-muted">{timeAgo(record.updatedAt)}</span>

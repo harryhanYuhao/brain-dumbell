@@ -65,4 +65,37 @@ describe("account pages", () => {
     expect(within(corsi).getByText("Not played yet")).toBeInTheDocument();
     expect(within(corsi).getByRole("link", { name: "Play →" })).toHaveAttribute("href", "/corsi");
   });
+
+  it("labels bests by difficulty, levels first", () => {
+    session.current = { user: { id: "u1", name: "Ada", email: "ada@example.test" } };
+    const now = Date.now();
+    const keys = {
+      custom: "brain-dumbell:nback-best:2|dual|2000",
+      hard: "brain-dumbell:nback-best:3|single|2000",
+      standard: "brain-dumbell:nback-best:2|single|2000",
+    };
+    localStorage.setItem(keys.custom, "48");
+    localStorage.setItem(keys.hard, "55");
+    localStorage.setItem(keys.standard, "71");
+    localStorage.setItem(
+      "brain-dumbell-sync:times",
+      JSON.stringify({
+        [keys.custom]: now - 60_000,
+        [keys.hard]: now - 86_400_000,
+        [keys.standard]: now - 2 * 86_400_000,
+      }),
+    );
+    renderAccount();
+
+    const nback = screen.getByText("N-Back").closest("li")!;
+    // The row shows the latest best, and which level it was on.
+    expect(within(nback).getByText(/Played 1 minute ago · Custom/)).toBeInTheDocument();
+    const rows = within(nback).getAllByRole("listitem");
+    expect(rows.map((row) => row.textContent)).toEqual([
+      expect.stringMatching(/^Standard71%/),
+      expect.stringMatching(/^Hard55%/),
+      // Custom setups keep their settings beside the badge.
+      expect.stringMatching(/^Custom2dual200048%/),
+    ]);
+  });
 });

@@ -15,7 +15,9 @@ import {
 import { SetupCard } from "../components/SetupCard";
 import { useCountdown } from "../components/Countdown";
 import { shuffle } from "../lib/random";
-import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
+import { createSettingsStore } from "../lib/settings-store";
+import { bestKey, DURATIONS, symbolDigitSettings, type Settings } from "./settings";
 
 // Abstract glyphs on a 24 × 24 grid, drawn as strokes.
 const GLYPHS = [
@@ -29,22 +31,9 @@ const GLYPHS = [
   "M6 6 L18 18 M6 18 H18",
   "M4 12 C8 3 16 21 20 12",
 ];
-const DURATIONS = [60, 90, 120] as const;
-const KEYS = ["shuffled", "fixed"] as const;
 const PREVIEW = 4;
 
-type Settings = { durationSec: number; key: (typeof KEYS)[number] };
-const DEFAULTS: Settings = { durationSec: 90, key: "shuffled" };
-
-const store = createStoredValue("brain-dumbell:symbol-digit-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    durationSec: pickOne(r.durationSec, DURATIONS, DEFAULTS.durationSec),
-    key: pickOne(r.key, KEYS, DEFAULTS.key),
-  };
-});
-
-const bestKey = (s: Settings) => `brain-dumbell:symbol-digit-best:${s.durationSec}|${s.key}`;
+const store = createSettingsStore(symbolDigitSettings);
 
 type Phase = "idle" | "playing" | "done";
 type Result = { correct: boolean; rt: number };
@@ -182,6 +171,7 @@ export function SymbolDigitGame() {
       store.save({ ...settings, [key]: value });
     return (
       <SetupCard
+        levels={store}
         onStart={countdown.begin}
         countdown
         startLabel={`Start · ${settings.durationSec}s`}
@@ -234,6 +224,7 @@ export function SymbolDigitGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={symbolDigitSettings.levelOf(round)}
             label="Symbols matched"
             value={correct.length}
             best={best}

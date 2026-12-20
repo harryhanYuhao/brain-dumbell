@@ -4,24 +4,22 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   Card,
   ExitButton,
-  Field,
   PrimaryButton,
   ResultHeadline,
   SecondaryButton,
-  Segmented,
   Stat,
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
 import { seededRng } from "../lib/random";
 import { mean } from "../lib/stats";
-import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
+import { createSettingsStore } from "../lib/settings-store";
 import {
   answerOf,
   centroid,
   chord,
   describeFold,
   GRID,
-  LEVELS,
   makeSheet,
   pathOf,
   planFor,
@@ -32,22 +30,15 @@ import {
   type Polygon,
   type Sheet,
 } from "./folding";
+import { bestKey, paperFoldingSettings, type Settings } from "./settings";
 
-const LEVEL_OPTIONS: { value: Level; label: string; hint: string }[] = [
-  { value: "easy", label: "Easy", hint: "One or two folds, straight across" },
-  { value: "medium", label: "Medium", hint: "Two or three folds, straight across" },
-  { value: "hard", label: "Hard", hint: "Diagonal folds too, and the last sheets are punched twice" },
-];
+const store = createSettingsStore(paperFoldingSettings);
 
-type Settings = { level: Level };
-const DEFAULTS: Settings = { level: "medium" };
-
-const store = createStoredValue("brain-dumbell:paper-folding-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return { level: pickOne(r.level, LEVELS, DEFAULTS.level) };
-});
-
-export const bestKey = (s: Settings) => `brain-dumbell:paper-folding-best:${s.level}|${SHEETS}`;
+const HINTS: Record<Level, string> = {
+  easy: "One or two folds, straight across",
+  medium: "Two or three folds, straight across",
+  hard: "Diagonal folds too, and the last sheets are punched twice",
+};
 
 type Outcome = { holes: number; hits: number; wrong: number; solved: boolean; ms: number };
 type Phase = "idle" | "playing" | "feedback" | "done";
@@ -139,20 +130,13 @@ export function FoldingGame() {
   if (phase === "idle") {
     // Seeded, so the server and browser draw the same example.
     const example = makeSheet({ folds: 1, diagonal: false, punches: 1 }, seededRng(2));
-    const level = LEVEL_OPTIONS.find((l) => l.value === settings.level)!;
     return (
       <SetupCard
+        levels={store}
         onStart={start}
-        summary={`${level.label} · ${SHEETS} sheets · no time limit`}
+        summary={`${HINTS[settings.level]} · ${SHEETS} sheets · no time limit`}
         settings={
           <div className="flex flex-col gap-8">
-            <Field label="Difficulty" hint={level.hint}>
-              <Segmented
-                options={LEVEL_OPTIONS.map((l) => ({ value: l.value, label: l.label }))}
-                value={settings.level}
-                onChange={(v) => store.save({ level: v })}
-              />
-            </Field>
             <div className="flex flex-col items-center gap-3 rounded-xl bg-background px-4 py-6 text-center">
               <span className="text-xs uppercase tracking-wider text-muted">Example</span>
               <div className="flex w-full max-w-sm items-center gap-2">
@@ -184,15 +168,15 @@ export function FoldingGame() {
     const found = outcomes.reduce((n, o) => n + o.hits, 0);
     const wrong = outcomes.reduce((n, o) => n + o.wrong, 0);
     const avg = mean(outcomes.map((o) => o.ms));
-    const level = LEVEL_OPTIONS.find((l) => l.value === round.level)!;
     return (
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={paperFoldingSettings.levelOf(round)}
             label="Sheets solved"
             value={`${score}/${SHEETS}`}
             best={best && { ...best, value: `${best.value}/${SHEETS}` }}
-            meta={`${level.label.toLowerCase()} · every hole, and only the holes`}
+            meta="every hole, and only the holes"
           />
           <dl className="grid w-full max-w-lg grid-cols-3 gap-4">
             <Stat label="Holes found" value={holes ? `${Math.round((found / holes) * 100)}%` : "—"} />

@@ -17,7 +17,7 @@ import { useCountdown } from "../components/Countdown";
 import { playFrames, type FrameStep } from "../lib/frames";
 import { seededRng } from "../lib/random";
 import { median } from "../lib/stats";
-import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
 import {
   BLANK_MS,
   CHANGES,
@@ -35,28 +35,18 @@ import {
   type Scene,
   type Thing,
 } from "./spot-the-change";
+import { createSettingsStore } from "../lib/settings-store";
+import {
+  bestKey,
+  MODES,
+  OBJECT_COUNTS,
+  SCENE_COUNTS,
+  spotTheChangeSettings,
+  type Mode,
+  type Settings,
+} from "./settings";
 
-const MODES = [
-  { value: "flicker", label: "Flicker", hint: "The scenes take turns with a blank in between" },
-  { value: "mudsplash", label: "Mudsplash", hint: "No blank: splotches land on the scene each time it swaps" },
-] as const;
-type Mode = (typeof MODES)[number]["value"];
-const OBJECT_COUNTS = [12, 18, 24] as const;
-const SCENE_COUNTS = [8, 12] as const;
-
-type Settings = { mode: Mode; objects: number; scenes: number };
-const DEFAULTS: Settings = { mode: "flicker", objects: 18, scenes: 8 };
-
-const store = createStoredValue("brain-dumbell:spot-the-change-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    mode: pickOne(r.mode, MODES.map((m) => m.value), DEFAULTS.mode),
-    objects: pickOne(r.objects, OBJECT_COUNTS, DEFAULTS.objects),
-    scenes: pickOne(r.scenes, SCENE_COUNTS, DEFAULTS.scenes),
-  };
-});
-
-export const bestKey = (s: Settings) => `brain-dumbell:spot-the-change-best:${s.mode}|${s.objects}`;
+const store = createSettingsStore(spotTheChangeSettings);
 
 const CHANGE_NAMES: Record<Change, string> = { colour: "Colour", shape: "Shape", gone: "Gone", moved: "Moved" };
 
@@ -195,6 +185,7 @@ export function SpotTheChangeGame() {
     const example = makeScene(10, "colour", seededRng(6));
     return (
       <SetupCard
+        levels={store}
         onStart={countdown.begin}
         countdown
         summary={`${mode.label} · ${settings.scenes} scenes of ${settings.objects} things · up to ${MAX_MS / 1000}s each`}
@@ -246,6 +237,7 @@ export function SpotTheChangeGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={spotTheChangeSettings.levelOf(round)}
             label="Time to spot"
             value={seconds(score)}
             best={best && { ...best, value: seconds(best.value) }}

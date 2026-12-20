@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { bestKey, FEEDBACK_MS, RapidStreamGame } from "../../app/rapid-stream/RapidStreamGame";
+import { FEEDBACK_MS, RapidStreamGame } from "../../app/rapid-stream/RapidStreamGame";
+import { bestKey } from "../../app/rapid-stream/settings";
 
 beforeEach(() => {
   // The stream is timed by animation frames on performance.now(), so fake those too.

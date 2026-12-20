@@ -14,25 +14,14 @@ import {
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
 import { seededRng, shuffle } from "../lib/random";
-import { asRecord, createStoredValue, pickInt, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
 import { DOT_R, dotCountFor, FIELD_H, scorePicks, spawn, speedFor, step, type Dot } from "./tracking";
+import { createSettingsStore } from "../lib/settings-store";
+import { bestKey, TARGET_RANGE, TRACK_TIMES, trackingSettings, type Settings } from "./settings";
 
-const TARGET_RANGE = [2, 6] as const;
-const TRACK_TIMES = [5, 8, 12] as const;
 export const LIVES = 3;
 
-type Settings = { targets: number; trackSec: number };
-const DEFAULTS: Settings = { targets: 3, trackSec: 8 };
-
-const store = createStoredValue("brain-dumbell:tracking-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    targets: pickInt(r.targets, TARGET_RANGE, DEFAULTS.targets),
-    trackSec: pickOne(r.trackSec, TRACK_TIMES, DEFAULTS.trackSec),
-  };
-});
-
-export const bestKey = (s: Settings) => `brain-dumbell:tracking-best:${s.targets}|${s.trackSec}`;
+const store = createSettingsStore(trackingSettings);
 
 /** How long the targets are marked before everything moves. */
 export const CUE_MS = 2000;
@@ -156,6 +145,7 @@ export function TrackingGame() {
     const example = spawn(dotCountFor(settings.targets), 0, seededRng(9));
     return (
       <SetupCard
+        levels={store}
         onStart={start}
         summary={`${settings.targets} targets among ${dotCountFor(settings.targets)} dots · ${settings.trackSec}s of tracking`}
         settings={
@@ -199,6 +189,7 @@ export function TrackingGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={trackingSettings.levelOf(game)}
             label="Levels cleared"
             value={cleared}
             best={best}

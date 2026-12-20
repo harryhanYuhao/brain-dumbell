@@ -13,29 +13,11 @@ import {
   Stat,
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
-import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
+import { createSettingsStore } from "../lib/settings-store";
+import { RHYTHMS, TEMPOS, bestKey, polyrhythmSettings, type Settings } from "./settings";
 
-const RHYTHMS = ["1:2", "2:3", "3:4", "3:5"] as const;
-const TEMPOS = ["slow", "medium", "fast"] as const;
-const GUIDES = ["on", "count-in"] as const;
-
-type Settings = {
-  rhythm: (typeof RHYTHMS)[number];
-  tempo: (typeof TEMPOS)[number];
-  guide: (typeof GUIDES)[number];
-};
-const DEFAULTS: Settings = { rhythm: "2:3", tempo: "slow", guide: "on" };
-
-const store = createStoredValue("brain-dumbell:polyrhythm-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    rhythm: pickOne(r.rhythm, RHYTHMS, DEFAULTS.rhythm),
-    tempo: pickOne(r.tempo, TEMPOS, DEFAULTS.tempo),
-    guide: pickOne(r.guide, GUIDES, DEFAULTS.guide),
-  };
-});
-
-const bestKey = (s: Settings) => `brain-dumbell:polyrhythm-best:${s.rhythm}|${s.tempo}|${s.guide}`;
+const store = createSettingsStore(polyrhythmSettings);
 
 /** Length of one full cycle (until both hands land together again), in ms. */
 const CYCLE_MS: Record<Settings["tempo"], number> = { slow: 2400, medium: 1800, fast: 1300 };
@@ -256,6 +238,7 @@ export function PolyrhythmGame() {
     const counts = parse(settings.rhythm);
     return (
       <SetupCard
+        levels={store}
         onStart={start}
         summary={`${counts.left} : ${counts.right} · ${settings.tempo} tempo · ${settings.guide === "on" ? "clicks throughout" : "count-in only"}`}
         settings={
@@ -325,6 +308,7 @@ export function PolyrhythmGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={polyrhythmSettings.levelOf(round)}
             label="Beats on time"
             value={`${onBeatPercent(beats)}%`}
             best={best && { ...best, value: `${best.value}%` }}

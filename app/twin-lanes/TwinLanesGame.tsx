@@ -4,29 +4,18 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   Card,
   ExitButton,
-  Field,
   PrimaryButton,
   ResultHeadline,
   SecondaryButton,
-  Segmented,
   Stat,
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
 import { useCountdown } from "../components/Countdown";
-import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
+import { createSettingsStore } from "../lib/settings-store";
+import { bestKey, twinLanesSettings, type Pace, type Settings } from "./settings";
 
-const PACES = ["calm", "brisk", "fast"] as const;
-type Pace = (typeof PACES)[number];
-
-type Settings = { pace: Pace };
-const DEFAULTS: Settings = { pace: "calm" };
-
-const store = createStoredValue("brain-dumbell:twin-lanes-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return { pace: pickOne(r.pace, PACES, DEFAULTS.pace) };
-});
-
-const bestKey = (s: Settings) => `brain-dumbell:twin-lanes-best:${s.pace}`;
+const store = createSettingsStore(twinLanesSettings);
 
 // Board units: 400 × 600. Each hand owns one half with two lanes.
 const W = 400;
@@ -252,21 +241,12 @@ export function TwinLanesGame() {
   if (phase === "idle") {
     return (
       <SetupCard
+        levels={store}
         onStart={countdown.begin}
         countdown
         summary={`${settings.pace} starting pace`}
         settings={
           <div className="flex flex-col gap-8">
-            <Field
-              label="Starting pace"
-              hint="Everything speeds up the longer you survive, whichever pace you start at."
-            >
-              <Segmented
-                options={PACES.map((p) => ({ value: p, label: p[0].toUpperCase() + p.slice(1) }))}
-                value={settings.pace}
-                onChange={(pace) => store.save({ ...settings, pace })}
-              />
-            </Field>
             <div className="grid gap-4 rounded-xl bg-background px-4 py-6 text-sm text-muted sm:grid-cols-2">
               <p>
                 <strong className="text-hand-left">Red car</strong> · left hand ·{" "}
@@ -281,7 +261,7 @@ export function TwinLanesGame() {
               <p className="sm:col-span-2">
                 Catch every <strong className="text-foreground">circle</strong>, dodge every{" "}
                 <strong className="text-foreground">square</strong>. Missing a circle or hitting a square
-                costs one of your {LIVES} lives.
+                costs one of your {LIVES} lives. Everything speeds up the longer you survive.
               </p>
             </div>
           </div>
@@ -297,7 +277,7 @@ export function TwinLanesGame() {
     return (
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
-          <ResultHeadline label="Circles caught" value={score} best={best} meta={`${round.pace} start`} />
+          <ResultHeadline level={twinLanesSettings.levelOf(round)} label="Circles caught" value={score} best={best} meta={`${round.pace} start`} />
           <dl className="grid w-full max-w-md grid-cols-3 gap-4">
             <Stat label="Survived" value={`${view.elapsed.toFixed(1)}s`} />
             <Stat label="Red (left)" value={view.caught.left} />

@@ -14,7 +14,7 @@ import {
 import { SetupCard } from "../components/SetupCard";
 import { seededRng } from "../lib/random";
 import { mean } from "../lib/stats";
-import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
 import {
   ATTRIBUTES,
   attributeLabel,
@@ -40,26 +40,10 @@ import {
   type Cell,
   type Puzzle,
 } from "./matrix";
+import { createSettingsStore } from "../lib/settings-store";
+import { MODES, PUZZLE_COUNTS, bestKey, matrixSettings, type Settings } from "./settings";
 
-const MODES = [
-  { value: "pick", label: "Pick from 8" },
-  { value: "build", label: "Build it" },
-] as const;
-type Mode = (typeof MODES)[number]["value"];
-const PUZZLE_COUNTS = [8, 12, 16] as const;
-
-type Settings = { mode: Mode; puzzles: number };
-const DEFAULTS: Settings = { mode: "pick", puzzles: 12 };
-
-const store = createStoredValue("brain-dumbell:matrix-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    mode: pickOne(r.mode, MODES.map((m) => m.value), DEFAULTS.mode),
-    puzzles: pickOne(r.puzzles, PUZZLE_COUNTS, DEFAULTS.puzzles),
-  };
-});
-
-export const bestKey = (s: Settings) => `brain-dumbell:matrix-best:${s.mode}|${s.puzzles}`;
+const store = createSettingsStore(matrixSettings);
 
 /** The choices in "Build it", in the order they're laid out. */
 const BUILD_VALUES: Record<Attribute, readonly number[]> = {
@@ -171,6 +155,7 @@ export function MatrixGame() {
     const rule = ATTRIBUTES.find((a) => example.rules[a].kind !== "constant")!;
     return (
       <SetupCard
+        levels={store}
         onStart={start}
         summary={`${settings.mode === "pick" ? "Pick from 8" : "Build it"} · ${settings.puzzles} puzzles · no time limit`}
         settings={
@@ -222,6 +207,7 @@ export function MatrixGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={matrixSettings.levelOf(round)}
             label="Puzzles solved"
             value={`${score}/${round.puzzles}`}
             best={best && { ...best, value: `${best.value}/${round.puzzles}` }}

@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { bestKey, FEEDBACK_MS, FlashFieldGame } from "../../app/flash-field/FlashFieldGame";
+import { FEEDBACK_MS, FlashFieldGame } from "../../app/flash-field/FlashFieldGame";
+import { bestKey } from "../../app/flash-field/settings";
 
 beforeEach(() => {
   // The flash is timed by animation frames on performance.now(), so fake those too.

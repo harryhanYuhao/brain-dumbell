@@ -13,24 +13,13 @@ import {
   Stat,
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
-import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
+import { createSettingsStore } from "../lib/settings-store";
+import { bestKey, ROUND_COUNTS, TARGETS, timeSenseSettings, type Settings } from "./settings";
 
-const TARGETS = [3, 5, 10, 0] as const; // 0 = a random target each round
-const ROUND_COUNTS = [3, 5, 8] as const;
 const RANDOM_RANGE = [2, 12] as const;
 
-type Settings = { targetSec: number; rounds: number };
-const DEFAULTS: Settings = { targetSec: 5, rounds: 5 };
-
-const store = createStoredValue("brain-dumbell:time-sense-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    targetSec: pickOne(r.targetSec, TARGETS, DEFAULTS.targetSec),
-    rounds: pickOne(r.rounds, ROUND_COUNTS, DEFAULTS.rounds),
-  };
-});
-
-const bestKey = (s: Settings) => `brain-dumbell:time-sense-best:${s.targetSec}|${s.rounds}`;
+const store = createSettingsStore(timeSenseSettings);
 
 type Phase = "idle" | "example" | "ready" | "timing" | "result" | "done";
 
@@ -137,6 +126,7 @@ export function TimeSenseGame() {
       store.save({ ...settings, [key]: value });
     return (
       <SetupCard
+        levels={store}
         onStart={start}
         summary={`${settings.targetSec ? `${settings.targetSec}s target` : "random target"} · ${settings.rounds} rounds`}
         settings={
@@ -182,6 +172,7 @@ export function TimeSenseGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={timeSenseSettings.levelOf(round)}
             label="Average error"
             value={`${avg.toFixed(1)}%`}
             best={best}

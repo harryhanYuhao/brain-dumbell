@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { bestKey, TICK_MS, TwoSnakesGame } from "../../app/two-snakes/TwoSnakesGame";
+import { TICK_MS, TwoSnakesGame } from "../../app/two-snakes/TwoSnakesGame";
+import { bestKey } from "../../app/two-snakes/settings";
 
 const TICK = TICK_MS.steady;
 

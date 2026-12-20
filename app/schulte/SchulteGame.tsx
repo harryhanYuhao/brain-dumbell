@@ -1,21 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Card, Field, PrimaryButton, Stat, Stepper, Switch } from "../components/ui";
+import { Card, Field, LevelBadge, PrimaryButton, Stat, Stepper, Switch } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
 import { useCountdown } from "../components/Countdown";
 import { readNumber, writeNumber } from "../lib/stored-value";
-import {
-  DEFAULT_SCHULTE,
-  SIZE_RANGE,
-  bestKey,
-  saveSchulteSettings,
-  useSchulteSettings,
-  type SchulteSettings,
-} from "./settings";
+import { createSettingsStore } from "../lib/settings-store";
+import { SIZE_RANGE, bestKey, schulteSettings, type Settings } from "./settings";
+
+const store = createSettingsStore(schulteSettings);
 
 type Phase = "idle" | "playing" | "done";
-
 
 function shuffled(count: number) {
   const cells = Array.from({ length: count }, (_, i) => i + 1);
@@ -42,9 +37,9 @@ const CELL_TEXT: Record<number, string> = {
 };
 
 export function SchulteGame() {
-  const settings = useSchulteSettings();
+  const settings = store.useValue();
   const [phase, setPhase] = useState<Phase>("idle");
-  const [round, setRound] = useState<SchulteSettings>(settings);
+  const [round, setRound] = useState<Settings>(settings);
   const [cells, setCells] = useState<number[]>([]);
   const [next, setNext] = useState(1);
   const [mistakes, setMistakes] = useState(0);
@@ -110,12 +105,11 @@ export function SchulteGame() {
   if (countdown.screen) return countdown.screen;
 
   if (phase === "idle") {
-    const set = <K extends keyof SchulteSettings>(key: K, value: SchulteSettings[K]) =>
-      saveSchulteSettings({ ...settings, [key]: value });
-    const isDefault = JSON.stringify(settings) === JSON.stringify(DEFAULT_SCHULTE);
+    const set = <K extends keyof Settings>(key: K, value: Settings[K]) => store.save({ ...settings, [key]: value });
     const flags = [settings.markFound ? "found numbers marked" : "no marks", settings.reshuffle && "reshuffles"];
     return (
       <SetupCard
+        levels={store}
         onStart={countdown.begin}
         countdown
         summary={[`${settings.size} × ${settings.size}`, ...flags].filter(Boolean).join(" · ")}
@@ -145,15 +139,6 @@ export function SchulteGame() {
               </Field>
             </div>
             <BoardPreview size={settings.size} />
-            {!isDefault && (
-              <button
-                type="button"
-                onClick={() => saveSchulteSettings(DEFAULT_SCHULTE)}
-                className="mx-auto text-sm text-muted hover:text-foreground"
-              >
-                Reset to defaults
-              </button>
-            )}
           </div>
         }
       />
@@ -165,6 +150,9 @@ export function SchulteGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <div className="flex flex-col items-center gap-1">
+            <div className="mb-1">
+              <LevelBadge level={schulteSettings.levelOf(round)} />
+            </div>
             <p className="text-sm uppercase tracking-widest text-muted">Your time</p>
             <p className="text-7xl font-bold tabular-nums">{formatTime(elapsed)}</p>
             {best?.isNew ? (

@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } fro
 import {
   Card,
   Field,
+  LevelBadge,
   PrimaryButton,
   ProgressBar,
   SecondaryButton,
@@ -12,23 +13,10 @@ import {
   Stepper,
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
-import {
-  asRecord,
-  createStoredValue,
-  pickInt,
-  pickOne,
-  readNumber,
-  writeNumber,
-} from "../lib/stored-value";
+import { readNumber, writeNumber } from "../lib/stored-value";
+import { createSettingsStore } from "../lib/settings-store";
+import { bestKey, N_RANGE, nbackSettings, SPEEDS, type Settings } from "./settings";
 
-const N_RANGE = [1, 5] as const;
-const SPEEDS = [
-  { value: 2500, label: "Slow" },
-  { value: 2000, label: "Normal" },
-  { value: 1500, label: "Fast" },
-  { value: 1000, label: "Fastest" },
-] as const;
-const MODES = ["single", "dual"] as const;
 const STIMULUS_MS = 500;
 const LEAD_IN_MS = 1200;
 const TARGET_RATE = 0.3;
@@ -40,19 +28,8 @@ const POSITIONS = [0, 1, 2, 3, 5, 6, 7, 8];
 const LETTERS = ["C", "H", "K", "L", "Q", "R", "S", "T"];
 
 type Channel = "position" | "sound";
-type Settings = { n: number; intervalMs: number; mode: (typeof MODES)[number] };
-const DEFAULTS: Settings = { n: 2, intervalMs: 2000, mode: "single" };
 
-const store = createStoredValue("brain-dumbell:nback-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    n: pickInt(r.n, N_RANGE, DEFAULTS.n),
-    intervalMs: pickOne(r.intervalMs, SPEEDS.map((s) => s.value), DEFAULTS.intervalMs),
-    mode: pickOne(r.mode, MODES, DEFAULTS.mode),
-  };
-});
-
-const bestKey = (s: Settings) => `brain-dumbell:nback-best:${s.n}|${s.mode}|${s.intervalMs}`;
+const store = createSettingsStore(nbackSettings);
 
 type Round = {
   settings: Settings;
@@ -220,6 +197,7 @@ export function NBackGame() {
     const mode = speechOk ? settings.mode : "single";
     return (
       <SetupCard
+        levels={store}
         onStart={() => start()}
         startLabel={`Start · ${BASE_TRIALS + settings.n} items`}
         summary={`${settings.n}-back · ${mode} · ${speed}`}
@@ -279,6 +257,9 @@ export function NBackGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <div className="flex flex-col items-center gap-1">
+            <div className="mb-1">
+              <LevelBadge level={nbackSettings.levelOf(round.settings)} />
+            </div>
             <p className="text-sm uppercase tracking-widest text-muted">Accuracy at {n}-back</p>
             <p className="text-7xl font-bold tabular-nums">{accuracy}%</p>
             {best?.isNew ? (

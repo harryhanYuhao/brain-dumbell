@@ -14,30 +14,11 @@ import {
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
 import { useCountdown } from "../components/Countdown";
-import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
+import { createSettingsStore } from "../lib/settings-store";
+import { bestKey, DURATIONS, flankerSettings, SIDES, type Settings } from "./settings";
 
-const DURATIONS = [30, 60, 90] as const;
-const POSITIONS = ["fixed", "jitter"] as const;
-const SIDES = [2, 3] as const;
-
-type Settings = {
-  durationSec: number;
-  position: (typeof POSITIONS)[number];
-  flankers: number;
-};
-const DEFAULTS: Settings = { durationSec: 30, position: "fixed", flankers: 2 };
-
-const store = createStoredValue("brain-dumbell:flanker-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    durationSec: pickOne(r.durationSec, DURATIONS, DEFAULTS.durationSec),
-    position: pickOne(r.position, POSITIONS, DEFAULTS.position),
-    flankers: pickOne(r.flankers, SIDES, DEFAULTS.flankers),
-  };
-});
-
-const bestKey = (s: Settings) =>
-  `brain-dumbell:flanker-best:${s.durationSec}|${s.position}|${s.flankers}`;
+const store = createSettingsStore(flankerSettings);
 
 type Dir = "left" | "right";
 type Trial = { target: Dir; congruent: boolean; dx: number; dy: number };
@@ -153,6 +134,7 @@ export function FlankerGame() {
       store.save({ ...settings, [key]: value });
     return (
       <SetupCard
+        levels={store}
         onStart={countdown.begin}
         countdown
         startLabel={`Start · ${settings.durationSec}s`}
@@ -219,6 +201,7 @@ export function FlankerGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={flankerSettings.levelOf(round)}
             label="Correct answers"
             value={correct.length}
             best={best}

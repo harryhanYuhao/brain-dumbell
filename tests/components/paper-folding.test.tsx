@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { bestKey, FoldingGame } from "../../app/paper-folding/FoldingGame";
+import { FoldingGame } from "../../app/paper-folding/FoldingGame";
+import { bestKey } from "../../app/paper-folding/settings";
 import { answerOf, GRID, makeSheet, planFor, SHEETS, type Level, type Sheet } from "../../app/paper-folding/folding";
 import { seededRng } from "../../app/lib/random";
 

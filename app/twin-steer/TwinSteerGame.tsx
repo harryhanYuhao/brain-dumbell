@@ -14,23 +14,11 @@ import {
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
 import { useCountdown } from "../components/Countdown";
-import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
+import { createSettingsStore } from "../lib/settings-store";
+import { DURATIONS, bestKey, twinSteerSettings, type Settings } from "./settings";
 
-const DURATIONS = [30, 60, 90] as const;
-const SPEEDS = ["steady", "quick"] as const;
-
-type Settings = { durationSec: number; speed: (typeof SPEEDS)[number] };
-const DEFAULTS: Settings = { durationSec: 60, speed: "steady" };
-
-const store = createStoredValue("brain-dumbell:twin-steer-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    durationSec: pickOne(r.durationSec, DURATIONS, DEFAULTS.durationSec),
-    speed: pickOne(r.speed, SPEEDS, DEFAULTS.speed),
-  };
-});
-
-const bestKey = (s: Settings) => `brain-dumbell:twin-steer-best:${s.durationSec}|${s.speed}`;
+const store = createSettingsStore(twinSteerSettings);
 
 // Board units: 160 × 100.
 const W = 160;
@@ -250,6 +238,7 @@ export function TwinSteerGame() {
       store.save({ ...settings, [key]: value });
     return (
       <SetupCard
+        levels={store}
         onStart={countdown.begin}
         countdown
         startLabel={`Start · ${settings.durationSec}s`}
@@ -297,6 +286,7 @@ export function TwinSteerGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={twinSteerSettings.levelOf(round)}
             label="Rings collected"
             value={score}
             best={best}

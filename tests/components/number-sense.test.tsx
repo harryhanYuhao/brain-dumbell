@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { bestKey, FEEDBACK_MS, NumberSenseGame } from "../../app/number-sense/NumberSenseGame";
+import { FEEDBACK_MS, NumberSenseGame } from "../../app/number-sense/NumberSenseGame";
+import { bestKey } from "../../app/number-sense/settings";
 
 // The dots are timed by animation frames on performance.now(), so fake those too.
 beforeEach(() => {

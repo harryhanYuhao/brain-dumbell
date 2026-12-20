@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { bestKey, CUE_MS, FEEDBACK_MS, TrackingGame } from "../../app/tracking/TrackingGame";
+import { CUE_MS, FEEDBACK_MS, TrackingGame } from "../../app/tracking/TrackingGame";
+import { bestKey } from "../../app/tracking/settings";
 
 const TRACK_SEC = 5;
 

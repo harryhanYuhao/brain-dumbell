@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach } from "vitest";
+import { clearAllEntries } from "./app/lib/stored-value";
 
 // Games start the moment Start is pressed unless a test opts in to the
 // shared "get ready" countdown (brain-dumbell:countdown, see Countdown.tsx).
@@ -11,6 +12,9 @@ beforeEach(() => {
 // React Testing Library only auto-cleans when Vitest globals are enabled.
 afterEach(() => {
   cleanup();
+  // Stores keep an in-memory copy of what they last saved, which outlives
+  // localStorage.clear(); this resets those too, so tests never share settings.
+  clearAllEntries();
   localStorage.clear();
 });
 

@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { bestKey, FEEDBACK_MS, SnapshotGame } from "../../app/snapshot/SnapshotGame";
+import { FEEDBACK_MS, SnapshotGame } from "../../app/snapshot/SnapshotGame";
+import { bestKey } from "../../app/snapshot/settings";
 
 // The flash is timed by animation frames on performance.now(), so fake those too.
 beforeEach(() => {

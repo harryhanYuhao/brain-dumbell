@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   Card,
   Field,
+  LevelBadge,
   PrimaryButton,
   SecondaryButton,
   Segmented,
@@ -12,64 +13,23 @@ import {
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
 import { seededRng, shuffle, type Rng } from "../lib/random";
+import { readNumber, writeNumber } from "../lib/stored-value";
+import { createSettingsStore } from "../lib/settings-store";
 import {
-  asRecord,
-  createStoredValue,
-  pickInt,
-  pickOne,
-  readNumber,
-  writeNumber,
-} from "../lib/stored-value";
+  BOARD_SIZES,
+  bestKey,
+  corsiSettings,
+  SPEEDS,
+  START_RANGE,
+  type BoardSize,
+  type Settings,
+} from "./settings";
 
-const BOARD_SIZES = [
-  { value: "standard", label: "Standard", grid: 3, block: 16, maxWidth: "26rem" },
-  { value: "large", label: "Large", grid: 4, block: 12, maxWidth: "36rem" },
-  { value: "huge", label: "Huge", grid: 5, block: 10, maxWidth: "46rem" },
-] as const;
-type BoardSize = (typeof BOARD_SIZES)[number]["value"];
 const boardOf = (size: BoardSize) => BOARD_SIZES.find((b) => b.value === size)!;
-
-const LAYOUTS = ["random", "grid"] as const;
-type Layout = (typeof LAYOUTS)[number];
 /** Top-left corner of a block, in % of the board. */
 type Position = readonly [number, number];
 
-const SPEEDS = [
-  { value: 1000, label: "Slow" },
-  { value: 800, label: "Normal" },
-  { value: 600, label: "Fast" },
-] as const;
-const DIRECTIONS = ["forward", "backward"] as const;
-const START_RANGE = [2, 5] as const;
-
-type Settings = {
-  direction: (typeof DIRECTIONS)[number];
-  stepMs: number;
-  startSpan: number;
-  size: BoardSize;
-  layout: Layout;
-};
-const DEFAULTS: Settings = {
-  direction: "forward",
-  stepMs: 800,
-  startSpan: 3,
-  size: "standard",
-  layout: "random",
-};
-
-const store = createStoredValue("brain-dumbell:corsi-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    direction: pickOne(r.direction, DIRECTIONS, DEFAULTS.direction),
-    stepMs: pickOne(r.stepMs, SPEEDS.map((s) => s.value), DEFAULTS.stepMs),
-    startSpan: pickInt(r.startSpan, START_RANGE, DEFAULTS.startSpan),
-    size: pickOne(r.size, BOARD_SIZES.map((b) => b.value), DEFAULTS.size),
-    layout: pickOne(r.layout, LAYOUTS, DEFAULTS.layout),
-  };
-});
-
-const bestKey = (s: Settings) =>
-  `brain-dumbell:corsi-best:${s.direction}|${s.stepMs}|${s.size}|${s.layout}`;
+const store = createSettingsStore(corsiSettings);
 
 type Phase = "idle" | "showing" | "input" | "feedback" | "done";
 
@@ -215,6 +175,7 @@ export function CorsiGame() {
     const preview = makeLayout(settings, seededRng(7));
     return (
       <SetupCard
+        levels={store}
         onStart={start}
         summary={`${settings.direction} · starts at ${settings.startSpan} blocks · ${settings.layout} layout`}
         settings={
@@ -300,6 +261,9 @@ export function CorsiGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <div className="flex flex-col items-center gap-1">
+            <div className="mb-1">
+              <LevelBadge level={corsiSettings.levelOf(round)} />
+            </div>
             <p className="text-sm uppercase tracking-widest text-muted">Your Corsi span</p>
             <p className="text-7xl font-bold tabular-nums">{longest}</p>
             {best?.isNew ? (

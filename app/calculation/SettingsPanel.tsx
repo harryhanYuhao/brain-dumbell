@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Field, Segmented, Stepper, Switch } from "../components/ui";
 import { ProblemView } from "./ProblemView";
 import {
-  DEFAULT_SETTINGS,
   DIGIT_RANGE,
   DURATIONS,
   NUMBER_TYPES,
@@ -13,7 +12,6 @@ import {
   digitRange,
   generateProblem,
   seededRng,
-  settingsKey,
   type Op,
   type Settings,
 } from "./problems";
@@ -44,7 +42,6 @@ export function SettingsPanel({
       : settings.numberType === "decimal"
         ? `Like ${(lo / 10).toFixed(1)}–${(hi / 10).toFixed(1)}`
         : `Numbers ${lo}–${hi}`;
-  const isDefault = settingsKey(settings) === settingsKey(DEFAULT_SETTINGS);
 
   return (
     <div className="flex flex-col gap-8">
@@ -136,16 +133,6 @@ export function SettingsPanel({
           className="text-2xl sm:text-3xl"
         />
       </div>
-
-      {!isDefault && (
-        <button
-          type="button"
-          onClick={() => onChange(DEFAULT_SETTINGS)}
-          className="mx-auto text-sm text-muted hover:text-foreground"
-        >
-          Reset to defaults
-        </button>
-      )}
     </div>
   );
 }

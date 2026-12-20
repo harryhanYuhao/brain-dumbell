@@ -14,25 +14,14 @@ import {
 import { SetupCard } from "../components/SetupCard";
 import { useCountdown } from "../components/Countdown";
 import { seededRng, type Rng } from "../lib/random";
-import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
+import { createSettingsStore } from "../lib/settings-store";
+import { bestKey, COUNTS, trailsSettings, type Settings } from "./settings";
 
-const PARTS = ["A", "B"] as const;
-const COUNTS = [16, 24] as const;
 // Circle diameter, in % of the board.
 const NODE = 9;
 
-type Settings = { part: (typeof PARTS)[number]; count: number };
-const DEFAULTS: Settings = { part: "A", count: 16 };
-
-const store = createStoredValue("brain-dumbell:trails-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    part: pickOne(r.part, PARTS, DEFAULTS.part),
-    count: pickOne(r.count, COUNTS, DEFAULTS.count),
-  };
-});
-
-const bestKey = (s: Settings) => `brain-dumbell:trails-best:${s.part}|${s.count}`;
+const store = createSettingsStore(trailsSettings);
 
 type Phase = "idle" | "playing" | "done";
 /** Centre of a circle, in % of the board. */
@@ -132,6 +121,7 @@ export function TrailsGame() {
       store.save({ ...settings, [key]: value });
     return (
       <SetupCard
+        levels={store}
         onStart={countdown.begin}
         countdown
         summary={`Part ${settings.part} (${settings.part === "A" ? "numbers" : "switching"}) · ${settings.count} circles`}
@@ -176,6 +166,7 @@ export function TrailsGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={trailsSettings.levelOf(round)}
             label="Your time"
             value={seconds(elapsed)}
             best={best}

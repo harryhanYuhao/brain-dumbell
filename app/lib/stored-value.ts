@@ -1,5 +1,10 @@
 import { useSyncExternalStore } from "react";
+import { asRecord } from "./sanitize";
 import { KEY_PREFIX, policyFor, shouldReplace, type SyncEntry } from "./sync-policy";
+
+// Settings helpers live in ./sanitize so pure modules can use them; most
+// callers still import them from here.
+export { asRecord, pickBool, pickInt, pickOne } from "./sanitize";
 
 // When each key last changed on this device (ms since epoch). It sits outside
 // the "brain-dumbell:" prefix so it is never synced itself.
@@ -103,7 +108,10 @@ export function createStoredValue<T>(
     return useSyncExternalStore(subscribe, getSnapshot, () => fallback);
   }
 
-  return { useValue, save };
+  /** The current value, for event handlers (components should use useValue). */
+  const read = getSnapshot;
+
+  return { useValue, save, read };
 }
 
 /** Reads a number from localStorage, e.g. a best score; null if missing. */
@@ -140,30 +148,6 @@ export function recordBest(key: string, score: number) {
     : score > (previous ?? 0);
   if (isNew) writeNumber(key, score);
   return { value: isNew ? score : (previous ?? score), isNew };
-}
-
-// Helpers for sanitizing settings read back from storage.
-
-export function pickInt(
-  v: unknown,
-  [lo, hi]: readonly [number, number],
-  fallback: number,
-) {
-  return typeof v === "number" && Number.isInteger(v)
-    ? Math.min(hi, Math.max(lo, v))
-    : fallback;
-}
-
-export function pickOne<T>(v: unknown, options: readonly T[], fallback: T): T {
-  return options.includes(v as T) ? (v as T) : fallback;
-}
-
-export function pickBool(v: unknown, fallback: boolean) {
-  return typeof v === "boolean" ? v : fallback;
-}
-
-export function asRecord(raw: unknown): Record<string, unknown> {
-  return raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
 }
 
 // Whole-device access for syncing with an account.

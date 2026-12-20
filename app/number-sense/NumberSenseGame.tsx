@@ -19,28 +19,12 @@ import { playFrames } from "../lib/frames";
 import { seededRng } from "../lib/random";
 import { startStaircase, stepStaircase, type Staircase } from "../lib/staircase";
 import { mean, rate } from "../lib/stats";
-import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
 import { fitWeber, makeTrial, RATIOS, ratioAt75, type Side, type Trial } from "./number-sense";
+import { createSettingsStore } from "../lib/settings-store";
+import { SHOW_TIMES, TRIAL_COUNTS, bestKey, numberSenseSettings, type Settings } from "./settings";
 
-const SHOW_TIMES = [
-  { value: 500, label: "Quick" },
-  { value: 750, label: "Normal" },
-  { value: 1200, label: "Relaxed" },
-] as const;
-const TRIAL_COUNTS = [24, 40, 60] as const;
-
-type Settings = { showMs: number; trials: number };
-const DEFAULTS: Settings = { showMs: 750, trials: 40 };
-
-const store = createStoredValue("brain-dumbell:number-sense-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    showMs: pickOne(r.showMs, SHOW_TIMES.map((s) => s.value), DEFAULTS.showMs),
-    trials: pickOne(r.trials, TRIAL_COUNTS, DEFAULTS.trials),
-  };
-});
-
-export const bestKey = (s: Settings) => `brain-dumbell:number-sense-best:${s.showMs}|${s.trials}`;
+const store = createSettingsStore(numberSenseSettings);
 
 export const FIXATION_MS = 500;
 export const FEEDBACK_MS = 400;
@@ -148,6 +132,7 @@ export function NumberSenseGame() {
     const example = makeTrial(1, seededRng(11));
     return (
       <SetupCard
+        levels={store}
         onStart={countdown.begin}
         countdown
         summary={`${settings.trials} pairs · dots shown for ${settings.showMs / 1000}s`}
@@ -199,6 +184,7 @@ export function NumberSenseGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={numberSenseSettings.levelOf(round)}
             label="Weber fraction"
             value={w.toFixed(2)}
             best={best && { ...best, value: best.value.toFixed(2) }}

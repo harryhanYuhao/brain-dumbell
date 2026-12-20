@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { bestKey, PROBLEMS, TowerGame } from "../../app/tower/TowerGame";
+import { TowerGame } from "../../app/tower/TowerGame";
+import { bestKey, PROBLEMS } from "../../app/tower/settings";
 import { minMoves, solution, type Tower } from "../../app/tower/tower";
 
 beforeEach(() => {

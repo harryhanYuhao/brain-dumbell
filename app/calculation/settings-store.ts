@@ -1,11 +1,7 @@
-import { createStoredValue } from "../lib/stored-value";
-import { DEFAULT_SETTINGS, sanitizeSettings } from "./problems";
+import { createSettingsStore } from "../lib/settings-store";
+import { calculationSettings } from "./settings";
 
-const store = createStoredValue(
-  "brain-dumbell:calculation-settings",
-  DEFAULT_SETTINGS,
-  sanitizeSettings,
-);
+export const settingsStore = createSettingsStore(calculationSettings);
 
-export const useSettings = store.useValue;
-export const saveSettings = store.save;
+export const useSettings = settingsStore.useValue;
+export const saveSettings = settingsStore.save;

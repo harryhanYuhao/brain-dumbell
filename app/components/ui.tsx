@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { DIFFICULTY_NAMES, type Difficulty } from "../lib/levels";
 
 export function Card({ children }: { children: ReactNode }) {
   return (
@@ -79,29 +80,50 @@ export function Segmented<T extends string | number>({
   options,
   value,
   onChange,
+  label,
 }: {
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; disabled?: boolean }[];
   value: T;
   onChange: (value: T) => void;
+  /** Names the group for screen readers when no visible label does. */
+  label?: string;
 }) {
   return (
-    <div className="inline-flex w-fit flex-wrap rounded-lg border border-border p-0.5">
+    <div
+      role={label ? "group" : undefined}
+      aria-label={label}
+      className="inline-flex w-fit flex-wrap rounded-lg border border-border p-0.5"
+    >
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           aria-pressed={o.value === value}
+          disabled={o.disabled}
           onClick={() => onChange(o.value)}
-          className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
+          className={`rounded-md px-3 py-1.5 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
             o.value === value
               ? "bg-accent text-white"
-              : "text-muted hover:text-foreground"
+              : "text-muted enabled:hover:text-foreground"
           }`}
         >
           {o.label}
         </button>
       ))}
     </div>
+  );
+}
+
+/** Which level a score was set on: a filled pill for a level, an outline for Custom. */
+export function LevelBadge({ level }: { level: Difficulty }) {
+  return (
+    <span
+      className={`inline-block w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+        level === "custom" ? "border border-border text-muted" : "bg-accent-soft text-accent"
+      }`}
+    >
+      {DIFFICULTY_NAMES[level]}
+    </span>
   );
 }
 
@@ -197,14 +219,22 @@ export function ResultHeadline({
   value,
   best,
   meta,
+  level,
 }: {
   label: string;
   value: ReactNode;
   best: { value: ReactNode; isNew: boolean } | null;
   meta?: ReactNode;
+  /** The level the round was played on; its personal best is that level's. */
+  level?: Difficulty;
 }) {
   return (
     <div className="flex flex-col items-center gap-1">
+      {level && (
+        <div className="mb-1">
+          <LevelBadge level={level} />
+        </div>
+      )}
       <p className="text-sm uppercase tracking-widest text-muted">{label}</p>
       <p className="text-7xl font-bold tabular-nums">{value}</p>
       {best?.isNew ? (

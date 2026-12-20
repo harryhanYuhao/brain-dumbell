@@ -14,23 +14,11 @@ import {
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
 import { useCountdown } from "../components/Countdown";
-import { asRecord, createStoredValue, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
+import { createSettingsStore } from "../lib/settings-store";
+import { DURATIONS, bestKey, chordsSettings, type Settings } from "./settings";
 
-const DURATIONS = [30, 60, 90] as const;
-const WINDOWS = [40, 80, 150] as const;
-
-type Settings = { durationSec: number; windowMs: number };
-const DEFAULTS: Settings = { durationSec: 60, windowMs: 80 };
-
-const store = createStoredValue("brain-dumbell:chords-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    durationSec: pickOne(r.durationSec, DURATIONS, DEFAULTS.durationSec),
-    windowMs: pickOne(r.windowMs, WINDOWS, DEFAULTS.windowMs),
-  };
-});
-
-const bestKey = (s: Settings) => `brain-dumbell:chords-best:${s.durationSec}|${s.windowMs}`;
+const store = createSettingsStore(chordsSettings);
 
 // Touch-typing halves of a QWERTY keyboard.
 const KEYSET: Record<Hand, string> = { left: "qwertasdfgzxcvb", right: "yuiophjklnm" };
@@ -174,6 +162,7 @@ export function ChordsGame() {
       store.save({ ...settings, [key]: value });
     return (
       <SetupCard
+        levels={store}
         onStart={countdown.begin}
         countdown
         startLabel={`Start · ${settings.durationSec}s`}
@@ -232,6 +221,7 @@ export function ChordsGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={chordsSettings.levelOf(round)}
             label="Chords in sync"
             value={synced.length}
             best={best}

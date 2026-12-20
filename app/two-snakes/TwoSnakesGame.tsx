@@ -15,27 +15,19 @@ import {
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
 import { COUNTDOWN_FROM, CountdownNumber, countdownStore, STEP_MS } from "../components/Countdown";
-import { asRecord, createStoredValue, pickInt, pickOne, recordBest } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
+import { createSettingsStore } from "../lib/settings-store";
+import {
+  SIZE_RANGE,
+  SPEEDS,
+  bestKey,
+  twoSnakesSettings,
+  type Settings,
+  type Speed,
+  type Walls,
+} from "./settings";
 
-const SPEEDS = ["relaxed", "steady", "quick"] as const;
-type Speed = (typeof SPEEDS)[number];
-const WALLS = ["solid", "wrap"] as const;
-type Walls = (typeof WALLS)[number];
-const SIZE_RANGE = [8, 30] as const;
-
-type Settings = { speed: Speed; size: number; walls: Walls };
-const DEFAULTS: Settings = { speed: "relaxed", size: 18, walls: "solid" };
-
-const store = createStoredValue("brain-dumbell:two-snakes-settings", DEFAULTS, (raw) => {
-  const r = asRecord(raw);
-  return {
-    speed: pickOne(r.speed, SPEEDS, DEFAULTS.speed),
-    size: pickInt(r.size, SIZE_RANGE, DEFAULTS.size),
-    walls: pickOne(r.walls, WALLS, DEFAULTS.walls),
-  };
-});
-
-export const bestKey = (s: Settings) => `brain-dumbell:two-snakes-best:${s.speed}:${s.size}:${s.walls}`;
+const store = createSettingsStore(twoSnakesSettings);
 
 /** Milliseconds per move. */
 export const TICK_MS: Record<Speed, number> = { relaxed: 240, steady: 170, quick: 120 };
@@ -429,6 +421,7 @@ export function TwoSnakesGame() {
   if (phase === "idle") {
     return (
       <SetupCard
+        levels={store}
         onStart={start}
         countdown
         summary={`${settings.size} × ${settings.size} · ${settings.speed} · ${settings.walls === "wrap" ? "wrap-around" : "solid"} walls`}
@@ -508,6 +501,7 @@ export function TwoSnakesGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <ResultHeadline
+            level={twoSnakesSettings.levelOf(round)}
             label="Food eaten"
             value={eaten}
             best={best}

@@ -1,7 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ExerciseIntro, SetupCard } from "../../app/components/SetupCard";
+import { defineSettings } from "../../app/lib/levels";
+import { createSettingsStore } from "../../app/lib/settings-store";
 
 function renderCard(props: Partial<Parameters<typeof SetupCard>[0]> = {}) {
   const onStart = vi.fn();
@@ -51,5 +53,80 @@ describe("SetupCard", () => {
   it("hides the Settings button when there is nothing to configure", () => {
     renderCard({ settings: undefined });
     expect(screen.queryByRole("button", { name: "Settings" })).not.toBeInTheDocument();
+  });
+});
+
+let stores = 0;
+/** A one-number game with a fresh storage id, so tests never share saved settings. */
+function levelStore({ customizable = true } = {}) {
+  const id = `card-${++stores}`;
+  return createSettingsStore(
+    defineSettings({
+      id,
+      presets: { easy: 3, standard: 5, hard: 7 },
+      sanitize: (raw) => (typeof raw === "number" ? raw : 5),
+      bestKey: (n) => `brain-dumbell:${id}-best:${n}`,
+      customizable,
+    }),
+  );
+}
+
+function Rounds({ store }: { store: ReturnType<typeof levelStore> }) {
+  const rounds = store.useValue();
+  return (
+    <button type="button" onClick={() => store.save(rounds + 1)}>
+      {rounds} rounds
+    </button>
+  );
+}
+
+const pressed = (name: string) =>
+  within(screen.getByRole("group", { name: "Difficulty" })).getByRole("button", { name });
+
+describe("SetupCard difficulty", () => {
+  it("picks a level on the main card", async () => {
+    const user = userEvent.setup();
+    const store = levelStore();
+    renderCard({ levels: store, summary: <Rounds store={store} /> });
+
+    expect(pressed("Standard")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "5 rounds" })).toBeInTheDocument();
+
+    await user.click(pressed("Hard"));
+    expect(pressed("Hard")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "7 rounds" })).toBeInTheDocument();
+  });
+
+  it("opens Settings from Custom until there is a custom setup to go back to", async () => {
+    const user = userEvent.setup();
+    const store = levelStore();
+    renderCard({ levels: store, settings: <Rounds store={store} /> });
+
+    await user.click(pressed("Custom"));
+    expect(screen.getByRole("heading", { name: "Settings" })).toBeInTheDocument();
+    // Without anything custom saved yet, the picker in Settings can't pick Custom itself.
+    expect(pressed("Custom")).toBeDisabled();
+    expect(screen.getByText(/Change anything below to play your own custom setup/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "5 rounds" }));
+    expect(pressed("Custom")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText(/A custom setup keeps its own personal best/)).toBeInTheDocument();
+
+    await user.click(pressed("Easy"));
+    expect(screen.getByRole("button", { name: "3 rounds" })).toBeInTheDocument();
+    await user.click(pressed("Custom"));
+    expect(screen.getByRole("button", { name: "6 rounds" })).toBeInTheDocument();
+  });
+
+  it("offers only the levels when a game has nothing else to set", () => {
+    renderCard({ levels: levelStore({ customizable: false }), settings: undefined });
+    const group = screen.getByRole("group", { name: "Difficulty" });
+    expect(within(group).getAllByRole("button").map((b) => b.textContent)).toEqual([
+      "Easy",
+      "Standard",
+      "Hard",
+    ]);
+    // The levels are still explained in Settings.
+    expect(screen.getByRole("button", { name: "Settings" })).toBeInTheDocument();
   });
 });

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { bestKey, MatrixGame } from "../../app/matrix/MatrixGame";
+import { MatrixGame } from "../../app/matrix/MatrixGame";
+import { bestKey } from "../../app/matrix/settings";
 import {
   ATTRIBUTES,
   describeCell,

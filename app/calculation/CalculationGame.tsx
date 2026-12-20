@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Card, PrimaryButton, Stat } from "../components/ui";
+import { Card, LevelBadge, PrimaryButton, Stat } from "../components/ui";
 import { readNumber, writeNumber } from "../lib/stored-value";
 import { ProblemView } from "./ProblemView";
 import {
@@ -10,7 +10,6 @@ import {
   formatValue,
   generateProblem,
   problemToText,
-  settingsKey,
   type Problem,
   type Settings,
 } from "./problems";
@@ -18,12 +17,11 @@ import { eq, parseRational } from "./rational";
 import { SettingsPanel } from "./SettingsPanel";
 import { SetupCard } from "../components/SetupCard";
 import { useCountdown } from "../components/Countdown";
-import { saveSettings, useSettings } from "./settings-store";
+import { calculationSettings, bestKey } from "./settings";
+import { saveSettings, settingsStore, useSettings } from "./settings-store";
 
 type Attempt = { problem: Problem; given: string; correct: boolean };
 type Phase = "idle" | "playing" | "done";
-
-const bestKey = (s: Settings) => `brain-dumbell:calculation-best:${settingsKey(s)}`;
 
 function answerHint(s: Settings) {
   if (s.numberType === "fraction") return "Type a fraction like 7/12, -3/4 or 1 1/2";
@@ -118,6 +116,7 @@ export function CalculationGame() {
     const type = NUMBER_TYPES.find((t) => t.value === settings.numberType)?.label.toLowerCase();
     return (
       <SetupCard
+        levels={settingsStore}
         onStart={countdown.begin}
         countdown
         startLabel={`Start · ${settings.durationSec}s`}
@@ -136,6 +135,9 @@ export function CalculationGame() {
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
           <div className="flex flex-col items-center gap-1">
+            <div className="mb-1">
+              <LevelBadge level={calculationSettings.levelOf(round)} />
+            </div>
             <p className="text-sm uppercase tracking-widest text-muted">
               Correct answers
             </p>
