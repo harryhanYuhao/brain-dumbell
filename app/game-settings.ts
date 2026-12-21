@@ -1,5 +1,6 @@
 import { calculationSettings } from "./calculation/settings";
 import { chordsSettings } from "./chords/settings";
+import { codeBreakerSettings } from "./code-breaker/settings";
 import { corsiSettings } from "./corsi/settings";
 import { flankerSettings } from "./flanker/settings";
 import { flashFieldSettings } from "./flash-field/settings";
@@ -16,6 +17,7 @@ import { rapidStreamSettings } from "./rapid-stream/settings";
 import { rotationSettings } from "./rotation/settings";
 import { schulteSettings } from "./schulte/settings";
 import { seriesSettings } from "./series/settings";
+import { shoppingListSettings } from "./shopping-list/settings";
 import { snapshotSettings } from "./snapshot/settings";
 import { splitRulesSettings } from "./split-rules/settings";
 import { spotTheChangeSettings } from "./spot-the-change/settings";
@@ -29,6 +31,7 @@ import { twinLanesSettings } from "./twin-lanes/settings";
 import { twinSteerSettings } from "./twin-steer/settings";
 import { twoHandsSettings } from "./two-hands/settings";
 import { twoSnakesSettings } from "./two-snakes/settings";
+import { vigilanceSettings } from "./vigilance/settings";
 
 /**
  * The difficulty levels of every game that has them, so pages that only read
@@ -41,6 +44,7 @@ export const GAME_SETTINGS: readonly GameSettings<unknown>[] = [
   patternMemorySettings,
   pairsSettings,
   snapshotSettings,
+  shoppingListSettings,
   stroopSettings,
   flankerSettings,
   goNoGoSettings,
@@ -48,12 +52,14 @@ export const GAME_SETTINGS: readonly GameSettings<unknown>[] = [
   trackingSettings,
   rapidStreamSettings,
   spotTheChangeSettings,
+  vigilanceSettings,
   symbolDigitSettings,
   trailsSettings,
   timeSenseSettings,
   flashFieldSettings,
   calculationSettings,
   seriesSettings,
+  codeBreakerSettings,
   rotationSettings,
   towerSettings,
   numberSenseSettings,

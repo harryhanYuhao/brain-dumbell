@@ -53,11 +53,27 @@ export function GamesPanel() {
   );
 }
 
+/** Fixed width so the buttons line up down the list, whatever the row holds. */
+function PlayLink({ href, name, className = "" }: { href: string; name: string; className?: string }) {
+  return (
+    <Link
+      href={href}
+      aria-label={`Play ${name}`}
+      className={`w-16 shrink-0 rounded-full bg-accent py-1.5 text-center text-sm font-semibold text-white transition hover:opacity-90 active:scale-95 ${className}`}
+    >
+      Play
+    </Link>
+  );
+}
+
 function GameRow({ game }: { game: GameSummary }) {
   const { exercise, metric, records, lowerIsBetter, latest } = game;
+  const play = <PlayLink href={exercise.href} name={exercise.name} />;
 
+  // Played rows leave room on the right for the Play button, which sits outside
+  // the <summary> so it isn't nested inside the expand/collapse control.
   const summary = (
-    <div className="flex items-center gap-3 px-4 py-3">
+    <div className={`flex items-center gap-3 py-3 pl-4 ${latest ? "pr-23" : "pr-4"}`}>
       <span
         aria-hidden
         className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft font-bold text-accent"
@@ -85,9 +101,7 @@ function GameRow({ game }: { game: GameSummary }) {
           </span>
         </>
       ) : (
-        <Link href={exercise.href} className="text-sm text-accent hover:underline">
-          Play →
-        </Link>
+        play
       )}
     </div>
   );
@@ -95,7 +109,9 @@ function GameRow({ game }: { game: GameSummary }) {
   if (!latest) return <li>{summary}</li>;
 
   return (
-    <li>
+    <li className="relative">
+      {/* top-4 + h-8 centres the button on the 64px summary row. */}
+      <PlayLink href={exercise.href} name={exercise.name} className="absolute top-4 right-4 z-10" />
       <details className="group">
         <summary className="cursor-pointer list-none transition-colors hover:bg-accent-soft/50 [&::-webkit-details-marker]:hidden">
           {summary}
@@ -128,9 +144,6 @@ function GameRow({ game }: { game: GameSummary }) {
               </li>
             ))}
           </ul>
-          <Link href={exercise.href} className="self-start text-sm text-accent hover:underline">
-            Play {exercise.name} →
-          </Link>
         </div>
       </details>
     </li>

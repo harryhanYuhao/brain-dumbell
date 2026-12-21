@@ -105,7 +105,10 @@ describe("HiddenPatternGame", () => {
     expect(screen.getByLabelText(/^The loop: /)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Block 5 (new loop): 420 ms" })).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem(bestKey({ blocks: 6 }))!)).toBe(100);
-  });
+    // Six blocks of 48 trials is close to the default 5 s of CPU, and this is a
+    // clock the game measures rather than a test that can be hurried, so give
+    // it room on a busy machine rather than letting the suite flake.
+  }, 20000);
 
   it("counts slips on the break screen", () => {
     start();

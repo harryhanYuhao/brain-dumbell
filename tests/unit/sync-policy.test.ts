@@ -27,6 +27,9 @@ describe("policyFor", () => {
     expect(policyFor("brain-dumbell:matrix-best:pick|12")).toBe("max");
     expect(policyFor("brain-dumbell:paper-folding-best:hard|10")).toBe("max");
     expect(policyFor("brain-dumbell:hidden-pattern-best:9")).toBe("max");
+    expect(policyFor("brain-dumbell:code-breaker-best:4|6|9|3|unique")).toBe("max");
+    expect(policyFor("brain-dumbell:shopping-list-best:12|900")).toBe("max");
+    expect(policyFor("brain-dumbell:vigilance-best:700|72")).toBe("max");
   });
 });
 

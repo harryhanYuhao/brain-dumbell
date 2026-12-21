@@ -326,4 +326,31 @@ export const exercises: Exercise[] = [
     icon: "⌨",
     category: "coordination",
   },
+  {
+    href: "/shopping-list",
+    name: "Shopping List",
+    tagline: "Verbal memory",
+    description:
+      "Grocery items flash past one at a time, then you pick them out of a grid salted with items you never saw. Pick exactly as many as were shown, and every wrong pick costs you one.",
+    icon: "🛒",
+    category: "memory",
+  },
+  {
+    href: "/vigilance",
+    name: "Vigilance",
+    tagline: "Sustained attention",
+    description:
+      "A marker steps around a ring, one position a tick, and now and then skips one. Press the moment it does, and the ring answers back at once — caught, wrong step, or slipped past. Wrong presses cancel catches, so hold your nerve.",
+    icon: "◔",
+    category: "attention",
+  },
+  {
+    href: "/code-breaker",
+    name: "Code Breaker",
+    tagline: "Deductive logic",
+    description:
+      "Crack a hidden row of coloured pegs from clues that only say how many are in place and how many are the right colour in the wrong place. Rule possibilities out and the code falls out.",
+    icon: "⌾",
+    category: "reasoning",
+  },
 ];

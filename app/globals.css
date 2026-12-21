@@ -30,6 +30,15 @@
   --stroop-brown: #795548;
   --stroop-cyan: #00707c;
   --stroop-gray: #4e4e4e;
+  /* The Code Breaker palette: mid-tone pegs that stay distinct on paper. */
+  --peg-red: #c0392b;
+  --peg-blue: #2c6fb5;
+  --peg-green: #2f7a4f;
+  --peg-amber: #e2a93b;
+  --peg-purple: #7d4fa8;
+  --peg-cyan: #2a9d9d;
+  --peg-brown: #8a6242;
+  --peg-pink: #d46a9f;
   color-scheme: light;
 }
 
@@ -46,6 +55,14 @@
   --color-warning: var(--warning);
   --color-hand-left: var(--hand-left);
   --color-hand-right: var(--hand-right);
+  --color-peg-red: var(--peg-red);
+  --color-peg-blue: var(--peg-blue);
+  --color-peg-green: var(--peg-green);
+  --color-peg-amber: var(--peg-amber);
+  --color-peg-purple: var(--peg-purple);
+  --color-peg-cyan: var(--peg-cyan);
+  --color-peg-brown: var(--peg-brown);
+  --color-peg-pink: var(--peg-pink);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

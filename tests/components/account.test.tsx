@@ -63,7 +63,23 @@ describe("account pages", () => {
 
     const corsi = screen.getByText("Corsi Blocks").closest("li")!;
     expect(within(corsi).getByText("Not played yet")).toBeInTheDocument();
-    expect(within(corsi).getByRole("link", { name: "Play →" })).toHaveAttribute("href", "/corsi");
+    expect(within(corsi).getByRole("link", { name: "Play Corsi Blocks" })).toHaveAttribute("href", "/corsi");
+  });
+
+  it("gives every game one Play button, outside the expandable details", () => {
+    session.current = { user: { id: "u1", name: "Ada", email: "ada@example.test" } };
+    localStorage.setItem("brain-dumbell:nback-best:2|single|2500", "85");
+    renderAccount();
+
+    const nback = screen.getByText("N-Back").closest("details")!.closest("li")!;
+    const links = within(nback).getAllByRole("link");
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAccessibleName("Play N-Back");
+    expect(links[0]).toHaveAttribute("href", "/n-back");
+    expect(links[0].closest("details")).toBeNull();
+
+    const games = summariseGames([]);
+    expect(screen.getAllByRole("link", { name: /^Play / })).toHaveLength(games.length);
   });
 
   it("labels bests by difficulty, levels first", () => {

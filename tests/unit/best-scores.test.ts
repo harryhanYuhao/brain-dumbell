@@ -77,6 +77,22 @@ describe("summariseGames", () => {
     expect(game(games, "/series").records[0].display).toBe("7/10");
   });
 
+  it("formats the scores the newest games record", () => {
+    const games = summariseGames([
+      { key: "brain-dumbell:code-breaker-best:4|6|9|3|unique", value: 2, updatedAt: 1 },
+      { key: "brain-dumbell:shopping-list-best:12|900", value: 9, updatedAt: 1 },
+      { key: "brain-dumbell:vigilance-best:700|72", value: 5, updatedAt: 1 },
+    ]);
+    // Codes cracked out of the puzzles set, and items recalled out of the list.
+    expect(game(games, "/code-breaker").records[0].display).toBe("2/3");
+    expect(game(games, "/shopping-list").records[0].display).toBe("9/12");
+    expect(game(games, "/vigilance").records[0].display).toBe("5");
+    // All three count things you want more of.
+    expect(game(games, "/code-breaker").lowerIsBetter).toBe(false);
+    expect(game(games, "/shopping-list").lowerIsBetter).toBe(false);
+    expect(game(games, "/vigilance").lowerIsBetter).toBe(false);
+  });
+
   it("keeps similarly named games apart", () => {
     const games = summariseGames([{ key: "brain-dumbell:two-snakes-best:fast:9:on", value: 12, updatedAt: 1 }]);
     expect(game(games, "/two-snakes").records).toHaveLength(1);
