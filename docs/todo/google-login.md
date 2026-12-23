@@ -42,6 +42,7 @@ Checked against the installed source in `node_modules/better-auth/dist`:
     it receives mail;
   - home page `https://www.braindumbbell.com`;
   - privacy policy `https://www.braindumbbell.com/privacy`;
+  - terms of service `https://www.braindumbbell.com/terms`;
   - authorized domain `braindumbbell.com`.
 
   Skip the logo for now: adding one triggers brand verification, which takes

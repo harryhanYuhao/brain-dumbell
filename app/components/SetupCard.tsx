@@ -1,8 +1,11 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Card, Field, PrimaryButton, SecondaryButton, Segmented } from "./ui";
 import { CountdownField } from "./Countdown";
+import { FavouriteButton } from "./FavouriteButton";
+import { exercises } from "../exercises";
 import { DIFFICULTY_NAMES, listLevels, type Difficulty } from "../lib/levels";
 import type { LevelState } from "../lib/settings-store";
 
@@ -43,6 +46,9 @@ export function SetupCard({
   levels?: { useLevel: () => LevelState };
 }) {
   const { title, instructions } = useContext(IntroContext);
+  // Null outside the app router (e.g. in tests), which just leaves the star out.
+  const pathname = usePathname();
+  const exercise = exercises.find((e) => e.href === pathname);
   const [view, setView] = useState<"main" | "settings">("main");
   const headingRef = useRef<HTMLHeadingElement>(null);
   const switched = useRef(false);
@@ -91,8 +97,16 @@ export function SetupCard({
 
   return (
     <Card>
-      <div className="flex flex-col items-center gap-6 py-4 text-center">
-        <h1 ref={headingRef} tabIndex={-1} className="text-3xl font-bold tracking-tight outline-none">
+      <div className="relative flex flex-col items-center gap-6 py-4 text-center">
+        {exercise && (
+          <FavouriteButton
+            href={exercise.href}
+            name={exercise.name}
+            className="absolute top-4.5 right-0"
+          />
+        )}
+        {/* Side padding keeps a long title centred and clear of the star. */}
+        <h1 ref={headingRef} tabIndex={-1} className="px-10 text-3xl font-bold tracking-tight outline-none">
           {title}
         </h1>
         <p className="max-w-xl text-muted">{instructions}</p>

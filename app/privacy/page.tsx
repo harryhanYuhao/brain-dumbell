@@ -52,9 +52,9 @@ export default function PrivacyPage() {
       <Section title="1. If you don't have an account">
         <List>
           <li>
-            Your exercise settings and best scores are saved only in your browser&apos;s local
-            storage. They never leave your device, and clearing your browser&apos;s site data
-            removes them.
+            Your exercise settings, favourite games and best scores are saved only in your
+            browser&apos;s local storage. They never leave your device, and clearing your
+            browser&apos;s site data removes them.
           </li>
           <li>
             We use Google Analytics, Vercel Web Analytics and Vercel Speed Insights to see which
@@ -84,9 +84,9 @@ export default function PrivacyPage() {
             <strong>Whether your email is verified.</strong>
           </li>
           <li>
-            <strong>Your training data</strong>: your settings for each exercise, your best score
-            for each setup, and when each was last changed. We don&apos;t keep a record of every
-            round you play.
+            <strong>Your training data</strong>: your settings for each exercise, the games you
+            mark as favourites, your best score for each setup, and when each was last changed.
+            We don&apos;t keep a record of every round you play.
           </li>
           <li>
             <strong>Sign-in sessions</strong>: for each device you sign in on, the IP address,
@@ -149,8 +149,9 @@ export default function PrivacyPage() {
             you sign out or the session expires.
           </li>
           <li>
-            <strong>Local storage</strong>: your settings, best scores and sync progress. When you
-            sign out, the copy on that device is removed; your account keeps its copy.
+            <strong>Local storage</strong>: your settings, favourite games, best scores and sync
+            progress. When you sign out, the copy on that device is removed; your account keeps
+            its copy.
           </li>
           <li>
             <strong>Google Analytics cookies</strong>: used for analytics, as described above.

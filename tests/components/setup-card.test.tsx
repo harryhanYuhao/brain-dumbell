@@ -1,9 +1,16 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ExerciseIntro, SetupCard } from "../../app/components/SetupCard";
 import { defineSettings } from "../../app/lib/levels";
 import { createSettingsStore } from "../../app/lib/settings-store";
+import { FAVOURITES_KEY } from "../../app/lib/favourites";
+
+// The card looks up which exercise it is from the path; null is no exercise.
+const pathname = vi.hoisted(() => ({ current: null as string | null }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => pathname.current,
+}));
 
 function renderCard(props: Partial<Parameters<typeof SetupCard>[0]> = {}) {
   const onStart = vi.fn();
@@ -128,5 +135,33 @@ describe("SetupCard difficulty", () => {
     ]);
     // The levels are still explained in Settings.
     expect(screen.getByRole("button", { name: "Settings" })).toBeInTheDocument();
+  });
+});
+
+describe("SetupCard favourite star", () => {
+  afterEach(() => {
+    pathname.current = null;
+  });
+
+  it("favourites the exercise whose page it is on", async () => {
+    pathname.current = "/n-back";
+    const user = userEvent.setup();
+    renderCard();
+
+    const star = screen.getByRole("button", { name: "Favourite N-Back" });
+    expect(star).toHaveAttribute("aria-pressed", "false");
+    await user.click(star);
+    expect(star).toHaveAttribute("aria-pressed", "true");
+    expect(JSON.parse(localStorage.getItem(FAVOURITES_KEY)!)).toEqual(["/n-back"]);
+
+    await user.click(star);
+    expect(star).toHaveAttribute("aria-pressed", "false");
+    expect(JSON.parse(localStorage.getItem(FAVOURITES_KEY)!)).toEqual([]);
+  });
+
+  it("leaves the star out off an exercise page", () => {
+    pathname.current = "/about";
+    renderCard();
+    expect(screen.queryByRole("button", { name: /^Favourite/ })).not.toBeInTheDocument();
   });
 });

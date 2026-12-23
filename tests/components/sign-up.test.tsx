@@ -23,12 +23,17 @@ async function submit() {
 }
 
 describe("SignUpForm", () => {
-  it("says that signing up means agreeing to the data agreement, linked in a new tab", () => {
+  it("says that signing up means agreeing to the terms and data agreement, linked in new tabs", () => {
     render(<SignUpForm />);
     expect(screen.getByText(/by creating an account, you agree to our/i)).toBeInTheDocument();
-    const link = screen.getByRole("link", { name: "privacy and data agreement" });
-    expect(link).toHaveAttribute("href", "/privacy");
-    expect(link).toHaveAttribute("target", "_blank");
+    for (const [name, href] of [
+      ["terms of service", "/terms"],
+      ["privacy and data agreement", "/privacy"],
+    ]) {
+      const link = screen.getByRole("link", { name });
+      expect(link).toHaveAttribute("href", href);
+      expect(link).toHaveAttribute("target", "_blank");
+    }
   });
 
   it("says when the email is already registered, with ways forward", async () => {

@@ -6,6 +6,7 @@ describe("policyFor", () => {
     expect(policyFor("brain-dumbell:corsi-settings")).toBe("latest");
     expect(policyFor("brain-dumbell:stroop-baseline:4")).toBe("latest");
     expect(policyFor("brain-dumbell:countdown")).toBe("latest");
+    expect(policyFor("brain-dumbell:favourites")).toBe("latest");
   });
 
   it("knows which bests are lower-is-better", () => {

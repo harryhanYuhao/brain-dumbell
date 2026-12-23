@@ -118,7 +118,11 @@ export function SignUpForm() {
       )}
       <p className="text-xs leading-5 text-muted">
         By creating an account, you agree to our{" "}
-        {/* New tab, so reading it doesn't throw away what's been typed. */}
+        {/* New tabs, so reading them doesn't throw away what's been typed. */}
+        <Link href="/terms" target="_blank" className={linkClass}>
+          terms of service
+        </Link>{" "}
+        and{" "}
         <Link href="/privacy" target="_blank" className={linkClass}>
           privacy and data agreement
         </Link>

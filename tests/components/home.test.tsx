@@ -37,6 +37,63 @@ describe("Home page", () => {
   });
 });
 
+describe("Home page favourites", () => {
+  const favourites = () => screen.queryByRole("heading", { name: "Favourites", level: 2 });
+  const pinnedLinks = () =>
+    within(favourites()!.closest("section")!)
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href"));
+
+  it("has no Favourites section until a game is starred", () => {
+    render(<Home />);
+    expect(favourites()).not.toBeInTheDocument();
+    for (const exercise of exercises) {
+      expect(screen.getByRole("button", { name: `Favourite ${exercise.name}` })).toHaveAttribute(
+        "aria-pressed",
+        "false",
+      );
+    }
+  });
+
+  it("pins starred games at the top, in the order they were starred", async () => {
+    const user = userEvent.setup();
+    render(<Home />);
+
+    await user.click(screen.getByRole("button", { name: "Favourite Schulte Table" }));
+    await user.click(screen.getByRole("button", { name: "Favourite N-Back" }));
+
+    const section = favourites()!.closest("section")!;
+    expect(pinnedLinks()).toEqual(["/schulte", "/n-back"]);
+    // Above every category.
+    const memory = screen.getByRole("heading", { name: "Memory", level: 2 });
+    expect(section.compareDocumentPosition(memory) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Both copies of the star show it's pinned.
+    for (const star of screen.getAllByRole("button", { name: "Favourite N-Back" })) {
+      expect(star).toHaveAttribute("aria-pressed", "true");
+    }
+  });
+
+  it("unpins a game from either copy of its star", async () => {
+    const user = userEvent.setup();
+    render(<Home />);
+    await user.click(screen.getByRole("button", { name: "Favourite Corsi Blocks" }));
+    await user.click(screen.getByRole("button", { name: "Favourite Stroop Clash" }));
+
+    const section = favourites()!.closest("section")!;
+    await user.click(within(section).getByRole("button", { name: "Favourite Corsi Blocks" }));
+    expect(pinnedLinks()).toEqual(["/stroop"]);
+
+    await user.click(screen.getAllByRole("button", { name: "Favourite Stroop Clash" })[1]);
+    expect(favourites()).not.toBeInTheDocument();
+  });
+
+  it("shows favourites saved before the page loaded", () => {
+    localStorage.setItem("brain-dumbell:favourites", JSON.stringify(["/tower", "/retired-game"]));
+    render(<Home />);
+    expect(pinnedLinks()).toEqual(["/tower"]);
+  });
+});
+
 describe("ExercisesMenu", () => {
   it("is closed until the button is pressed", async () => {
     const user = userEvent.setup();

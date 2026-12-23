@@ -46,6 +46,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Link href="/privacy" className="hover:text-foreground hover:underline">
             Privacy and data
           </Link>
+          <Link href="/terms" className="hover:text-foreground hover:underline">
+            Terms of service
+          </Link>
         </footer>
       </body>
       <Analytics />
