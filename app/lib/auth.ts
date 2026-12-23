@@ -23,6 +23,8 @@ const vercelUrls = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]
   .filter(Boolean)
   .map((host) => `https://${host}`);
 
+const noTokens = { accessToken: null, refreshToken: null, idToken: null };
+
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL ?? vercelUrls[0],
   trustedOrigins: vercelUrls,
@@ -50,6 +52,20 @@ export const auth = betterAuth({
         "Verify your Brain Dumbell email",
         `Confirm your email: ${url}`,
       );
+    },
+  },
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      prompt: "select_account", // let people pick which Google account
+    },
+  },
+  // We only use Google to sign in, so don't keep the tokens it issues.
+  databaseHooks: {
+    account: {
+      create: { before: async () => ({ data: noTokens }) },
+      update: { before: async () => ({ data: noTokens }) },
     },
   },
   user: { deleteUser: { enabled: true } },

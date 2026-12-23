@@ -6,11 +6,15 @@ import type { SignOutResult } from "../../app/lib/account";
 const push = vi.hoisted(() => vi.fn());
 const signOutAndForget = vi.hoisted(() => vi.fn());
 const updateUser = vi.hoisted(() => vi.fn());
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push }),
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock("../../app/lib/account", () => ({ signOutAndForget }));
 vi.mock("../../app/lib/auth-client", () => ({
   authClient: {
     updateUser,
+    listAccounts: async () => ({ data: [{ id: "a1", providerId: "credential" }], error: null }),
     useSession: () => ({
       data: { user: { id: "u1", name: "Ada", email: "ada@example.test", emailVerified: true } },
       isPending: false,
@@ -27,7 +31,7 @@ beforeEach(() => {
 
 describe("signing out", () => {
   it("shows that it's working, then goes home", async () => {
-    let finish: (result: SignOutResult) => void = () => {};
+    let finish: (result: SignOutResult) => void = () => { };
     signOutAndForget.mockReturnValue(new Promise<SignOutResult>((resolve) => (finish = resolve)));
     const user = userEvent.setup();
     render(<SettingsPanel />);

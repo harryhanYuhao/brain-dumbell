@@ -78,7 +78,13 @@ export default function PrivacyPage() {
             you account emails.
           </li>
           <li>
-            <strong>Password</strong>, stored only as a one-way hash. We can&apos;t read it.
+            <strong>Password</strong>, if you set one, stored only as a one-way hash. We can&apos;t
+            read it.
+          </li>
+          <li>
+            <strong>Google sign-in</strong>, if you use it: Google gives us your name, email
+            address, profile picture address and Google account ID. We don&apos;t keep the access
+            tokens Google issues, and we never see your Google password.
           </li>
           <li>
             <strong>Whether your email is verified.</strong>
@@ -133,7 +139,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <External href="https://policies.google.com/privacy">Google</External>, which runs
-            Google Analytics.
+            Google Analytics and, if you use it, Google Sign-in.
           </li>
         </List>
         <p className="leading-7">

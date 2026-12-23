@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { GoogleButton } from "../components/google";
 import { authClient } from "../lib/auth-client";
 import { FormMessage, NameField, SubmitButton, TextField, linkClass } from "../components/form-parts";
 
@@ -55,6 +56,32 @@ function CheckInbox({
   );
 }
 
+function Agreement({ children }: { children: ReactNode }) {
+  return (
+    <p className="text-xs leading-5 text-muted">
+      {children}, you agree to our{" "}
+      {/* New tabs, so reading them doesn't throw away what's been typed. */}
+      <Link href="/terms" target="_blank" className={linkClass}>
+        terms of service
+      </Link>{" "}
+      and{" "}
+      <Link href="/privacy" target="_blank" className={linkClass}>
+        privacy and data agreement
+      </Link>
+      .
+    </p>
+  );
+}
+
+function OrDivider() {
+  return (
+    <div className="flex items-center gap-3 text-xs text-muted">
+      <span className="h-px flex-1 bg-border" />
+      or
+      <span className="h-px flex-1 bg-border" />
+    </div>
+  );
+}
 export function SignUpForm() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -92,6 +119,8 @@ export function SignUpForm() {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <h1 className="text-2xl font-semibold">Create an account</h1>
+      <GoogleButton returnTo="/" errorTo="/sign-in" />
+      <OrDivider />
       <NameField />
       <TextField label="Email" name="email" type="email" required autoComplete="email" />
       <TextField
@@ -116,18 +145,7 @@ export function SignUpForm() {
           .
         </FormMessage>
       )}
-      <p className="text-xs leading-5 text-muted">
-        By creating an account, you agree to our{" "}
-        {/* New tabs, so reading them doesn't throw away what's been typed. */}
-        <Link href="/terms" target="_blank" className={linkClass}>
-          terms of service
-        </Link>{" "}
-        and{" "}
-        <Link href="/privacy" target="_blank" className={linkClass}>
-          privacy and data agreement
-        </Link>
-        .
-      </p>
+      <Agreement>By creating an account</Agreement>
       <SubmitButton pending={pending}>Create account</SubmitButton>
       <p className="text-sm text-muted">
         Already have an account?{" "}
@@ -173,6 +191,9 @@ export function SignInForm() {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <h1 className="text-2xl font-semibold">Sign in</h1>
+      <GoogleButton returnTo="/" errorTo="/sign-in" />
+      <Agreement>This creates an account if you&apos;re new. By continuing with Google</Agreement>
+      <OrDivider />
       <TextField label="Email" name="email" type="email" required autoComplete="email" />
       <TextField
         label="Password"

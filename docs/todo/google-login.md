@@ -29,15 +29,19 @@ Checked against the installed source in `node_modules/better-auth/dist`:
 - **Deleting without a password:** `deleteUser` with no password is allowed
   only if the session is less than a day old (`session.freshAge`, default
   86400 s). Otherwise it returns `SESSION_EXPIRED`.
-- **Last method:** `unlinkAccount` refuses to remove the last way to sign in.
+- **Disconnecting:** `unlinkAccount` takes the `id` of a row from
+  `listAccounts()`, refuses to remove the last way to sign in, and needs a
+  session less than a day old (otherwise `SESSION_NOT_FRESH`).
+- **Tokens:** `encryptOAuthTokens` leaves Google's ID token (name and email)
+  readable, so we store no tokens at all, using `databaseHooks.account`.
 
 ## Phases
 
 ### 0. Google Cloud setup (manual, in the browser)
 
-- [ ] console.cloud.google.com → new project "Brain Dumbell" →
+- [x] console.cloud.google.com → new project "Brain Dumbell" →
       **Google Auth Platform**.
-- [ ] **Branding:**
+- [x] **Branding:**
   - app name: Brain Dumbell; support email: `privacy@braindumbbell.com`, once
     it receives mail;
   - home page `https://www.braindumbbell.com`;
@@ -47,24 +51,24 @@ Checked against the installed source in `node_modules/better-auth/dist`:
 
   Skip the logo for now: adding one triggers brand verification, which takes
   days and needs a domain-ownership TXT record at GoDaddy.
-- [ ] **Audience:** External.
-- [ ] **Data access:** only `openid`, `email` and `profile`. These basic scopes
+- [x] **Audience:** External.
+- [x] **Data access:** only `openid`, `email` and `profile`. These basic scopes
       need no Google review.
-- [ ] **Clients → Create client → Web application:**
+- [x] **Clients → Create client → Web application:**
   - authorized JavaScript origins: `https://www.braindumbbell.com`,
     `http://localhost:3000`;
   - authorized redirect URIs:
     `https://www.braindumbbell.com/api/auth/callback/google`,
     `http://localhost:3000/api/auth/callback/google`.
-- [ ] Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to Vercel (all
+- [x] Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to Vercel (all
       environments), then `vercel env pull .env.local`.
-- [ ] Audience → **Publish app**. While in "Testing", only listed test users
+- [x] Audience → **Publish app**. While in "Testing", only listed test users
       can sign in.
 
 ### 1. Server config (`app/lib/auth.ts`)
 
-- [ ] Add the provider, and encrypt the tokens Google issues. We never use
-      them, but Better Auth stores them in the `account` table.
+- [ ] Add the provider, and drop the tokens Google issues. We never use them,
+      but Better Auth stores them in the `account` table by default.
 
   ```ts
   socialProviders: {
@@ -74,7 +78,13 @@ Checked against the installed source in `node_modules/better-auth/dist`:
       prompt: "select_account", // let people pick which Google account
     },
   },
-  account: { encryptOAuthTokens: true },
+  // noTokens = { accessToken: null, refreshToken: null, idToken: null }
+  databaseHooks: {
+    account: {
+      create: { before: async () => ({ data: noTokens }) },
+      update: { before: async () => ({ data: noTokens }) },
+    },
+  },
   ```
 
 - [ ] Keep the default linking rule. Don't add Google to `trustedProviders`:
@@ -101,8 +111,8 @@ Checked against the installed source in `node_modules/better-auth/dist`:
 - [ ] Show the agreement notice ("By continuing, you agree to our privacy and
       data agreement") under the Google button on **both** pages. On the
       sign-in page, Google also creates accounts for new users.
-- [ ] The sign-in form reads `?error=`, so the page needs a `<Suspense>`
-      wrapper. Messages:
+- [ ] Show a message for `?error=`. The part that reads it needs a
+      `<Suspense>` wrapper. Messages:
   - `account_not_linked`: "This email has an account that isn't verified yet.
     Sign in with your password and confirm your email, then Google will
     work."
@@ -116,14 +126,16 @@ These parts currently assume every user has a password.
 - [ ] New **Sign-in methods** card, using `authClient.listAccounts()` to see
       which methods are linked (`credential`, `google`):
   - **Connect Google:**
-    `authClient.linkSocial({ provider: "google", callbackURL: "/account/settings" })`.
+    `authClient.linkSocial({ provider: "google", callbackURL: "/account/settings", errorCallbackURL: "/account/settings" })`.
     The Google email must match the account's email; show a message for
     `email_does_not_match`.
-  - **Disconnect Google:** `authClient.unlinkAccount({ providerId: "google" })`.
+  - **Disconnect Google:** `authClient.unlinkAccount({ accountId })`, with
+    the `id` from `listAccounts()`.
 - [ ] **Password card:** accounts without a password get **Set a password**,
       which sends the reset email
       (`authClient.requestPasswordReset({ email, redirectTo: "/reset-password" })`),
-      instead of the change form.
+      instead of the change form. Using
+      the link signs them out everywhere.
 - [ ] **Delete account card:**
   - with a password: as now;
   - without one: a confirm button only (`authClient.deleteUser({})`). On
@@ -138,9 +150,8 @@ Sync needs no changes: it keys data by user ID, not by sign-in method.
 
 ### 4. Privacy agreement (`app/privacy/page.tsx`)
 
-- [ ] Section 2: "If you sign in with Google, Google gives us your name, email,
-      profile picture and Google account ID. We store the sign-in tokens
-      Google issues, encrypted."
+- [ ] Section 2: Google gives us your name, email, profile picture address and
+      Google account ID. We don't keep the tokens Google issues.
 - [ ] Section 4: Google now also provides sign-in.
 - [ ] Update `EFFECTIVE_DATE`.
 

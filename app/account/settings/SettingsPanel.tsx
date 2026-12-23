@@ -8,6 +8,14 @@ import { authClient } from "../../lib/auth-client";
 import { readAllEntries } from "../../lib/stored-value";
 import { forgetDevice } from "../../lib/sync-client";
 
+import {
+  DeleteWithoutPassword,
+  GoogleLogin,
+  LoginsPending,
+  SetPassword,
+  useLogins,
+} from "./logins";
+
 const secondaryButton =
   "self-start rounded-full border border-border px-5 py-2 text-sm font-medium transition-colors hover:bg-accent-soft disabled:opacity-60";
 
@@ -41,6 +49,8 @@ function Section({
 
 export function SettingsPanel() {
   const { data: session } = authClient.useSession();
+
+  const logins = useLogins();
   // RequireSession only renders this once someone is signed in.
   if (!session) return null;
   const { user } = session;
@@ -56,8 +66,32 @@ export function SettingsPanel() {
         <Profile name={user.name} email={user.email} verified={user.emailVerified} />
       </Section>
 
-      <Section title="Password" description="Changing it signs you out on your other devices.">
-        <ChangePassword />
+      <Section
+        title="Google"
+        description="Sign in with Google instead of your password. It must be the Google account for the email above."
+      >
+        {logins.status === "ready" ? (
+          <GoogleLogin logins={logins} email={user.email} />
+        ) : (
+          <LoginsPending status={logins.status} />
+        )}
+      </Section>
+
+      <Section
+        title="Password"
+        description={
+          logins.status === "ready" && !logins.hasPassword
+            ? "You sign in with Google, so there's no password yet. Setting one signs you out everywhere."
+            : "Changing it signs you out on your other devices."
+        }
+      >
+        {logins.status !== "ready" ? (
+          <LoginsPending status={logins.status} />
+        ) : logins.hasPassword ? (
+          <ChangePassword />
+        ) : (
+          <SetPassword email={user.email} />
+        )}
       </Section>
 
       <Section
@@ -76,7 +110,13 @@ export function SettingsPanel() {
         description="Removes your account and everything saved to it, on every device. This can't be undone."
         danger
       >
-        <DeleteAccount />
+        {logins.status !== "ready" ? (
+          <LoginsPending status={logins.status} />
+        ) : logins.hasPassword ? (
+          <DeleteAccount />
+        ) : (
+          <DeleteWithoutPassword email={user.email} />
+        )}
       </Section>
     </div>
   );
@@ -113,9 +153,8 @@ function Profile({ name, email, verified }: { name: string; email: string; verif
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-base">{email}</span>
           <span
-            className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-              verified ? "bg-success/10 text-success" : "bg-warning/15 text-foreground"
-            }`}
+            className={`rounded-full px-2 py-0.5 text-xs font-medium ${verified ? "bg-success/10 text-success" : "bg-warning/15 text-foreground"
+              }`}
           >
             {verified ? "Verified" : "Not verified"}
           </span>

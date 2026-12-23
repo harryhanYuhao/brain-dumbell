@@ -54,3 +54,6 @@ export function FormMessage({ tone, children }: { tone: "error" | "info"; childr
 }
 
 export const linkClass = "text-accent hover:underline";
+
+export const secondaryButton =
+  "self-start rounded-full border border-border px-5 py-2 text-sm font-medium transition-colors hover:bg-accent-soft disabled:opacity-60";
