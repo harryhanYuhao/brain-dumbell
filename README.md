@@ -1,64 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Brain Dumbell
 
-## Getting Started
+Short exercises for memory, attention, speed, reasoning, language and
+coordination, at [www.braindumbbell.com](https://www.braindumbbell.com).
+Everything can be played without an account; signing in keeps settings and best
+scores the same on every device.
 
-First, run the development server:
+Built with [Next.js](https://nextjs.org) (App Router), React and Tailwind CSS.
+Accounts use [Better Auth](https://better-auth.com), with
+[Drizzle](https://orm.drizzle.team) on [Neon](https://neon.tech) Postgres and
+emails through [Resend](https://resend.com). It runs on Vercel.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Testing
-
-The suite uses [Vitest](https://vitest.dev) with jsdom and React Testing Library.
+## Getting started
 
 ```bash
-pnpm test           # run every test once
-pnpm test:watch     # re-run on change
-pnpm test:coverage  # write an HTML coverage report to ./coverage
-pnpm lint           # ESLint (tests included)
-pnpm build          # Next.js production build (also type-checks)
+pnpm install
+pnpm dev     # http://localhost:3000
 ```
 
-Tests live in `tests/`:
+The exercises need nothing else. Accounts, sync and production builds need these
+variables, which `vercel env pull .env.local` fetches:
 
-- `tests/unit/` — pure logic: exact rational arithmetic and problem generation
-  (`app/calculation`), the PRNG/shuffle helpers, localStorage helpers, the
-  exercise catalogue, and the mental-rotation view geometry.
-- `tests/components/` — shared UI plus individual game screens: settings,
-  keyboard shortcuts and modifiers, scoring, personal bests, timers, and
-  audio-context cleanup.
-- `tests/integration/` — a full Quick Maths round: generated problem, answer
-  checking, clock expiry, mistake list and personal best persistence.
+| Variable | What it's for |
+|---|---|
+| `DATABASE_URL` | The Neon database, through its connection pool |
+| `DATABASE_URL_UNPOOLED` | The same database directly, for migrations |
+| `BETTER_AUTH_SECRET` | Signing sessions |
+| `BETTER_AUTH_URL` | The site's address; preview deployments use Vercel's instead |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Sending the verification and password emails |
 
-Vitest is configured in `vitest.config.mts` (Vite 8 resolves the `@/*`
-tsconfig paths natively) and `vitest.setup.ts` installs jest-dom matchers,
-matchMedia, and cleanup between tests. Game timers use Vitest fake timers, so
-the tests run in a couple of seconds.
+> [!WARNING]
+> Development and production share one database for now, so an account created
+> on localhost is a real one. [docs/todo/google-login.md](docs/todo/google-login.md)
+> has the plan for separating them.
 
-## Learn More
+After changing `app/lib/db/schema.ts`, `pnpm drizzle-kit generate` writes the
+migration and `pnpm drizzle-kit migrate` applies it. Deploys don't run
+migrations.
 
-To learn more about Next.js, take a look at the following resources:
+## Where things are
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `app/<exercise>/`: one folder per exercise, with its page, game, settings and
+  any logic that can be tested without a screen.
+- `app/exercises.ts`: the catalogue behind the home page, favourites and account
+  page.
+- `app/components/`: shared screens, such as the setup card, countdown and
+  results.
+- `app/lib/stored-value.ts`: every setting and score saved in the browser goes
+  through here, under keys starting with `brain-dumbell:`.
+- `app/lib/sync-policy.ts`: how two devices' values for a key are reconciled.
+  The browser (`sync-client.ts`) and the API (`app/api/sync/`) share it.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Adding an exercise
 
-## Deploy on Vercel
+1. Create `app/<name>/` with a `page.tsx` that wraps the game in
+   `ExerciseIntro`. A small one to copy is `app/pairs/`.
+2. List it in `app/exercises.ts`. `isNew` puts the New badge on its card.
+3. Define its settings and its Easy, Standard and Hard levels in
+   `app/<name>/settings.ts`, and register them in `app/game-settings.ts`.
+   Scores are only comparable at equal difficulty, so every setting that affects
+   the score has to be part of the best-score key.
+4. Say what its best score measures in `app/account/best-scores.ts`. If lower is
+   better, add it to `LOWER_IS_BETTER` in `app/lib/sync-policy.ts` too.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+`pnpm test` catches most slips: some of its tests go through the whole
+catalogue, down to opening every exercise, starting it and leaving with Esc.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Checks
+
+```bash
+pnpm test           # every test once, in a few seconds
+pnpm test:watch     # again on every change
+pnpm test:coverage  # with an HTML report in ./coverage
+pnpm lint           # ESLint, tests included
+pnpm build          # production build, which also checks types
+```
+
+Tests use [Vitest](https://vitest.dev) with jsdom and React Testing Library:
+
+- `tests/unit/`: logic without a screen, such as problem generation, scoring,
+  storage and sync.
+- `tests/components/`: screens, including settings, keyboard shortcuts, timers
+  and personal bests.
+- `tests/integration/`: a full Quick Maths round.
+
+`vitest.setup.ts` turns the "get ready" countdown off, so games start as soon as
+Start is pressed.

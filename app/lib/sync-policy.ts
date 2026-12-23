@@ -7,8 +7,31 @@ export type Policy = "latest" | "max" | "min";
 
 export type SyncEntry = { key: string; value: unknown; updatedAt: number };
 
+/** The sync API takes at most this many entries per request. */
+export const MAX_ENTRIES = 500;
+const MAX_KEY_LENGTH = 200;
+const MAX_VALUE_LENGTH = 8_000;
+
+/** Whether the sync API can store `entry`. Anything else stays on its device. */
+export function isSyncable(entry: unknown): entry is SyncEntry {
+  if (!entry || typeof entry !== "object") return false;
+  const { key, value, updatedAt } = entry as Record<string, unknown>;
+  return (
+    typeof key === "string" &&
+    key.startsWith(KEY_PREFIX) &&
+    key.length <= MAX_KEY_LENGTH &&
+    typeof updatedAt === "number" &&
+    Number.isFinite(updatedAt) &&
+    updatedAt >= 0 &&
+    value !== undefined &&
+    value !== null &&
+    JSON.stringify(value).length <= MAX_VALUE_LENGTH
+  );
+}
+
 /** Exercises whose best score is a time or an error, so lower is better. */
 const LOWER_IS_BETTER = [
+  "reaction",
   "schulte",
   "go-no-go",
   "pairs",
@@ -17,7 +40,6 @@ const LOWER_IS_BETTER = [
   "flash-field",
   "number-sense",
   "spot-the-change",
-  "gem-hunt",
   "homeward",
   "arrival-time",
   "number-line",

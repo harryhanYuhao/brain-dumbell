@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PolyrhythmGame } from "../../app/polyrhythm/PolyrhythmGame";
 
@@ -19,10 +19,11 @@ class FakeAudioContext {
   static closed = 0;
   static live = 0;
   static cap = 6;
+  /** How long after it's due a sound is heard, in ms. */
+  static delay = 0;
 
+  private made = performance.now();
   currentTime = 0;
-  baseLatency = 0.01;
-  outputLatency = 0.02;
   destination = new FakeNode();
 
   constructor() {
@@ -41,6 +42,12 @@ class FakeAudioContext {
     return new FakeNode();
   }
 
+  getOutputTimestamp() {
+    const performanceTime = performance.now();
+    const heard = performanceTime - this.made - FakeAudioContext.delay;
+    return heard > 0 ? { contextTime: heard / 1000, performanceTime } : { contextTime: 0, performanceTime: 0 };
+  }
+
   close() {
     FakeAudioContext.live--;
     FakeAudioContext.closed++;
@@ -52,6 +59,7 @@ beforeEach(() => {
   FakeAudioContext.created = 0;
   FakeAudioContext.closed = 0;
   FakeAudioContext.live = 0;
+  FakeAudioContext.delay = 0;
   vi.useFakeTimers();
   vi.stubGlobal("AudioContext", FakeAudioContext);
 });
@@ -61,6 +69,25 @@ describe("PolyrhythmGame", () => {
     render(<PolyrhythmGame />);
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     expect(document.body).toHaveTextContent(/count-in/i);
+  });
+
+  it.each([
+    ["speakers", 15],
+    ["wireless headphones", 240],
+  ])("scores taps against when the clicks are heard on %s", (_, delay) => {
+    FakeAudioContext.delay = delay;
+    render(<PolyrhythmGame />);
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    // Standard: a 200 ms lead-in, then two 2.4 s count-in cycles.
+    act(() => {
+      vi.advanceTimersByTime(200 + 2 * 2400 + delay);
+    });
+
+    const tap = new KeyboardEvent("keydown", { code: "KeyF", key: "f" });
+    Object.defineProperty(tap, "timeStamp", { value: performance.now() });
+    fireEvent(window, tap);
+
+    expect(screen.getByRole("button", { name: /^F/ })).toHaveTextContent("on time");
   });
 
   it("closes each audio context, so repeated rounds keep working", () => {

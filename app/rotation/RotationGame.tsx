@@ -64,18 +64,16 @@ function randomShape(n: number, rng: Rng): Cell[] {
   }
 }
 
-function randomAngle(s: Settings, rng: Rng) {
-  // Never 0°, so the right shape always needs turning.
+/** How far the right shape is turned from the left one: never close to 0°, so it always needs turning. */
+function randomTurn(s: Settings, rng: Rng) {
   return s.angles === "right" ? 90 * (1 + Math.floor(rng() * 3)) : 30 + Math.floor(rng() * 300);
 }
 
-function makeTrial(s: Settings, rng: Rng = Math.random): Trial {
-  return {
-    cells: randomShape(s.cells, rng),
-    answer: rng() < 0.5 ? "same" : "mirror",
-    leftDeg: s.angles === "right" ? 0 : Math.floor(rng() * 360),
-    rightDeg: randomAngle(s, rng),
-  };
+export function makeTrial(s: Settings, rng: Rng = Math.random): Trial {
+  const cells = randomShape(s.cells, rng);
+  const answer = rng() < 0.5 ? "same" : "mirror";
+  const leftDeg = s.angles === "right" ? 0 : Math.floor(rng() * 360);
+  return { cells, answer, leftDeg, rightDeg: leftDeg + randomTurn(s, rng) };
 }
 
 /** Centre and half-side of a square that fits the shape at any angle. */
@@ -170,9 +168,10 @@ export function RotationGame() {
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === "Escape") setPhase("idle");
-    else if (e.key === "ArrowLeft" || e.key === "f") answer("same", e.timeStamp);
-    else if (e.key === "ArrowRight" || e.key === "j") answer("mirror", e.timeStamp);
+    const key = e.key.toLowerCase(); // Caps Lock may be on
+    if (key === "escape") setPhase("idle");
+    else if (key === "arrowleft" || key === "f") answer("same", e.timeStamp);
+    else if (key === "arrowright" || key === "j") answer("mirror", e.timeStamp);
   });
 
   useEffect(() => {

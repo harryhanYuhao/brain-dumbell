@@ -61,6 +61,19 @@ describe("BlockDesignGame", () => {
     expect(blocks()[0]).toHaveAccessibleName("Block 1, 1: empty");
   });
 
+  it("doesn't finish the run after leaving it on the last design", () => {
+    const round = start();
+    fireEvent.click(screen.getByRole("button", { name: "Red top left" }));
+    for (let i = 0; i < 3; i++) {
+      fillAll();
+      if (i < 2) advance(SOLVED_MS);
+    }
+    fireEvent.keyDown(window, { key: "Escape" });
+    advance(SOLVED_MS * 2);
+    expect(screen.getByRole("button", { name: "Start" })).toBeInTheDocument();
+    expect(localStorage.getItem(bestKey(round))).toBeNull();
+  });
+
   it("adds up the time over the designs, keeps the fastest and counts extra moves", () => {
     const round = start();
     // A wrong block first, fixed afterwards: one move more than needed.

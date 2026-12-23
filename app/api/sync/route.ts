@@ -2,17 +2,13 @@ import { and, eq, gt, sql } from "drizzle-orm";
 import { auth } from "@/app/lib/auth";
 import { db } from "@/app/lib/db";
 import { userData } from "@/app/lib/db/schema";
-import { KEY_PREFIX, policyFor, type SyncEntry } from "@/app/lib/sync-policy";
+import { policyFor, type SyncEntry } from "@/app/lib/sync-policy";
+import { parseRequest } from "./request";
 
-const MAX_BODY_BYTES = 1_000_000;
-const MAX_ENTRIES = 500;
-const MAX_KEY_LENGTH = 200;
-const MAX_VALUE_BYTES = 8_000;
+const MAX_BODY_LENGTH = 1_000_000;
 // Rows written while a read is in flight can carry a slightly older synced_at,
 // so each read looks back a little. Re-applying a row is harmless.
 const CURSOR_OVERLAP_MS = 5_000;
-
-type SyncRequest = { since: number; entries: SyncEntry[] };
 
 /**
  * One round trip: saves the device's changed values (keeping whichever side
@@ -23,12 +19,11 @@ export async function POST(request: Request) {
   if (!session) return Response.json({ error: "Not signed in" }, { status: 401 });
 
   const raw = await request.text();
-  if (raw.length > MAX_BODY_BYTES) return Response.json({ error: "Too large" }, { status: 413 });
+  if (raw.length > MAX_BODY_LENGTH) return Response.json({ error: "Too large" }, { status: 413 });
   const body = parseRequest(raw);
   if (!body) return Response.json({ error: "Bad request" }, { status: 400 });
 
   const userId = session.user.id;
-  const now = Date.now();
 
   if (body.entries.length > 0) {
     await db
@@ -39,8 +34,7 @@ export async function POST(request: Request) {
           key: e.key,
           value: e.value,
           policy: policyFor(e.key),
-          // A device clock can't put a change in the future to make it win.
-          updatedAt: new Date(Math.min(e.updatedAt, now)),
+          updatedAt: new Date(e.updatedAt),
         })),
       )
       .onConflictDoUpdate({
@@ -87,42 +81,4 @@ export async function POST(request: Request) {
     updatedAt: r.updatedAt.getTime(),
   }));
   return Response.json({ entries, cursor });
-}
-
-function parseRequest(raw: string): SyncRequest | null {
-  let body: unknown;
-  try {
-    body = JSON.parse(raw);
-  } catch {
-    return null;
-  }
-  if (!body || typeof body !== "object") return null;
-  const { since, entries } = body as Record<string, unknown>;
-  if (typeof since !== "number" || !Number.isFinite(since) || since < 0) return null;
-  if (!Array.isArray(entries) || entries.length > MAX_ENTRIES) return null;
-
-  const valid: SyncEntry[] = [];
-  const seen = new Set<string>();
-  for (const e of entries) {
-    if (!e || typeof e !== "object") return null;
-    const { key, value, updatedAt } = e as Record<string, unknown>;
-    if (
-      typeof key !== "string" ||
-      !key.startsWith(KEY_PREFIX) ||
-      key.length > MAX_KEY_LENGTH ||
-      typeof updatedAt !== "number" ||
-      !Number.isFinite(updatedAt) ||
-      updatedAt < 0 ||
-      value === undefined ||
-      value === null ||
-      JSON.stringify(value).length > MAX_VALUE_BYTES
-    ) {
-      return null;
-    }
-    // Postgres rejects one insert touching the same row twice.
-    if (seen.has(key)) continue;
-    seen.add(key);
-    valid.push({ key, value, updatedAt });
-  }
-  return { since, entries: valid };
 }

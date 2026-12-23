@@ -24,6 +24,7 @@ function lettersShown([sizes = "", rounds = ""]: string[]) {
 
 /** What each exercise's best score measures, by the id in its storage key. */
 const METRICS: Record<string, Metric> = {
+  reaction: { label: "Average time", format: (v) => `${v} ms` },
   nback: { label: "Accuracy", format: percent },
   corsi: { label: "Longest span" },
   "pattern-memory": { label: "Levels cleared" },
@@ -48,7 +49,6 @@ const METRICS: Record<string, Metric> = {
   rotation: { label: "Correct answers" },
   tower: { label: "Perfect solves", format: (v, setup) => (setup[2] ? `${v}/${setup[2]}` : `${v}`) },
   "number-sense": { label: "Weber fraction", format: (v) => v.toFixed(2) },
-  matrix: { label: "Puzzles solved", format: (v, setup) => (setup[1] ? `${v}/${setup[1]}` : `${v}`) },
   "paper-folding": { label: "Sheets solved", format: (v, setup) => (setup[1] ? `${v}/${setup[1]}` : `${v}`) },
   "code-breaker": { label: "Codes cracked", format: (v, setup) => (setup[3] ? `${v}/${setup[3]}` : `${v}`) },
   "two-hands": { label: "Pairs cleared" },
@@ -58,10 +58,8 @@ const METRICS: Record<string, Metric> = {
   polyrhythm: { label: "Beats on time", format: percent },
   "split-rules": { label: "Correct answers" },
   chords: { label: "Chords in sync" },
-  "gem-hunt": { label: "Errors" },
   juggle: { label: "Letters recalled", format: (v, setup) => outOf(v, lettersShown(setup)) },
   homeward: { label: "Average error", format: (v) => `${v}°` },
-  "card-sort": { label: "Rules found" },
   "look-away": { label: "Accuracy", format: percent },
   "arrival-time": { label: "Timing error", format: (v) => `${v} ms` },
   "target-tap": { label: "Throughput", format: (v) => `${v.toFixed(2)} bits/s` },

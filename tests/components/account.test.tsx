@@ -105,7 +105,7 @@ describe("account pages", () => {
 
     const nback = screen.getByText("N-Back").closest("li")!;
     // The row shows the latest best, and which level it was on.
-    expect(within(nback).getByText(/Played 1 minute ago · Custom/)).toBeInTheDocument();
+    expect(within(nback).getByText(/Best set 1 minute ago · Custom/)).toBeInTheDocument();
     const rows = within(nback).getAllByRole("listitem");
     expect(rows.map((row) => row.textContent)).toEqual([
       expect.stringMatching(/^Standard71%/),

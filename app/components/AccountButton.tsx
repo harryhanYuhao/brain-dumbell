@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { signOutAndForget } from "../lib/account";
 import { authClient } from "../lib/auth-client";
 
 const linkClass =
@@ -10,7 +8,6 @@ const linkClass =
 
 export function AccountButton() {
   const { data: session, isPending } = authClient.useSession();
-  const router = useRouter();
 
   // Hold the space while the session loads, so the header doesn't jump.
   if (isPending) return <span className="w-16" aria-hidden />;
@@ -24,11 +21,9 @@ export function AccountButton() {
   }
 
   return (
-    <>
-      <Link href="/account" className={`max-w-40 truncate ${linkClass}`}>
-        <span className="sm:hidden">Account</span>
-        <span className="hidden sm:inline">Profile</span>
-      </Link>
-    </>
+    <Link href="/account" className={linkClass}>
+      <span className="sm:hidden">Account</span>
+      <span className="hidden sm:inline">Profile</span>
+    </Link>
   );
 }

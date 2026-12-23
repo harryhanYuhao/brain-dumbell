@@ -83,7 +83,7 @@ function Board({ world, onTap }: { world: World; onTap?: (hand: Hand, lane: Lane
       viewBox={`0 0 ${W} ${H}`}
       className="mx-auto aspect-[2/3] h-[min(60svh,34rem)] touch-manipulation select-none rounded-xl bg-background"
       onPointerDown={(e) => {
-        if (!onTap) return;
+        if (!onTap || e.button !== 0) return;
         const box = e.currentTarget.getBoundingClientRect();
         const quarter = Math.min(3, Math.floor(((e.clientX - box.left) / box.width) * 4));
         onTap(quarter < 2 ? "left" : "right", (quarter % 2) as Lane);
@@ -220,6 +220,8 @@ export function TwinLanesGame() {
   }
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
+    // Leave browser shortcuts such as Ctrl+D and Alt+← alone.
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "Escape") setPhase("idle");
     else if (e.code === "KeyA") steer("left", 0);
     else if (e.code === "KeyD") steer("left", 1);

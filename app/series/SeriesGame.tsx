@@ -100,7 +100,8 @@ const GENERATORS: Record<SequenceKind, (() => Puzzle)[]> = {
     },
     () => {
       const c = [1, -1, 2, 3][int(0, 3)];
-      return { ...iterate(int(1, 5), (p) => 2 * p + c), rule: `Double, then ${signed(c)}` };
+      // Doubling 1 and taking 1 away gives 1 again, for ever.
+      return { ...iterate(int(c < 0 ? 2 : 1, 5), (p) => 2 * p + c), rule: `Double, then ${signed(c)}` };
     },
     () => {
       const d = int(1, 3);
@@ -142,7 +143,7 @@ const GENERATORS: Record<SequenceKind, (() => Puzzle)[]> = {
   ],
 };
 
-function makePuzzle(level: SequenceKind, prev: Puzzle | null): Puzzle {
+export function makePuzzle(level: SequenceKind, prev: Puzzle | null): Puzzle {
   for (;;) {
     const pool = GENERATORS[level];
     const p = pool[Math.floor(Math.random() * pool.length)]();
@@ -206,7 +207,11 @@ export function SeriesGame() {
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.key === "Escape") setPhase("idle");
-    else if (e.key === "Enter" && feedback) next();
+    // Not for a held key, or the Enter that answered would skip the feedback.
+    else if (e.key === "Enter" && feedback && !e.repeat) {
+      e.preventDefault(); // Next may have the focus, and would press itself too
+      next();
+    }
   });
 
   useEffect(() => {

@@ -59,12 +59,10 @@ describe("summariseGames", () => {
 
   it("formats the reasoning, memory and attention scores added later", () => {
     const games = summariseGames([
-      { key: "brain-dumbell:matrix-best:pick|12", value: 9, updatedAt: 1 },
       { key: "brain-dumbell:paper-folding-best:hard|10", value: 6, updatedAt: 1 },
       { key: "brain-dumbell:hidden-pattern-best:9", value: 48, updatedAt: 1 },
       { key: "brain-dumbell:spot-the-change-best:flicker|18", value: 4300, updatedAt: 1 },
     ]);
-    expect(game(games, "/matrix").records[0].display).toBe("9/12");
     expect(game(games, "/paper-folding").records[0].display).toBe("6/10");
     expect(game(games, "/hidden-pattern").records[0].display).toBe("+48 ms");
     expect(game(games, "/spot-the-change").records[0].display).toBe("4.3s");
@@ -93,13 +91,11 @@ describe("summariseGames", () => {
     expect(game(games, "/vigilance").lowerIsBetter).toBe(false);
   });
 
-  it("formats the scores of the twelve games added in December 2026", () => {
+  it("formats the scores of the ten games added in December 2026", () => {
     const games = summariseGames([
-      { key: "brain-dumbell:gem-hunt-best:6|3", value: 4, updatedAt: 1 },
       { key: "brain-dumbell:juggle-best:3-6|1|4500", value: 15, updatedAt: 1 },
       { key: "brain-dumbell:juggle-best:4-7|2|3500", value: 30, updatedAt: 0 },
       { key: "brain-dumbell:homeward-best:3|6", value: 27, updatedAt: 1 },
-      { key: "brain-dumbell:card-sort-best:48|6|clear|silent", value: 6, updatedAt: 1 },
       { key: "brain-dumbell:look-away-best:150|36", value: 83, updatedAt: 1 },
       { key: "brain-dumbell:arrival-time-best:medium|10", value: 74, updatedAt: 1 },
       { key: "brain-dumbell:target-tap-best:medium|1", value: 4.5, updatedAt: 1 },
@@ -110,12 +106,10 @@ describe("summariseGames", () => {
       { key: "brain-dumbell:mirror-trace-best:updown|normal|2", value: 23456, updatedAt: 1 },
     ]);
     const shown = (href: string) => game(games, href).records[0].display;
-    expect(shown("/gem-hunt")).toBe("4");
     expect(shown("/juggle")).toBe("15/18");
     // Out of every letter shown: 4 + 5 + 6 + 7, twice.
     expect(game(games, "/juggle").records[1].display).toBe("30/44");
     expect(shown("/homeward")).toBe("27°");
-    expect(shown("/card-sort")).toBe("6");
     expect(shown("/look-away")).toBe("83%");
     expect(shown("/arrival-time")).toBe("74 ms");
     expect(shown("/target-tap")).toBe("4.50 bits/s");
@@ -125,8 +119,8 @@ describe("summariseGames", () => {
     expect(shown("/letter-logic")).toBe("31");
     expect(shown("/mirror-trace")).toBe("23.5s");
     // Errors and times are better low; the rest are better high.
-    const lower = ["/gem-hunt", "/homeward", "/arrival-time", "/number-line", "/block-design", "/mirror-trace"];
-    for (const href of ["/juggle", "/card-sort", "/look-away", "/target-tap", "/missing-link", "/letter-logic", ...lower]) {
+    const lower = ["/homeward", "/arrival-time", "/number-line", "/block-design", "/mirror-trace"];
+    for (const href of ["/juggle", "/look-away", "/target-tap", "/missing-link", "/letter-logic", ...lower]) {
       expect(game(games, href).lowerIsBetter, href).toBe(lower.includes(href));
       expect(game(games, href).records[0].level, href).toBe("standard");
     }
@@ -138,8 +132,18 @@ describe("summariseGames", () => {
     expect(game(games, "/two-hands").records).toHaveLength(0);
   });
 
-  it("marks exercises that keep no best", () => {
-    expect(game(summariseGames([]), "/reaction").metric).toBeNull();
+  it("knows what every exercise's best measures", () => {
+    const unnamed = summariseGames([]).filter((g) => !g.metric);
+    expect(unnamed.map((g) => g.exercise.name)).toEqual([]);
+  });
+
+  it("shows the reaction time best, which has no difficulty levels", () => {
+    const reaction = game(
+      summariseGames([{ key: "brain-dumbell:reaction-best:5", value: 243, updatedAt: 1 }]),
+      "/reaction",
+    );
+    expect(reaction.records[0]).toMatchObject({ display: "243 ms", level: null });
+    expect(reaction.lowerIsBetter).toBe(true);
   });
 
   it("has a storage id for every exercise", () => {

@@ -4,8 +4,8 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   Card,
   Field,
-  LevelBadge,
   PrimaryButton,
+  ResultHeadline,
   SecondaryButton,
   Segmented,
   Stat,
@@ -13,8 +13,9 @@ import {
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
 import { seededRng, shuffle, type Rng } from "../lib/random";
-import { readNumber, writeNumber } from "../lib/stored-value";
+import { recordBest } from "../lib/stored-value";
 import { createSettingsStore } from "../lib/settings-store";
+import { useEscape } from "../lib/use-escape";
 import {
   BOARD_SIZES,
   bestKey,
@@ -82,7 +83,7 @@ export function CorsiGame() {
   const [taps, setTaps] = useState<number[]>([]);
   const [outcome, setOutcome] = useState<"pass" | "fail" | null>(null);
   const [longest, setLongest] = useState(0);
-  const [best, setBest] = useState<{ span: number; isNew: boolean } | null>(null);
+  const [best, setBest] = useState<{ value: number; isNew: boolean } | null>(null);
   const tapTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // Play the sequence: light each block in turn, then hand over to the player.
@@ -119,6 +120,8 @@ export function CorsiGame() {
 
   useEffect(() => () => clearTimeout(tapTimer.current), []);
 
+  useEscape(phase !== "idle" && phase !== "done", () => setPhase("idle"));
+
   function beginSequence(length: number, attemptNo: number, blockCount = blocks.length) {
     setSpan(length);
     setAttempt(attemptNo);
@@ -140,11 +143,8 @@ export function CorsiGame() {
   }
 
   function finish(score: number) {
-    const key = bestKey(round);
-    const previous = readNumber(key) ?? 0;
-    if (score > previous) writeNumber(key, score);
-    const bestSpan = Math.max(score, previous);
-    setBest(bestSpan > 0 ? { span: bestSpan, isNew: score > previous } : null);
+    const recorded = recordBest(bestKey(round), score);
+    setBest(recorded.value > 0 ? recorded : null);
     setLongest(score);
     setPhase("done");
   }
@@ -260,22 +260,13 @@ export function CorsiGame() {
     return (
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
-          <div className="flex flex-col items-center gap-1">
-            <div className="mb-1">
-              <LevelBadge level={corsiSettings.levelOf(round)} />
-            </div>
-            <p className="text-sm uppercase tracking-widest text-muted">Your Corsi span</p>
-            <p className="text-7xl font-bold tabular-nums">{longest}</p>
-            {best?.isNew ? (
-              <p className="font-medium text-accent">New personal best</p>
-            ) : (
-              best && <p className="text-sm text-muted">Personal best: {best.span}</p>
-            )}
-            <p className="mt-2 text-xs text-muted">
-              {round.direction} · {SPEEDS.find((s) => s.value === round.stepMs)?.label.toLowerCase()} ·{" "}
-              {boardOf(round.size).label.toLowerCase()} {round.layout} board
-            </p>
-          </div>
+          <ResultHeadline
+            level={corsiSettings.levelOf(round)}
+            label="Your Corsi span"
+            value={longest}
+            best={best}
+            meta={`${round.direction} · ${SPEEDS.find((s) => s.value === round.stepMs)?.label.toLowerCase()} · ${boardOf(round.size).label.toLowerCase()} ${round.layout} board`}
+          />
           <p className="max-w-md text-sm text-muted">
             {longest === 0
               ? "No sequence completed this time. Try a shorter starting length."
@@ -343,7 +334,7 @@ export function CorsiGame() {
           wrong={phase === "feedback" && outcome === "fail" ? taps.at(-1) : undefined}
         />
         <button type="button" onClick={() => setPhase("idle")} className="mx-auto text-xs text-muted hover:text-foreground">
-          Quit
+          Quit <span className="hidden sm:inline">· Esc</span>
         </button>
       </div>
     </Card>

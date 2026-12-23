@@ -84,6 +84,24 @@ describe("CodeBreakerGame", () => {
     expect(screen.getByText(clue(0, 0))).toBeInTheDocument();
   });
 
+  it("still takes number keys after a button has been clicked", () => {
+    start();
+    const submit = screen.getByRole("button", { name: "Submit guess" });
+    submit.focus();
+    for (const colour of SECRET) fireEvent.keyDown(submit, { key: String(colour + 1) });
+    fireEvent.click(submit);
+    expect(screen.getByText("Cracked in 1")).toBeInTheDocument();
+  });
+
+  it("leaves Enter to the button that has the focus", () => {
+    start();
+    for (const colour of SECRET) fireEvent.keyDown(window, { key: String(colour + 1) });
+    const undo = screen.getByRole("button", { name: "Undo" });
+    undo.focus();
+    fireEvent.keyDown(undo, { key: "Enter" });
+    expect(screen.queryByText("Cracked in 1")).not.toBeInTheDocument();
+  });
+
   it("moves on to the next code and counts them all at the end", () => {
     const round = start({ puzzles: 2 });
     guessCode(SECRET);

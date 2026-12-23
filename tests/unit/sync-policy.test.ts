@@ -16,6 +16,7 @@ describe("policyFor", () => {
     expect(policyFor("brain-dumbell:go-no-go-best:20|500")).toBe("min");
     expect(policyFor("brain-dumbell:schulte-best:5|mark|fixed")).toBe("min");
     expect(policyFor("brain-dumbell:pairs-best:8")).toBe("min");
+    expect(policyFor("brain-dumbell:reaction-best:5")).toBe("min");
     expect(policyFor("brain-dumbell:time-sense-best:5|5")).toBe("min");
     expect(policyFor("brain-dumbell:trails-best:a|25")).toBe("min");
     expect(policyFor("brain-dumbell:flash-field-best:clear|30")).toBe("min");
@@ -25,16 +26,15 @@ describe("policyFor", () => {
     expect(policyFor("brain-dumbell:tracking-best:3|8")).toBe("max");
     expect(policyFor("brain-dumbell:rapid-stream-best:100|30")).toBe("max");
     expect(policyFor("brain-dumbell:spot-the-change-best:flicker|18")).toBe("min");
-    expect(policyFor("brain-dumbell:matrix-best:pick|12")).toBe("max");
     expect(policyFor("brain-dumbell:paper-folding-best:hard|10")).toBe("max");
     expect(policyFor("brain-dumbell:hidden-pattern-best:9")).toBe("max");
     expect(policyFor("brain-dumbell:code-breaker-best:4|6|9|3|unique")).toBe("max");
     expect(policyFor("brain-dumbell:shopping-list-best:12|900")).toBe("max");
     expect(policyFor("brain-dumbell:vigilance-best:700|72")).toBe("max");
-    for (const id of ["gem-hunt", "homeward", "arrival-time", "number-line", "block-design", "mirror-trace"]) {
+    for (const id of ["homeward", "arrival-time", "number-line", "block-design", "mirror-trace"]) {
       expect(policyFor(`brain-dumbell:${id}-best:x`), id).toBe("min");
     }
-    for (const id of ["juggle", "card-sort", "look-away", "target-tap", "missing-link", "letter-logic"]) {
+    for (const id of ["juggle", "look-away", "target-tap", "missing-link", "letter-logic"]) {
       expect(policyFor(`brain-dumbell:${id}-best:x`), id).toBe("max");
     }
   });

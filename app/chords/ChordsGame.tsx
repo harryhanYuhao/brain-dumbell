@@ -14,6 +14,7 @@ import {
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
 import { useCountdown } from "../components/Countdown";
+import { mean } from "../lib/stats";
 import { recordBest } from "../lib/stored-value";
 import { createSettingsStore } from "../lib/settings-store";
 import { DURATIONS, bestKey, chordsSettings, type Settings } from "./settings";
@@ -41,10 +42,6 @@ function makeChord(previous?: Chord): Chord {
     keys = { left: pick(KEYSET.left), right: pick(KEYSET.right) };
   }
   return { keys, pressedAt: { left: null, right: null } };
-}
-
-function mean(values: number[]) {
-  return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
 }
 
 function KeyCap({ hand, letter, pressed }: { hand: Hand; letter: string; pressed: boolean }) {

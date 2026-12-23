@@ -18,6 +18,7 @@ import { useCountdown } from "../components/Countdown";
 import { rate } from "../lib/stats";
 import { recordBest } from "../lib/stored-value";
 import { createSettingsStore } from "../lib/settings-store";
+import { useEscape } from "../lib/use-escape";
 import { MAX_ITEMS, MIN_ITEMS, makeRound, scorePicks } from "./shopping-list";
 import { bestKey, shoppingListSettings, WORD_MS_CHOICES, type Settings } from "./settings";
 
@@ -86,15 +87,7 @@ export function ShoppingListGame() {
     setPhase("done");
   }
 
-  const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (e.key === "Escape") setPhase("idle");
-  });
-
-  useEffect(() => {
-    if (phase === "idle") return;
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [phase]);
+  useEscape(phase !== "idle" && phase !== "done", () => setPhase("idle"));
 
   const countdown = useCountdown(start);
   if (countdown.screen) return countdown.screen;

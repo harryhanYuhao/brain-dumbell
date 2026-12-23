@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { countdownStore } from "../../app/components/Countdown";
 import { ShoppingListGame } from "../../app/shopping-list/ShoppingListGame";
 import { bestKey, type Settings } from "../../app/shopping-list/settings";
 
@@ -72,6 +73,18 @@ describe("ShoppingListGame", () => {
     expect(screen.getByText("4/4")).toBeInTheDocument();
     expect(screen.getByText("New personal best")).toBeInTheDocument();
     expect(localStorage.getItem(bestKey(SHORT))).toBe("4");
+  });
+
+  it("keeps the results up when Esc cancels the countdown to another try", () => {
+    start();
+    for (const word of study()) fireEvent.click(screen.getByRole("button", { name: word }));
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+
+    act(() => countdownStore.save("normal"));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(screen.getByText("Get ready")).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.getByText("Items recalled")).toBeInTheDocument();
   });
 
   it("counts a lure as a false pick and costs a recalled word", () => {

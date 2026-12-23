@@ -391,7 +391,10 @@ export function TwoSnakesGame() {
   }
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
+    // Leave browser shortcuts such as Ctrl+S and Alt+← alone.
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "Escape") {
+      if (e.repeat) return; // held down: pause once rather than flicker
       if (phase === "playing") setPhase("paused");
       else if (phase === "paused") setPhase("playing");
       else setPhase("idle");

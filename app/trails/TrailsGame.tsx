@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Card,
   ExitButton,
@@ -16,6 +16,7 @@ import { useCountdown } from "../components/Countdown";
 import { seededRng, type Rng } from "../lib/random";
 import { recordBest } from "../lib/stored-value";
 import { createSettingsStore } from "../lib/settings-store";
+import { useEscape } from "../lib/use-escape";
 import { bestKey, COUNTS, trailsSettings, type Settings } from "./settings";
 
 // Circle diameter, in % of the board.
@@ -103,15 +104,7 @@ export function TrailsGame() {
     }
   }
 
-  const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (e.key === "Escape") setPhase("idle");
-  });
-
-  useEffect(() => {
-    if (phase !== "playing") return;
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [phase]);
+  useEscape(phase === "playing", () => setPhase("idle"));
 
   const countdown = useCountdown(start);
   if (countdown.screen) return countdown.screen;
@@ -220,6 +213,11 @@ function Board({
   wrong?: number | null;
   onTap?: (i: number, at: number) => void;
 }) {
+  // Laid out top to bottom rather than in answer order, so tabbing through the
+  // circles doesn't walk the trail for you.
+  const byPosition = points
+    .map((_, i) => i)
+    .sort((a, b) => points[a][1] - points[b][1] || points[a][0] - points[b][0]);
   return (
     <div
       className="relative mx-auto aspect-square w-full rounded-2xl bg-background"
@@ -235,13 +233,19 @@ function Board({
           strokeLinejoin="round"
         />
       </svg>
-      {points.map(([x, y], i) => (
+      {byPosition.map((i) => (
         <button
           key={i}
           type="button"
           disabled={!onTap}
           onPointerDown={(e) => {
             if (e.button === 0) onTap?.(i, e.timeStamp);
+          }}
+          onKeyDown={(e) => {
+            if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+              e.preventDefault();
+              onTap?.(i, e.timeStamp);
+            }
           }}
           className={`absolute grid -translate-1/2 touch-manipulation select-none place-items-center rounded-full border-2 text-sm font-bold transition-colors sm:text-base ${
             wrong === i
@@ -250,7 +254,7 @@ function Board({
                 ? "border-accent bg-accent text-white"
                 : "border-border bg-surface enabled:hover:border-accent"
           }`}
-          style={{ left: `${x}%`, top: `${y}%`, width: `${NODE}%`, height: `${NODE}%` }}
+          style={{ left: `${points[i][0]}%`, top: `${points[i][1]}%`, width: `${NODE}%`, height: `${NODE}%` }}
         >
           {names[i]}
         </button>

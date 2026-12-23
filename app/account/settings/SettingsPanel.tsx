@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { FormMessage, SubmitButton, TextField } from "../../components/form-parts";
+import { FormMessage, NameField, SubmitButton, TextField } from "../../components/form-parts";
 import { signOutAndForget } from "../../lib/account";
 import { authClient } from "../../lib/auth-client";
 import { readAllEntries } from "../../lib/stored-value";
@@ -41,7 +41,6 @@ function Section({
 
 export function SettingsPanel() {
   const { data: session } = authClient.useSession();
-  const router = useRouter();
   // RequireSession only renders this once someone is signed in.
   if (!session) return null;
   const { user } = session;
@@ -69,15 +68,7 @@ export function SettingsPanel() {
       </Section>
 
       <Section title="Sign out" description="Your progress stays in your account; it's removed from this device.">
-        <button
-          type="button"
-          className={secondaryButton}
-          onClick={async () => {
-            if (await signOutAndForget(user.id)) router.push("/");
-          }}
-        >
-          Sign out
-        </button>
+        <SignOut userId={user.id} />
       </Section>
 
       <Section
@@ -147,7 +138,7 @@ function Profile({ name, email, verified }: { name: string; email: string; verif
         )}
       </div>
       <form onSubmit={onSubmit} className="flex flex-col gap-3">
-        <TextField label="Name" name="name" defaultValue={name} required autoComplete="name" />
+        <NameField defaultValue={name} />
         {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
         <SubmitButton pending={pending}>Save name</SubmitButton>
       </form>
@@ -229,6 +220,37 @@ function DownloadData({ email }: { email: string }) {
     <button type="button" className={secondaryButton} onClick={download}>
       Download a copy (JSON)
     </button>
+  );
+}
+
+function SignOut({ userId }: { userId: string }) {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function signOut() {
+    setPending(true);
+    setFailed(false);
+    const result = await signOutAndForget(userId);
+    if (result === "signed-out") {
+      router.push("/");
+      return; // stay "pending" while the page changes
+    }
+    setPending(false);
+    setFailed(result === "failed");
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <button type="button" className={secondaryButton} onClick={signOut} disabled={pending}>
+        {pending ? "Signing out…" : "Sign out"}
+      </button>
+      {failed && (
+        <FormMessage tone="error">
+          Couldn&apos;t sign you out. Check your connection and try again.
+        </FormMessage>
+      )}
+    </div>
   );
 }
 

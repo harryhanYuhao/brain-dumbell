@@ -30,6 +30,9 @@ type Phase = "idle" | "playing" | "done";
 type Status = "solving" | "solved" | "missed";
 type Result = { link: Link; solved: boolean; ms: number };
 
+/** The answer counts as soon as it's typed, so an Enter this soon after was meant for the box. */
+const LATE_ENTER_MS = 600;
+
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 
 export function MissingLinkGame() {
@@ -45,6 +48,7 @@ export function MissingLinkGame() {
   const [remaining, setRemaining] = useState(0);
   const [best, setBest] = useState<{ value: number; isNew: boolean } | null>(null);
   const startedAt = useRef(0);
+  const solvedAt = useRef(-Infinity);
   const input = useRef<HTMLInputElement>(null);
 
   const link = hand[index];
@@ -69,7 +73,9 @@ export function MissingLinkGame() {
 
   function settle(solved: boolean) {
     if (phase !== "playing" || status !== "solving" || !link) return;
-    const ms = solved ? Math.min(round.seconds * 1000, performance.now() - startedAt.current) : round.seconds * 1000;
+    const now = performance.now();
+    if (solved) solvedAt.current = now;
+    const ms = solved ? Math.min(round.seconds * 1000, now - startedAt.current) : round.seconds * 1000;
     setResults((r) => [...r, { link, solved, ms }]);
     setStatus(solved ? "solved" : "missed");
   }
@@ -123,7 +129,7 @@ export function MissingLinkGame() {
     if (e.target instanceof HTMLInputElement) return;
     if (e.key === "Enter" && status !== "solving") {
       e.preventDefault();
-      next();
+      if (!e.repeat && performance.now() - solvedAt.current >= LATE_ENTER_MS) next();
     }
   });
 

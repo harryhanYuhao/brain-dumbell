@@ -14,7 +14,7 @@ export function GamesPanel() {
   const tracked = games.filter((g) => g.metric);
   const played = tracked.filter((g) => g.records.length > 0);
   const records = played.reduce((n, g) => n + g.records.length, 0);
-  const lastPlayed = Math.max(0, ...played.map((g) => g.latest?.updatedAt ?? 0));
+  const latestBest = Math.max(0, ...played.map((g) => g.latest?.updatedAt ?? 0));
 
   return (
     <div className="flex flex-col gap-8">
@@ -29,7 +29,7 @@ export function GamesPanel() {
       <dl className="grid gap-3 sm:grid-cols-3">
         <Stat label="Games played" value={`${played.length} / ${tracked.length}`} />
         <Stat label="Personal bests" value={records} />
-        <Stat label="Last played" value={played.length ? timeAgo(lastPlayed) : "—"} />
+        <Stat label="Latest best" value={played.length ? timeAgo(latestBest) : "—"} />
       </dl>
 
       {categories.map((category) => (
@@ -84,7 +84,7 @@ function GameRow({ game }: { game: GameSummary }) {
         <p className="truncate font-medium">{exercise.name}</p>
         <p className="truncate text-xs text-muted">
           {latest
-            ? `Played ${timeAgo(latest.updatedAt)}${latest.level ? ` · ${DIFFICULTY_NAMES[latest.level]}` : ""}`
+            ? `Best set ${timeAgo(latest.updatedAt)}${latest.level ? ` · ${DIFFICULTY_NAMES[latest.level]}` : ""}`
             : metric
               ? "Not played yet"
               : "No best score kept"}

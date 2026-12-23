@@ -15,6 +15,21 @@ export function TextField({
   );
 }
 
+/** `required` alone would accept a name made of spaces. Trim the value on submit. */
+export function NameField({ defaultValue }: { defaultValue?: string }) {
+  return (
+    <TextField
+      label="Name"
+      name="name"
+      defaultValue={defaultValue}
+      required
+      pattern=".*\S.*"
+      title="Enter your name"
+      autoComplete="name"
+    />
+  );
+}
+
 export function SubmitButton({ pending, children }: { pending: boolean; children: ReactNode }) {
   return (
     <button

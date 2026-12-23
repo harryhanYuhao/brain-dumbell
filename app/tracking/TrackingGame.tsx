@@ -17,6 +17,7 @@ import { seededRng, shuffle } from "../lib/random";
 import { recordBest } from "../lib/stored-value";
 import { DOT_R, dotCountFor, FIELD_H, scorePicks, spawn, speedFor, step, type Dot } from "./tracking";
 import { createSettingsStore } from "../lib/settings-store";
+import { useEscape } from "../lib/use-escape";
 import { bestKey, TARGET_RANGE, TRACK_TIMES, trackingSettings, type Settings } from "./settings";
 
 export const LIVES = 3;
@@ -128,15 +129,7 @@ export function TrackingGame() {
     setPhase("feedback");
   }
 
-  const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (e.key === "Escape") setPhase("idle");
-  });
-
-  useEffect(() => {
-    if (phase === "idle" || phase === "done") return;
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [phase]);
+  useEscape(phase !== "idle" && phase !== "done", () => setPhase("idle"));
 
   if (phase === "idle") {
     const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>

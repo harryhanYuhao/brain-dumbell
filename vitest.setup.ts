@@ -12,8 +12,8 @@ beforeEach(() => {
 // React Testing Library only auto-cleans when Vitest globals are enabled.
 afterEach(() => {
   cleanup();
-  // Stores keep an in-memory copy of what they last saved, which outlives
-  // localStorage.clear(); this resets those too, so tests never share settings.
+  // A store holds on to a value it couldn't save (see the tests that block
+  // storage), which outlives localStorage.clear(); this resets those too.
   clearAllEntries();
   localStorage.clear();
 });

@@ -45,6 +45,7 @@ export function TimeSenseGame() {
   const [exampleMs, setExampleMs] = useState(0);
   const startedAt = useRef(0);
   const exampleStartedAt = useRef(0);
+  const pad = useRef<HTMLButtonElement>(null);
 
   // Show what the target feels like: a bar filling up over exactly `target` seconds.
   function showExample() {
@@ -109,10 +110,12 @@ export function TimeSenseGame() {
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.key === "Escape") return setPhase("idle");
-    if ((e.key === " " || e.key === "Enter") && !e.repeat) {
-      e.preventDefault();
-      act(e.timeStamp);
-    }
+    if (e.key !== " " && e.key !== "Enter") return;
+    // Exit and "Show me again" handle their own keys.
+    const button = e.target instanceof Element ? e.target.closest("button") : null;
+    if (button && button !== pad.current) return;
+    e.preventDefault();
+    if (!e.repeat) act(e.timeStamp);
   });
 
   useEffect(() => {
@@ -214,6 +217,7 @@ export function TimeSenseGame() {
           <ExitButton onClick={() => setPhase("idle")} />
         </div>
         <button
+          ref={pad}
           type="button"
           onPointerDown={(e) => {
             if (e.button === 0) act(e.timeStamp);

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { authClient } from "../lib/auth-client";
-import { FormMessage, SubmitButton, TextField, linkClass } from "../components/form-parts";
+import { FormMessage, NameField, SubmitButton, TextField, linkClass } from "../components/form-parts";
 
 // Where the link in the verification email lands.
 const VERIFIED_URL = "/email-verified";
@@ -68,7 +68,7 @@ export function SignUpForm() {
     setError(null);
     setAlreadyRegistered(false);
     const { error } = await authClient.signUp.email({
-      name: field(e, "name"),
+      name: field(e, "name").trim(),
       email,
       password: field(e, "password"),
       callbackURL: VERIFIED_URL,
@@ -92,7 +92,7 @@ export function SignUpForm() {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <h1 className="text-2xl font-semibold">Create an account</h1>
-      <TextField label="Name" name="name" required autoComplete="name" />
+      <NameField />
       <TextField label="Email" name="email" type="email" required autoComplete="email" />
       <TextField
         label="Password"

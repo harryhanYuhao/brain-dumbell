@@ -4,17 +4,19 @@ import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } fro
 import {
   Card,
   Field,
-  LevelBadge,
   PrimaryButton,
   ProgressBar,
+  ResultHeadline,
   SecondaryButton,
   Segmented,
   Stat,
   Stepper,
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
-import { readNumber, writeNumber } from "../lib/stored-value";
+import { shuffle } from "../lib/random";
+import { recordBest } from "../lib/stored-value";
 import { createSettingsStore } from "../lib/settings-store";
+import { useEscape } from "../lib/use-escape";
 import { bestKey, N_RANGE, nbackSettings, SPEEDS, type Settings } from "./settings";
 
 const STIMULUS_MS = 500;
@@ -44,11 +46,7 @@ type Phase = "idle" | "playing" | "done";
  * one n back, so every round has a fair number of matches.
  */
 function makeSequence(length: number, n: number, choices: number) {
-  const scorable = Array.from({ length: length - n }, (_, i) => i + n);
-  for (let i = scorable.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [scorable[i], scorable[j]] = [scorable[j], scorable[i]];
-  }
+  const scorable = shuffle(Array.from({ length: length - n }, (_, i) => i + n));
   const targets = new Set(scorable.slice(0, Math.round(scorable.length * TARGET_RATE)));
   const seq: number[] = [];
   for (let i = 0; i < length; i++) {
@@ -104,7 +102,7 @@ export function NBackGame() {
   const [stimOn, setStimOn] = useState(false);
   const [responses, setResponses] = useState<Responses>([]);
   const [feedback, setFeedback] = useState<Partial<Record<Channel, "hit" | "wrong">>>({});
-  const [best, setBest] = useState<{ accuracy: number; isNew: boolean } | null>(null);
+  const [best, setBest] = useState<{ value: number; isNew: boolean } | null>(null);
   const responsesRef = useRef<Responses>([]);
 
   const channels: Channel[] =
@@ -136,11 +134,8 @@ export function NBackGame() {
         scoreChannel(c === "position" ? round.positions : round.letters, round.settings.n, responsesRef.current, c),
       );
       const accuracy = Math.round((scores.reduce((a, s) => a + s.accuracy, 0) / scores.length) * 100);
-      const key = bestKey(round.settings);
-      const previous = readNumber(key) ?? 0;
-      if (accuracy > previous) writeNumber(key, accuracy);
-      const score = Math.max(accuracy, previous);
-      setBest(score > 0 ? { accuracy: score, isNew: accuracy > previous } : null);
+      const recorded = recordBest(bestKey(round.settings), accuracy);
+      setBest(recorded.value > 0 ? recorded : null);
       setPhase("done");
       return;
     }
@@ -189,6 +184,8 @@ export function NBackGame() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [phase]);
+
+  useEscape(phase === "playing", () => setPhase("idle"));
 
   if (phase === "idle" || !round) {
     const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
@@ -256,21 +253,13 @@ export function NBackGame() {
     return (
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
-          <div className="flex flex-col items-center gap-1">
-            <div className="mb-1">
-              <LevelBadge level={nbackSettings.levelOf(round.settings)} />
-            </div>
-            <p className="text-sm uppercase tracking-widest text-muted">Accuracy at {n}-back</p>
-            <p className="text-7xl font-bold tabular-nums">{accuracy}%</p>
-            {best?.isNew ? (
-              <p className="font-medium text-accent">New personal best</p>
-            ) : (
-              best && <p className="text-sm text-muted">Personal best: {best.accuracy}%</p>
-            )}
-            <p className="mt-2 text-xs text-muted">
-              {round.settings.mode} · {SPEEDS.find((s) => s.value === round.settings.intervalMs)?.label.toLowerCase()}
-            </p>
-          </div>
+          <ResultHeadline
+            level={nbackSettings.levelOf(round.settings)}
+            label={`Accuracy at ${n}-back`}
+            value={`${accuracy}%`}
+            best={best && { ...best, value: `${best.value}%` }}
+            meta={`${round.settings.mode} · ${SPEEDS.find((s) => s.value === round.settings.intervalMs)?.label.toLowerCase()}`}
+          />
           {scores.map((s) => (
             <div key={s.channel} className="flex w-full max-w-md flex-col gap-2">
               {scores.length > 1 && (
@@ -362,7 +351,7 @@ export function NBackGame() {
           ))}
         </div>
         <button type="button" onClick={() => setPhase("idle")} className="mx-auto text-xs text-muted hover:text-foreground">
-          Quit round
+          Quit round <span className="hidden sm:inline">· Esc</span>
         </button>
       </div>
     </Card>

@@ -13,6 +13,7 @@ import {
   Stat,
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
+import { mean } from "../lib/stats";
 import { recordBest } from "../lib/stored-value";
 import { createSettingsStore } from "../lib/settings-store";
 import { RHYTHMS, TEMPOS, bestKey, polyrhythmSettings, type Settings } from "./settings";
@@ -29,7 +30,15 @@ const PITCH: Record<Hand, number> = { left: 440, right: 880 };
 
 type Hand = "left" | "right";
 type Phase = "idle" | "playing" | "done";
-type Round = Settings & { counts: Record<Hand, number>; cycleMs: number; t0: number };
+type Round = Settings & {
+  counts: Record<Hand, number>;
+  cycleMs: number;
+  /** The first scored beat, in seconds on the audio clock. */
+  firstBeat: number;
+  /** When that beat is heard, on the performance.now() clock: a guess until `aligned`. */
+  t0: number;
+  aligned: boolean;
+};
 /** Signed timing error for every scored beat, null if it was never tapped. */
 type Beats = Record<Hand, (number | null)[]>;
 
@@ -51,8 +60,13 @@ function onBeatPercent(beats: Beats) {
   return Math.round((onBeat / all.length) * 100);
 }
 
-function mean(values: number[]) {
-  return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
+/**
+ * When the sound due at `audioTime` is heard, on the performance.now() clock.
+ * Null until something is coming out of the speakers.
+ */
+function heardAt(ctx: AudioContext, audioTime: number) {
+  const { contextTime, performanceTime } = ctx.getOutputTimestamp();
+  return contextTime && performanceTime ? performanceTime + (audioTime - contextTime) * 1000 : null;
 }
 
 function click(ctx: AudioContext, out: AudioNode, at: number, freq: number, accent: boolean) {
@@ -139,6 +153,16 @@ export function PolyrhythmGame() {
     const step = () => {
       const t = performance.now();
       setNow(t);
+      // How late sound comes out (a quarter of a second on some wireless
+      // headphones) is only known while it plays, so line the beats up with it
+      // during the last count-in cycle.
+      if (!round.aligned && audio.current && t > round.t0 - round.cycleMs) {
+        const heard = heardAt(audio.current.ctx, round.firstBeat);
+        if (heard !== null) {
+          setRound({ ...round, aligned: true, t0: heard });
+          return; // this effect starts over with the new time
+        }
+      }
       // Allow late taps on the final beats before finishing.
       if (t > endAt + 250) {
         setBest(recordBest(bestKey(round), onBeatPercent(beatsRef.current)));
@@ -173,17 +197,13 @@ export function PolyrhythmGame() {
       }
     }
 
-    // Clicks are scheduled on the audio clock but heard after the output
-    // latency, so score against when the beat reaches the ears.
-    const latencyMs =
-      (((ctx as AudioContext & { baseLatency?: number }).baseLatency ?? 0) +
-        ((ctx as AudioContext & { outputLatency?: number }).outputLatency ?? 0)) *
-      1000;
     setRound({
       ...settings,
       counts,
       cycleMs,
-      t0: performance.now() + leadMs + COUNT_IN * cycleMs + latencyMs,
+      firstBeat: audioStart + (COUNT_IN * cycleMs) / 1000,
+      t0: performance.now() + leadMs + COUNT_IN * cycleMs,
+      aligned: false,
     });
     beatsRef.current = {
       left: Array(counts.left * CYCLES).fill(null),

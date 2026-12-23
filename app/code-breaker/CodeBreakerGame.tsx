@@ -121,14 +121,14 @@ export function CodeBreakerGame() {
       return;
     }
     if (phase !== "playing" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-    const target = e.target as Element | null;
-    if (target?.closest?.("button, a, input, textarea, select")) return;
     if (e.key === "Backspace") {
       e.preventDefault();
       setDraft((d) => d.slice(0, -1));
       return;
     }
     if (e.key === "Enter") {
+      // A focused button handles its own Enter.
+      if (e.target instanceof Element && e.target.closest("button")) return;
       e.preventDefault();
       if (outcome === "guessing") submit();
       else nextPuzzle();

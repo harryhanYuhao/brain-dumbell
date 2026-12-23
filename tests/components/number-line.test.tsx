@@ -69,6 +69,18 @@ describe("NumberLineGame", () => {
     expect(screen.getByText(new RegExp(`by ${off.toFixed(1)}% of the line`))).toBeInTheDocument();
   });
 
+  it("doesn't finish the run after leaving it on the last number", () => {
+    const round = start();
+    for (let i = 0; i < 10; i++) {
+      tapAt(target());
+      if (i < 9) advance(FEEDBACK_MS);
+    }
+    fireEvent.keyDown(window, { key: "Escape" });
+    advance(FEEDBACK_MS * 2);
+    expect(screen.getByRole("button", { name: "Start" })).toBeInTheDocument();
+    expect(localStorage.getItem(bestKey(round))).toBeNull();
+  });
+
   it("averages the errors as a share of the line and keeps the lowest", () => {
     const round = start();
     for (let i = 0; i < 10; i++) {

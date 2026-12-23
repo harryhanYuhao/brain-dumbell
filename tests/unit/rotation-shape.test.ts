@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shapeBounds } from "../../app/rotation/RotationGame";
+import { makeTrial, shapeBounds } from "../../app/rotation/RotationGame";
 import { seededRng } from "../../app/lib/random";
 
 type Cell = readonly [number, number];
@@ -38,6 +38,19 @@ function randomShape(size: number, rng: () => number): Cell[] {
   }
   return cells;
 }
+
+describe("makeTrial", () => {
+  it.each(["right", "any"] as const)("turns one shape well away from the other (%s angles)", (angles) => {
+    const rng = seededRng(5);
+    for (let i = 0; i < 2000; i++) {
+      const { leftDeg, rightDeg } = makeTrial({ durationSec: 60, cells: 5, angles }, rng);
+      const turn = (rightDeg - leftDeg + 360) % 360;
+      // Regression: at any angle, the two could come out side by side at almost
+      // the same angle, with nothing left to turn.
+      expect(Math.min(turn, 360 - turn)).toBeGreaterThanOrEqual(30);
+    }
+  });
+});
 
 describe("shapeBounds", () => {
   it("fits every corner of the shape, at any angle", () => {

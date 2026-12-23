@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { keyIdFor } from "../../app/account/best-scores";
 import { exercises } from "../../app/exercises";
@@ -14,6 +15,13 @@ describe("game difficulty levels", () => {
     for (const id of ids) expect(storageIds).toContain(id);
     expect(gameSettingsFor("nback")).toBe(nbackSettings);
     expect(gameSettingsFor("reaction")).toBeUndefined();
+  });
+
+  it("registers every exercise that has settings", () => {
+    const missing = exercises.filter(
+      (e) => existsSync(`app${e.href}/settings.ts`) && !gameSettingsFor(keyIdFor(e)),
+    );
+    expect(missing.map((e) => e.name)).toEqual([]);
   });
 
   describe.each(GAME_SETTINGS.map((game) => [game.id, game] as const))("%s", (id, game) => {

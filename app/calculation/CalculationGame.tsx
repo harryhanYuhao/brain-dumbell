@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Card, LevelBadge, PrimaryButton, Stat } from "../components/ui";
-import { readNumber, writeNumber } from "../lib/stored-value";
+import { Card, PrimaryButton, ProgressBar, ResultHeadline, SecondaryButton, Stat } from "../components/ui";
+import { recordBest } from "../lib/stored-value";
+import { useEscape } from "../lib/use-escape";
 import { ProblemView } from "./ProblemView";
 import {
   NUMBER_TYPES,
@@ -47,9 +48,7 @@ export function CalculationGame() {
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [remaining, setRemaining] = useState(0);
   const [flash, setFlash] = useState<"right" | "wrong" | "invalid" | null>(null);
-  const [best, setBest] = useState<{ score: number; isNew: boolean } | null>(
-    null,
-  );
+  const [best, setBest] = useState<{ value: number; isNew: boolean } | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const attemptsRef = useRef<Attempt[]>([]);
@@ -63,10 +62,7 @@ export function CalculationGame() {
       setRemaining(left);
       if (left === 0) {
         clearInterval(id);
-        const score = attemptsRef.current.filter((x) => x.correct).length;
-        const previous = readNumber(bestKey(round)) ?? 0;
-        if (score > previous) writeNumber(bestKey(round), score);
-        setBest({ score: Math.max(score, previous), isNew: score > previous });
+        setBest(recordBest(bestKey(round), attemptsRef.current.filter((x) => x.correct).length));
         setPhase("done");
       }
     }, 50);
@@ -76,6 +72,8 @@ export function CalculationGame() {
   useEffect(() => {
     if (phase === "playing") inputRef.current?.focus();
   }, [phase]);
+
+  useEscape(phase === "playing", () => setPhase("idle"));
 
   function start() {
     attemptsRef.current = [];
@@ -87,6 +85,13 @@ export function CalculationGame() {
     setRemaining(settings.durationSec * 1000);
     setProblem(generateProblem(settings));
     setPhase("playing");
+  }
+
+  function type(text: string) {
+    // Many keyboards, and phones' number pads, write decimals with a comma.
+    const typed = round.numberType === "decimal" ? text.replace(/,/g, ".") : text;
+    setAnswer(typed.replace(/[^0-9./\- −]/g, ""));
+    if (flash === "invalid") setFlash(null);
   }
 
   function submit(event: React.FormEvent) {
@@ -134,23 +139,13 @@ export function CalculationGame() {
     return (
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
-          <div className="flex flex-col items-center gap-1">
-            <div className="mb-1">
-              <LevelBadge level={calculationSettings.levelOf(round)} />
-            </div>
-            <p className="text-sm uppercase tracking-widest text-muted">
-              Correct answers
-            </p>
-            <p className="text-7xl font-bold tabular-nums">{correctCount}</p>
-            {best?.isNew ? (
-              <p className="font-medium text-accent">New personal best</p>
-            ) : (
-              best && (
-                <p className="text-sm text-muted">Personal best: {best.score}</p>
-              )
-            )}
-            <p className="mt-2 text-xs text-muted">{summary(round)}</p>
-          </div>
+          <ResultHeadline
+            level={calculationSettings.levelOf(round)}
+            label="Correct answers"
+            value={correctCount}
+            best={best}
+            meta={summary(round)}
+          />
           <dl className="grid w-full max-w-sm grid-cols-2 gap-4">
             <Stat label="Attempted" value={attempts.length} />
             <Stat label="Accuracy" value={`${accuracy}%`} />
@@ -178,13 +173,7 @@ export function CalculationGame() {
           )}
           <div className="flex flex-wrap justify-center gap-3">
             <PrimaryButton onClick={countdown.begin}>Try again</PrimaryButton>
-            <button
-              type="button"
-              onClick={() => setPhase("idle")}
-              className="rounded-full border border-border px-6 py-3 font-semibold transition hover:border-accent"
-            >
-              Change settings
-            </button>
+            <SecondaryButton onClick={() => setPhase("idle")}>Change settings</SecondaryButton>
           </div>
         </div>
       </Card>
@@ -192,7 +181,6 @@ export function CalculationGame() {
   }
 
   const seconds = Math.ceil(remaining / 1000);
-  const progress = remaining / (round.durationSec * 1000);
   const hint = answerHint(round);
   const needsText = round.numberType === "fraction" || round.allowNegative;
 
@@ -207,12 +195,7 @@ export function CalculationGame() {
             {correctCount} <span className="text-muted">correct</span>
           </span>
         </div>
-        <div className="h-2 overflow-hidden rounded-full bg-accent-soft">
-          <div
-            className="h-full rounded-full bg-accent"
-            style={{ width: `${progress * 100}%` }}
-          />
-        </div>
+        <ProgressBar value={remaining / (round.durationSec * 1000)} />
         <form
           onSubmit={submit}
           className="flex flex-col items-center gap-6 py-6"
@@ -235,10 +218,7 @@ export function CalculationGame() {
             autoComplete="off"
             aria-label="Your answer"
             value={answer}
-            onChange={(e) => {
-              setAnswer(e.target.value.replace(/[^0-9./\- −]/g, ""));
-              if (flash === "invalid") setFlash(null);
-            }}
+            onChange={(e) => type(e.target.value)}
             className={`w-48 rounded-xl border-2 bg-background px-4 py-3 text-center font-mono text-3xl tabular-nums outline-none transition-colors focus:border-accent ${flash === "right"
                 ? "border-success"
                 : flash === "wrong" || flash === "invalid"
@@ -255,7 +235,7 @@ export function CalculationGame() {
             onClick={() => setPhase("idle")}
             className="text-xs text-muted hover:text-foreground"
           >
-            Quit round
+            Quit round <span className="hidden sm:inline">· Esc</span>
           </button>
         </form>
       </div>

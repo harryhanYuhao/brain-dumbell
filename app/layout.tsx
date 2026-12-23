@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
+import { SiteAnalytics } from "./components/SiteAnalytics";
 import { SiteHeader } from "./components/SiteHeader";
 import { SyncProvider } from "./components/SyncProvider";
-import { Analytics } from "@vercel/analytics/next"
-import { GoogleAnalytics } from "@next/third-parties/google";
-import { SpeedInsights } from "@vercel/speed-insights/next"
 import "./globals.css";
 
 const geistSans = Geist({
@@ -51,9 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Link>
         </footer>
       </body>
-      <Analytics />
-      <GoogleAnalytics gaId="G-EP1ERTJCNT" />
-      <SpeedInsights />
+      <SiteAnalytics />
     </html>
   );
 }

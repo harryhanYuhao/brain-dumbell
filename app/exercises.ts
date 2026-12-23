@@ -253,15 +253,6 @@ export const exercises: Exercise[] = [
     category: "reasoning",
   },
   {
-    href: "/matrix",
-    name: "Matrix Logic",
-    tagline: "Fluid reasoning",
-    description:
-      "Work out the rules running along every row of a 3×3 grid and fill in the missing piece: pick it from eight, or build it yourself. Starts with one rule and ends with four.",
-    icon: "⊞",
-    category: "reasoning",
-  },
-  {
     href: "/paper-folding",
     name: "Fold & Punch",
     tagline: "Spatial visualization",
@@ -361,16 +352,6 @@ export const exercises: Exercise[] = [
     category: "reasoning",
   },
   {
-    href: "/gem-hunt",
-    name: "Gem Hunt",
-    tagline: "Spatial working memory",
-    description:
-      "Open chests to find a hidden gem, then the next, and the next. Each chest gives up a gem only once, so remember where you've already struck lucky. Modelled on the CANTAB spatial working memory test.",
-    icon: "◆",
-    category: "memory",
-    isNew: true,
-  },
-  {
     href: "/juggle",
     name: "Juggle",
     tagline: "Memory under load",
@@ -388,16 +369,6 @@ export const exercises: Exercise[] = [
       "Walk a few legs across an empty field, then point back to where you started. Path integration, the skill it tests, is one of the first to falter in Alzheimer's disease.",
     icon: "⌂",
     category: "memory",
-    isNew: true,
-  },
-  {
-    href: "/card-sort",
-    name: "Card Sort",
-    tagline: "Cognitive flexibility",
-    description:
-      "Sort each card by colour, shape or number, but nobody tells you which. Work the rule out from right and wrong, then notice when it secretly changes. The Wisconsin card sort, as a game.",
-    icon: "♠",
-    category: "attention",
     isNew: true,
   },
   {

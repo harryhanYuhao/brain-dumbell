@@ -31,7 +31,8 @@ export function SiteHeader() {
             🧠
           </span>
           Brain Dumbell
-          <span className="pl-2 text-muted font-medium">{inExercise ? "Exercises" : ""}</span>
+          {/* No room for it on a phone, where the logo still leads there. */}
+          {inExercise && <span className="hidden pl-2 font-medium text-muted sm:inline">Exercises</span>}
         </Link>
         <div className="flex items-center gap-1">
           <Link

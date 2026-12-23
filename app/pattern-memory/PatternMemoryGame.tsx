@@ -13,6 +13,7 @@ import { SetupCard } from "../components/SetupCard";
 import { shuffle } from "../lib/random";
 import { recordBest } from "../lib/stored-value";
 import { createSettingsStore } from "../lib/settings-store";
+import { useEscape } from "../lib/use-escape";
 import { bestKey, patternMemorySettings, type Settings } from "./settings";
 
 const LIVES = 3;
@@ -107,15 +108,7 @@ export function PatternMemoryGame() {
     }
   }
 
-  const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (e.key === "Escape") setPhase("idle");
-  });
-
-  useEffect(() => {
-    if (phase === "idle" || phase === "done") return;
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [phase]);
+  useEscape(phase !== "idle" && phase !== "done", () => setPhase("idle"));
 
   if (phase === "idle") {
     return (

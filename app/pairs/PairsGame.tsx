@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Card,
   ExitButton,
@@ -16,6 +16,7 @@ import { useCountdown } from "../components/Countdown";
 import { shuffle } from "../lib/random";
 import { recordBest } from "../lib/stored-value";
 import { createSettingsStore } from "../lib/settings-store";
+import { useEscape } from "../lib/use-escape";
 import { bestKey, PAIR_COUNTS, pairsSettings, type Settings } from "./settings";
 
 const SYMBOLS = ["🍎", "🚀", "🎲", "🌵", "🐙", "🎸", "⚽", "🌙", "🍩", "🦊", "🔑", "🎈"];
@@ -93,15 +94,7 @@ export function PairsGame() {
     }
   }
 
-  const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (e.key === "Escape") setPhase("idle");
-  });
-
-  useEffect(() => {
-    if (phase !== "playing") return;
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [phase]);
+  useEscape(phase === "playing", () => setPhase("idle"));
 
   const countdown = useCountdown(start);
   if (countdown.screen) return countdown.screen;

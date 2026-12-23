@@ -154,7 +154,9 @@ export function SymbolDigitGame() {
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.key === "Escape") return setPhase("idle");
-    if (!e.repeat && /^[1-9]$/.test(e.key)) answer(Number(e.key), e.timeStamp);
+    // With Ctrl or Cmd, a digit switches browser tabs.
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[1-9]$/.test(e.key)) answer(Number(e.key), e.timeStamp);
   });
 
   useEffect(() => {

@@ -1,25 +1,30 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Card, Field, LevelBadge, PrimaryButton, Stat, Stepper, Switch } from "../components/ui";
+import {
+  Card,
+  Field,
+  PrimaryButton,
+  ResultHeadline,
+  SecondaryButton,
+  Stat,
+  Stepper,
+  Switch,
+} from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
 import { useCountdown } from "../components/Countdown";
-import { readNumber, writeNumber } from "../lib/stored-value";
+import { shuffle } from "../lib/random";
+import { recordBest } from "../lib/stored-value";
 import { createSettingsStore } from "../lib/settings-store";
+import { useEscape } from "../lib/use-escape";
 import { SIZE_RANGE, bestKey, schulteSettings, type Settings } from "./settings";
 
 const store = createSettingsStore(schulteSettings);
 
 type Phase = "idle" | "playing" | "done";
 
-function shuffled(count: number) {
-  const cells = Array.from({ length: count }, (_, i) => i + 1);
-  for (let i = cells.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [cells[i], cells[j]] = [cells[j], cells[i]];
-  }
-  return cells;
-}
+/** The numbers 1 to `count` in a random order. */
+const scramble = (count: number) => shuffle(Array.from({ length: count }, (_, i) => i + 1));
 
 function formatTime(ms: number, decimals = 2) {
   return `${(ms / 1000).toFixed(decimals)}s`;
@@ -45,7 +50,7 @@ export function SchulteGame() {
   const [mistakes, setMistakes] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const [miss, setMiss] = useState<{ value: number; id: number } | null>(null);
-  const [best, setBest] = useState<{ ms: number; isNew: boolean } | null>(null);
+  const [best, setBest] = useState<{ value: number; isNew: boolean } | null>(null);
   const startedAt = useRef(0);
   const missCount = useRef(0);
 
@@ -63,9 +68,11 @@ export function SchulteGame() {
     return () => clearTimeout(id);
   }, [miss]);
 
+  useEscape(phase === "playing", () => setPhase("idle"));
+
   function start() {
     setRound(settings);
-    setCells(shuffled(settings.size * settings.size));
+    setCells(scramble(settings.size * settings.size));
     setNext(1);
     setMistakes(0);
     setElapsed(0);
@@ -90,15 +97,12 @@ export function SchulteGame() {
     if (value === total) {
       const ms = at - startedAt.current;
       setElapsed(ms);
-      const previous = readNumber(bestKey(round));
-      const isNew = previous === null || ms < previous;
-      if (isNew) writeNumber(bestKey(round), ms);
-      setBest({ ms: isNew ? ms : previous, isNew });
+      setBest(recordBest(bestKey(round), ms));
       setPhase("done");
       return;
     }
     setNext(value + 1);
-    if (round.reshuffle) setCells(shuffled(total));
+    if (round.reshuffle) setCells(scramble(total));
   }
 
   const countdown = useCountdown(start);
@@ -149,36 +153,20 @@ export function SchulteGame() {
     return (
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
-          <div className="flex flex-col items-center gap-1">
-            <div className="mb-1">
-              <LevelBadge level={schulteSettings.levelOf(round)} />
-            </div>
-            <p className="text-sm uppercase tracking-widest text-muted">Your time</p>
-            <p className="text-7xl font-bold tabular-nums">{formatTime(elapsed)}</p>
-            {best?.isNew ? (
-              <p className="font-medium text-accent">New personal best</p>
-            ) : (
-              best && <p className="text-sm text-muted">Personal best: {formatTime(best.ms)}</p>
-            )}
-            <p className="mt-2 text-xs text-muted">
-              {round.size} × {round.size}
-              {round.markFound ? "" : " · unmarked"}
-              {round.reshuffle ? " · reshuffling" : ""}
-            </p>
-          </div>
+          <ResultHeadline
+            level={schulteSettings.levelOf(round)}
+            label="Your time"
+            value={formatTime(elapsed)}
+            best={best && { ...best, value: formatTime(best.value) }}
+            meta={`${round.size} × ${round.size}${round.markFound ? "" : " · unmarked"}${round.reshuffle ? " · reshuffling" : ""}`}
+          />
           <dl className="grid w-full max-w-sm grid-cols-2 gap-4">
             <Stat label="Mistakes" value={mistakes} />
             <Stat label="Per number" value={formatTime(elapsed / total)} />
           </dl>
           <div className="flex flex-wrap justify-center gap-3">
             <PrimaryButton onClick={countdown.begin}>Try again</PrimaryButton>
-            <button
-              type="button"
-              onClick={() => setPhase("idle")}
-              className="rounded-full border border-border px-6 py-3 font-semibold transition hover:border-accent"
-            >
-              Change settings
-            </button>
+            <SecondaryButton onClick={() => setPhase("idle")}>Change settings</SecondaryButton>
           </div>
         </div>
       </Card>
@@ -249,7 +237,7 @@ export function SchulteGame() {
           onClick={() => setPhase("idle")}
           className="mx-auto text-xs text-muted hover:text-foreground"
         >
-          Quit round
+          Quit round <span className="hidden sm:inline">· Esc</span>
         </button>
       </div>
     </Card>

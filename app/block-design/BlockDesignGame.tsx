@@ -85,10 +85,10 @@ export function BlockDesignGame() {
   });
 
   useEffect(() => {
-    if (!solved) return;
+    if (phase !== "playing" || !solved) return;
     const id = setTimeout(nextDesign, SOLVED_MS);
     return () => clearTimeout(id);
-  }, [solved]);
+  }, [phase, solved]);
 
   // The clock on screen; the times themselves come from the clicks.
   useEffect(() => {

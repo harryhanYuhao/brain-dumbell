@@ -206,6 +206,23 @@ describe("TwoSnakesGame", () => {
     expect(screen.getByText("Food eaten")).toBeInTheDocument();
   });
 
+  it("pauses once when Escape is held down", () => {
+    start();
+    press("Escape");
+    for (let i = 0; i < 3; i++) {
+      fireEvent.keyDown(window, { code: "Escape", key: "Escape", repeat: true });
+    }
+    expect(screen.getByText("Paused")).toBeInTheDocument();
+  });
+
+  it("leaves browser shortcuts to the browser", () => {
+    start();
+    // fireEvent returns false when a handler keeps the key for itself.
+    expect(press("KeyS")).toBe(false);
+    expect(fireEvent.keyDown(window, { code: "KeyS", key: "s", ctrlKey: true })).toBe(true);
+    expect(fireEvent.keyDown(window, { code: "ArrowLeft", key: "ArrowLeft", altKey: true })).toBe(true);
+  });
+
   it("quits back to the setup card from pause or with Exit", () => {
     start();
     press("Escape");

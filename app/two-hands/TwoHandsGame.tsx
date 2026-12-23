@@ -14,6 +14,7 @@ import {
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
 import { useCountdown } from "../components/Countdown";
+import { mean } from "../lib/stats";
 import { recordBest } from "../lib/stored-value";
 import { createSettingsStore } from "../lib/settings-store";
 import { DURATIONS, bestKey, twoHandsSettings, type Settings } from "./settings";
@@ -65,10 +66,6 @@ function makePair(): Pair {
     left: { dir: randomDir(), ...a, doneAt: null },
     right: { dir: randomDir(), ...b, doneAt: null },
   };
-}
-
-function mean(values: number[]) {
-  return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
 }
 
 function Arrow({ dir, className }: { dir: Dir; className: string }) {

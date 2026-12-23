@@ -122,6 +122,39 @@ describe("createStoredValue", () => {
     expect(setItem).toHaveBeenCalled();
   });
 
+  it("shows the newest value when storage is full, not the last one that fitted", () => {
+    const key = "brain-dumbell:full-test-settings";
+    localStorage.setItem(key, JSON.stringify({ size: 5 }));
+    const store = createStoredValue(key, { size: 4 }, asRecord);
+    const { result } = renderHook(() => store.useValue());
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+
+    act(() => store.save({ size: 8 }));
+    expect(result.current).toEqual({ size: 8 });
+
+    // Once writing works again, what's stored counts, whoever wrote it.
+    setItem.mockRestore();
+    act(() => {
+      applyRemoteEntries([{ key, value: { size: 6 }, updatedAt: 10 }]);
+    });
+    expect(result.current).toEqual({ size: 6 });
+  });
+
+  it("forgets a saved value once another tab removes it, e.g. by signing out", () => {
+    const store = createStoredValue("settings:g", { size: 4 }, asRecord);
+    const { result } = renderHook(() => store.useValue());
+    act(() => store.save({ size: 9 }));
+
+    act(() => {
+      localStorage.removeItem("settings:g");
+      window.dispatchEvent(new StorageEvent("storage", { key: "settings:g" }));
+    });
+
+    expect(result.current).toEqual({ size: 4 });
+  });
+
   it("reacts to a storage event from another tab", () => {
     const store = createStoredValue("settings:f", { size: 4 }, asRecord);
     const { result } = renderHook(() => store.useValue());

@@ -1,20 +1,17 @@
 import { arrivalTimeSettings } from "./arrival-time/settings";
 import { blockDesignSettings } from "./block-design/settings";
 import { calculationSettings } from "./calculation/settings";
-import { cardSortSettings } from "./card-sort/settings";
 import { chordsSettings } from "./chords/settings";
 import { codeBreakerSettings } from "./code-breaker/settings";
 import { corsiSettings } from "./corsi/settings";
 import { flankerSettings } from "./flanker/settings";
 import { flashFieldSettings } from "./flash-field/settings";
-import { gemHuntSettings } from "./gem-hunt/settings";
 import { goNoGoSettings } from "./go-no-go/settings";
 import { homewardSettings } from "./homeward/settings";
 import { juggleSettings } from "./juggle/settings";
 import { letterLogicSettings } from "./letter-logic/settings";
 import type { GameSettings } from "./lib/levels";
 import { lookAwaySettings } from "./look-away/settings";
-import { matrixSettings } from "./matrix/settings";
 import { mirrorTraceSettings } from "./mirror-trace/settings";
 import { missingLinkSettings } from "./missing-link/settings";
 import { nbackSettings } from "./n-back/settings";
@@ -75,7 +72,6 @@ export const GAME_SETTINGS: readonly GameSettings<unknown>[] = [
   rotationSettings,
   towerSettings,
   numberSenseSettings,
-  matrixSettings,
   paperFoldingSettings,
   twoHandsSettings,
   twinLanesSettings,
@@ -84,10 +80,8 @@ export const GAME_SETTINGS: readonly GameSettings<unknown>[] = [
   polyrhythmSettings,
   splitRulesSettings,
   chordsSettings,
-  gemHuntSettings,
   juggleSettings,
   homewardSettings,
-  cardSortSettings,
   lookAwaySettings,
   arrivalTimeSettings,
   targetTapSettings,

@@ -59,12 +59,12 @@ export default function AboutPage() {
           Studies consistently find that people
           improve on the exercises they train.
           However, there is little evidence for improvement in general intelligence or
-          everyday thinking for most of the tasks. (Owen et al.,
+          everyday thinking for most of the tasks (Owen et al.,
           2010; Simons et al., 2016; Melby-Lervåg et al., 2016; Sala et al., 2019).
         </p>
         <p className="leading-7">
-          There are a still some bright spots. Studies showed that practising spatial skills like mental rotation improves other
-          spatial tasks. (Uttal et al., 2013). In the long-running ACTIVE trial,
+          There are still some bright spots. Studies showed that practising spatial skills like mental rotation improves other
+          spatial tasks (Uttal et al., 2013). In the long-running ACTIVE trial,
           older adults who did speed training plus booster sessions were diagnosed with dementia
           about 25% less often over 20 years (Coe et al., 2026), though researchers still debate
           that result (Dickens, 2026). So treat Brain Dumbell as practice for specific skills and a

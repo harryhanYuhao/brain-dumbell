@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ReactionGame } from "../../app/reaction/ReactionGame";
+import { BEST_KEY, ReactionGame } from "../../app/reaction/ReactionGame";
 
 let now = 0;
 
@@ -74,5 +74,38 @@ describe("ReactionGame", () => {
     expect(screen.getByText("202")).toBeInTheDocument();
     expect(screen.getByText("Fastest").nextElementSibling).toHaveTextContent("200 ms");
     expect(screen.getByText("Slowest").nextElementSibling).toHaveTextContent("204 ms");
+    expect(screen.getByText("New personal best")).toBeInTheDocument();
+    expect(localStorage.getItem(BEST_KEY)).toBe("202");
+  });
+
+  it("keeps a faster personal best", () => {
+    localStorage.setItem(BEST_KEY, "190");
+    render(<ReactionGame />);
+    for (let round = 0; round < 5; round++) {
+      press(); // start, or carry on from the last result
+      advance(1500);
+      now += 250;
+      press();
+    }
+    expect(screen.getByText("Personal best: 190 ms")).toBeInTheDocument();
+    expect(localStorage.getItem(BEST_KEY)).toBe("190");
+  });
+
+  it("counts a press too fast to be a reaction as too soon", () => {
+    render(<ReactionGame />);
+    press();
+    advance(1500);
+    now += 60;
+    press();
+    expect(screen.getByText("Too soon!")).toBeInTheDocument();
+    expect(document.body).toHaveTextContent(/round 1/i);
+  });
+
+  it("can be left with Exit, and nothing goes off afterwards", () => {
+    render(<ReactionGame />);
+    press();
+    fireEvent.click(screen.getByRole("button", { name: "Exit" }));
+    advance(10_000);
+    expect(screen.getByRole("button", { name: "Start · 5 rounds" })).toBeInTheDocument();
   });
 });

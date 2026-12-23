@@ -14,6 +14,7 @@ import {
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
 import { useCountdown } from "../components/Countdown";
+import { mean } from "../lib/stats";
 import { recordBest } from "../lib/stored-value";
 import { createSettingsStore } from "../lib/settings-store";
 import { DURATIONS, bestKey, splitRulesSettings, type Settings } from "./settings";
@@ -62,10 +63,6 @@ function isRight(pair: Pair, hand: Hand, choice: Choice) {
   return hand === "left"
     ? (pair.digit % 2 === 0 ? 1 : 0) === choice
     : (VOWELS.includes(pair.letter) ? 0 : 1) === choice;
-}
-
-function mean(values: number[]) {
-  return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
 }
 
 function CardFace({ pair, hand }: { pair: Pair; hand: Hand }) {

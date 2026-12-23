@@ -14,8 +14,9 @@ const TIMES_KEY = "brain-dumbell-sync:times";
 export const CHANGE_EVENT = "brain-dumbell:change";
 export type ChangeDetail = { key: string | null; fromSync: boolean };
 
-// Resets each store's in-memory fallback, so cleared values don't linger.
-const resetters = new Set<() => void>();
+// Drops stores' in-memory copies once they are out of date: the one for `key`,
+// or every one of them for null.
+const resetters = new Set<(key: string | null) => void>();
 
 function readTimes(): Record<string, number> {
   try {
@@ -34,6 +35,7 @@ function announce(key: string | null, fromSync: boolean) {
 /** Stores a raw value and stamps its change time. Throws if storage is unavailable. */
 function writeRaw(key: string, raw: string, updatedAt = Date.now(), fromSync = false) {
   localStorage.setItem(key, raw);
+  resetters.forEach((reset) => reset(key));
   try {
     const times = readTimes();
     times[key] = updatedAt;
@@ -54,19 +56,21 @@ export function createStoredValue<T>(
   sanitize: (raw: unknown) => T,
 ) {
   const listeners = new Set<() => void>();
-  // Used when localStorage is unavailable, so changes still apply this visit.
+  // The latest value, only while it couldn't be written to localStorage (full
+  // or unavailable), so changes still apply this visit.
   let memory: string | null = null;
   let cachedRaw: string | null | undefined;
   let cached = fallback;
-  resetters.add(() => {
-    memory = null;
+  resetters.add((changed) => {
+    if (changed === null || changed === key) memory = null;
   });
 
   function readRaw() {
+    if (memory !== null) return memory;
     try {
-      return localStorage.getItem(key) ?? memory;
+      return localStorage.getItem(key);
     } catch {
-      return memory;
+      return null;
     }
   }
 
@@ -95,11 +99,11 @@ export function createStoredValue<T>(
   }
 
   function save(value: T) {
-    memory = JSON.stringify(value);
+    const raw = JSON.stringify(value);
     try {
-      writeRaw(key, memory);
+      writeRaw(key, raw);
     } catch {
-      // Fall back to `memory` only.
+      memory = raw;
     }
     listeners.forEach((l) => l());
   }
@@ -201,7 +205,7 @@ export function clearAllEntries() {
   } catch {
     // Storage unavailable.
   }
-  resetters.forEach((reset) => reset());
+  resetters.forEach((reset) => reset(null));
   announce(null, true);
 }
 

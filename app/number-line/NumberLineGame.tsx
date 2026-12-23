@@ -88,10 +88,10 @@ export function NumberLineGame() {
   });
 
   useEffect(() => {
-    if (!feedback) return;
+    if (phase !== "playing" || !feedback) return;
     const id = setTimeout(nextNumber, FEEDBACK_MS);
     return () => clearTimeout(id);
-  }, [feedback]);
+  }, [phase, feedback]);
 
   function onBoardPointer(e: ReactPointerEvent<HTMLDivElement>) {
     if (e.button !== 0) return;

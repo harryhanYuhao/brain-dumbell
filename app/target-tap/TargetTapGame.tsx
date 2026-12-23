@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useCountdown } from "../components/Countdown";
 import { SetupCard } from "../components/SetupCard";
 import {
@@ -17,6 +17,7 @@ import {
 import { eventTime } from "../lib/event-time";
 import { createSettingsStore } from "../lib/settings-store";
 import { recordBest } from "../lib/stored-value";
+import { useEscape } from "../lib/use-escape";
 import { bestKey, ROUND_CHOICES, targetTapSettings, type Settings } from "./settings";
 import {
   makeConditions,
@@ -93,15 +94,7 @@ export function TargetTapGame() {
     setPhase("done");
   }
 
-  const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (e.key === "Escape") setPhase("idle");
-  });
-
-  useEffect(() => {
-    if (phase !== "playing") return;
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [phase]);
+  useEscape(phase === "playing", () => setPhase("idle"));
 
   const countdown = useCountdown(start);
   if (countdown.screen) return countdown.screen;

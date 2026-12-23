@@ -52,6 +52,15 @@ describe("SignUpForm", () => {
     );
   });
 
+  it("shows why it failed and lets the user try again", async () => {
+    signUp.mockResolvedValue({ error: { code: "NETWORK_ERROR", message: "Couldn't reach the server." } });
+    render(<SignUpForm />);
+    await submit();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't reach the server.");
+    expect(screen.getByRole("button", { name: "Create account" })).toBeEnabled();
+  });
+
   it("shows the inbox screen after signing up, with a way back to the form", async () => {
     signUp.mockResolvedValue({ error: null });
     render(<SignUpForm />);

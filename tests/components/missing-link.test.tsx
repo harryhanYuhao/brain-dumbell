@@ -50,6 +50,19 @@ describe("MissingLinkGame", () => {
     expect(document.body).toHaveTextContent(/1\s*found/);
   });
 
+  it("doesn't let the Enter that follows typing the answer skip the reveal", () => {
+    start();
+    fireEvent.change(box(), { target: { value: answer() } });
+    advance(150);
+    fireEvent.keyDown(window, { key: "Enter" });
+    expect(screen.getByText(/^Got it in/)).toBeInTheDocument();
+    advance(600);
+    fireEvent.keyDown(window, { key: "Enter", repeat: true }); // still held down
+    expect(screen.getByText(/^Got it in/)).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "Enter" });
+    expect(document.body).toHaveTextContent(/Puzzle 2\s*of 8/);
+  });
+
   it("reveals the answer when time runs out or you pass", () => {
     start();
     const first = answer();

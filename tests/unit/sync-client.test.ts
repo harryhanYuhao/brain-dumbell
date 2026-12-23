@@ -89,6 +89,60 @@ describe("syncNow", () => {
     expect(readNumber(BEST)).toBeNull();
   });
 
+  it("sends an upload again if the page closed before the server confirmed it", async () => {
+    // Fresh modules stand in for the page being closed and opened again.
+    const openPage = async () => {
+      vi.resetModules();
+      return {
+        ...(await import("../../app/lib/sync-client")),
+        ...(await import("../../app/lib/stored-value")),
+      };
+    };
+    const first = await openPage();
+    const stop = first.trackLocalChanges(() => {});
+    fakeServer();
+    await first.syncNow("u1");
+    first.writeNumber(BEST, 9);
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {}))); // never answers
+    void first.syncNow("u1");
+    stop();
+
+    const second = await openPage();
+    expect(second.hasPendingChanges()).toBe(true);
+    const { sent } = fakeServer();
+    await second.syncNow("u1");
+    expect(sent[0].entries.map((e) => e.key)).toEqual([BEST]);
+    expect(second.hasPendingChanges()).toBe(false);
+  });
+
+  it("ignores a reply that arrives after signing out", async () => {
+    fakeServer();
+    await syncNow("u1");
+    let reply: (response: Response) => void = () => {};
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((resolve) => (reply = resolve))));
+
+    const sync = syncNow("u1");
+    forgetDevice();
+    reply(Response.json({ entries: [{ key: OTHER, value: 12, updatedAt: 50 }], cursor: 900 }));
+
+    expect(await sync).toBe(false);
+    expect(readAllEntries()).toEqual([]);
+    // A guest from here on: the next account must not start from this cursor.
+    const { sent } = fakeServer();
+    await syncNow("u2");
+    expect(sent[0].since).toBe(0);
+  });
+
+  it("leaves out values the server can't store", async () => {
+    writeNumber(BEST, 5);
+    localStorage.setItem("brain-dumbell:odd", "null");
+    const { sent } = fakeServer();
+    expect(await syncNow("u1")).toBe(true);
+    const keys = sent[0].entries.map((e) => e.key);
+    expect(keys).toContain(BEST);
+    expect(keys).not.toContain("brain-dumbell:odd");
+  });
+
   it("collapses overlapping calls into one follow-up", async () => {
     const { fetchMock } = fakeServer();
     await Promise.all([syncNow("u1"), syncNow("u1"), syncNow("u1")]);

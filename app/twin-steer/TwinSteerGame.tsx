@@ -104,7 +104,8 @@ function Pad({ hand, pads }: { hand: Hand; pads: RefObject<Set<string>> }) {
       key={d}
       type="button"
       onPointerDown={(e) => {
-        e.currentTarget.setPointerCapture(e.pointerId);
+        if (e.button !== 0) return;
+        e.currentTarget.setPointerCapture?.(e.pointerId);
         pads.current.add(code(d));
       }}
       onPointerUp={() => pads.current.delete(code(d))}
@@ -147,11 +148,17 @@ export function TwinSteerGame() {
     const heldPads = pads.current;
     const down = (e: KeyboardEvent) => {
       if (e.key === "Escape") setPhase("idle");
-      if (!KEYS[e.code]) return;
+      // Leave browser shortcuts such as Ctrl+S and Alt+← alone.
+      if (!KEYS[e.code] || e.ctrlKey || e.metaKey || e.altKey) return;
       e.preventDefault();
       heldKeys.add(e.code);
     };
-    const up = (e: KeyboardEvent) => heldKeys.delete(e.code);
+    const up = (e: KeyboardEvent) => {
+      heldKeys.delete(e.code);
+      // macOS never reports a key let go while Cmd is down, which would leave
+      // its dot driving on alone.
+      if (e.key === "Meta") heldKeys.clear();
+    };
     const clear = () => {
       heldKeys.clear();
       heldPads.clear();

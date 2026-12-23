@@ -5,9 +5,9 @@ import {
   Card,
   ExitButton,
   Field,
-  LevelBadge,
   PrimaryButton,
   ProgressBar,
+  ResultHeadline,
   SecondaryButton,
   Segmented,
   Stat,
@@ -15,7 +15,8 @@ import {
 } from "../components/ui";
 import { SetupCard } from "../components/SetupCard";
 import { useCountdown } from "../components/Countdown";
-import { readNumber, writeNumber } from "../lib/stored-value";
+import { mean } from "../lib/stats";
+import { readNumber, recordBest, writeNumber } from "../lib/stored-value";
 import { createSettingsStore } from "../lib/settings-store";
 import { bestKey, COLORS, DURATIONS, stroopSettings, type ColorId, type Settings } from "./settings";
 
@@ -53,10 +54,6 @@ function makeTrial(s: Settings, prev: Trial | null): Trial {
 const target = (t: Trial) => (t.rule === "ink" ? t.ink : t.word);
 const nameOf = (id: ColorId) => COLORS.find((c) => c.id === id)!.name;
 
-function mean(values: number[]) {
-  return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
-}
-
 export function StroopGame() {
   const settings = store.useValue();
   const [phase, setPhase] = useState<Phase>("idle");
@@ -65,7 +62,7 @@ export function StroopGame() {
   const [results, setResults] = useState<Result[]>([]);
   const [remaining, setRemaining] = useState(0);
   const [flash, setFlash] = useState<{ ok: boolean; id: number } | null>(null);
-  const [best, setBest] = useState<{ score: number; isNew: boolean } | null>(null);
+  const [best, setBest] = useState<{ value: number; isNew: boolean } | null>(null);
   const [baseline, setBaseline] = useState<number | null>(null);
   const shownAt = useRef(0);
   const resultsRef = useRef<Result[]>([]);
@@ -89,10 +86,7 @@ export function StroopGame() {
       setRemaining(left);
       if (left === 0) {
         clearInterval(id);
-        const score = resultsRef.current.filter((r) => r.correct).length;
-        const previous = readNumber(bestKey(round)) ?? 0;
-        if (score > previous) writeNumber(bestKey(round), score);
-        setBest({ score: Math.max(score, previous), isNew: score > previous });
+        setBest(recordBest(bestKey(round), resultsRef.current.filter((r) => r.correct).length));
         if (round.mode === "benchmark") {
           const avg = mean(resultsRef.current.filter((r) => r.correct).map((r) => r.rt));
           if (avg !== null) writeNumber(baselineKey(round), avg);
@@ -124,7 +118,7 @@ export function StroopGame() {
     const result: Result = {
       trial,
       correct: choice === target(trial),
-      rt: at - shownAt.current,
+      rt: Math.max(0, at - shownAt.current),
       switched: !!prev && prev.trial.rule !== trial.rule,
     };
     resultsRef.current = [...resultsRef.current, result];
@@ -241,28 +235,21 @@ export function StroopGame() {
     const congruent = rt(correct.filter((r) => r.trial.word === r.trial.ink));
     const clashing = rt(correct.filter((r) => r.trial.word !== r.trial.ink));
     const switches = rt(correct.filter((r) => r.switched));
-    const repeats = rt(correct.filter((r, i) => i > 0 && !r.switched));
+    // The very first word follows nothing, so it is neither.
+    const repeats = rt(results.filter((r, i) => i > 0 && r.correct && !r.switched));
     const ms = (v: number | null) => (v === null ? "—" : `${Math.round(v)} ms`);
     const diff = (a: number | null, b: number | null) =>
       a === null || b === null ? "—" : `${a - b >= 0 ? "+" : ""}${Math.round(a - b)} ms`;
     return (
       <Card>
         <div className="flex flex-col items-center gap-8 py-6 text-center">
-          <div className="flex flex-col items-center gap-1">
-            <div className="mb-1">
-              <LevelBadge level={stroopSettings.levelOf(round)} />
-            </div>
-            <p className="text-sm uppercase tracking-widest text-muted">Correct answers</p>
-            <p className="text-7xl font-bold tabular-nums">{correct.length}</p>
-            {best?.isNew ? (
-              <p className="font-medium text-accent">New personal best</p>
-            ) : (
-              best && <p className="text-sm text-muted">Personal best: {best.score}</p>
-            )}
-            <p className="mt-2 text-xs text-muted">
-              {round.colors} colours · {round.mode} · {round.durationSec}s
-            </p>
-          </div>
+          <ResultHeadline
+            level={stroopSettings.levelOf(round)}
+            label="Correct answers"
+            value={correct.length}
+            best={best}
+            meta={`${round.colors} colours · ${round.mode} · ${round.durationSec}s`}
+          />
           {round.mode === "benchmark" ? (
             <>
               <dl className="grid w-full max-w-md grid-cols-2 gap-4">
