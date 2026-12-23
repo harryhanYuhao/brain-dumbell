@@ -17,6 +17,12 @@ const LOWER_IS_BETTER = [
   "flash-field",
   "number-sense",
   "spot-the-change",
+  "gem-hunt",
+  "homeward",
+  "arrival-time",
+  "number-line",
+  "block-design",
+  "mirror-trace",
 ];
 
 /** How two devices' values for `key` are reconciled. */

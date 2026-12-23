@@ -71,3 +71,13 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+/* A bar that empties over its animation's duration, e.g. Juggle's time per sum. */
+@keyframes drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}

@@ -45,7 +45,10 @@ export function ExerciseCard({ exercise }: { exercise: Exercise }) {
             {exercise.icon}
           </span>
           <div className="flex min-w-0 flex-col">
-            <h3 className="font-semibold">{exercise.name}</h3>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <h3 className="font-semibold">{exercise.name}</h3>
+              {exercise.isNew && <NewBadge />}
+            </div>
             <p className="text-xs text-muted">{exercise.tagline}</p>
           </div>
           <span
@@ -60,5 +63,14 @@ export function ExerciseCard({ exercise }: { exercise: Exercise }) {
       {/* Beside the link rather than in it, since a button can't sit inside a link. */}
       <FavouriteButton href={exercise.href} name={exercise.name} className="absolute top-6 right-4" />
     </li>
+  );
+}
+
+/** Flags a recently added exercise on its card. */
+export function NewBadge() {
+  return (
+    <span className="rounded-full bg-accent px-2 py-px text-[0.625rem] font-semibold uppercase tracking-wider text-white">
+      New
+    </span>
   );
 }

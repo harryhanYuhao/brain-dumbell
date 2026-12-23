@@ -31,6 +31,12 @@ describe("policyFor", () => {
     expect(policyFor("brain-dumbell:code-breaker-best:4|6|9|3|unique")).toBe("max");
     expect(policyFor("brain-dumbell:shopping-list-best:12|900")).toBe("max");
     expect(policyFor("brain-dumbell:vigilance-best:700|72")).toBe("max");
+    for (const id of ["gem-hunt", "homeward", "arrival-time", "number-line", "block-design", "mirror-trace"]) {
+      expect(policyFor(`brain-dumbell:${id}-best:x`), id).toBe("min");
+    }
+    for (const id of ["juggle", "card-sort", "look-away", "target-tap", "missing-link", "letter-logic"]) {
+      expect(policyFor(`brain-dumbell:${id}-best:x`), id).toBe("max");
+    }
   });
 });
 

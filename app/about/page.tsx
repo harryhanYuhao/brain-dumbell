@@ -46,7 +46,7 @@ export default function AboutPage() {
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">What is Brain Dumbell?</h1>
         <p className="text-lg leading-8 text-muted">
           Brain Dumbell is a free collection of {exercises.length} short exercises for memory,
-          attention, speed, reasoning and coordination. Each one takes a few minutes and runs in
+          attention, speed, reasoning, language and coordination. Each one takes a few minutes and runs in
           your browser. Many are based on classic tasks from cognitive
           psychology, such as the Stroop, Flanker, Corsi block, n-back, Trail Making and mental
           rotation tests.

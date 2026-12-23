@@ -35,6 +35,17 @@ describe("Home page", () => {
       );
     }
   });
+
+  it("marks the newest games as new on their cards", () => {
+    render(<Home />);
+    const fresh = exercises.filter((e) => e.isNew);
+    expect(fresh).toHaveLength(12);
+    for (const exercise of exercises) {
+      const card = screen.getByRole("link", { name: new RegExp(exercise.name) });
+      if (exercise.isNew) expect(within(card).getByText("New")).toBeInTheDocument();
+      else expect(within(card).queryByText("New")).not.toBeInTheDocument();
+    }
+  });
 });
 
 describe("Home page favourites", () => {

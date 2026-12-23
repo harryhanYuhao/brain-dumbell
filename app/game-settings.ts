@@ -1,13 +1,24 @@
+import { arrivalTimeSettings } from "./arrival-time/settings";
+import { blockDesignSettings } from "./block-design/settings";
 import { calculationSettings } from "./calculation/settings";
+import { cardSortSettings } from "./card-sort/settings";
 import { chordsSettings } from "./chords/settings";
 import { codeBreakerSettings } from "./code-breaker/settings";
 import { corsiSettings } from "./corsi/settings";
 import { flankerSettings } from "./flanker/settings";
 import { flashFieldSettings } from "./flash-field/settings";
+import { gemHuntSettings } from "./gem-hunt/settings";
 import { goNoGoSettings } from "./go-no-go/settings";
+import { homewardSettings } from "./homeward/settings";
+import { juggleSettings } from "./juggle/settings";
+import { letterLogicSettings } from "./letter-logic/settings";
 import type { GameSettings } from "./lib/levels";
+import { lookAwaySettings } from "./look-away/settings";
 import { matrixSettings } from "./matrix/settings";
+import { mirrorTraceSettings } from "./mirror-trace/settings";
+import { missingLinkSettings } from "./missing-link/settings";
 import { nbackSettings } from "./n-back/settings";
+import { numberLineSettings } from "./number-line/settings";
 import { numberSenseSettings } from "./number-sense/settings";
 import { pairsSettings } from "./pairs/settings";
 import { paperFoldingSettings } from "./paper-folding/settings";
@@ -23,6 +34,7 @@ import { splitRulesSettings } from "./split-rules/settings";
 import { spotTheChangeSettings } from "./spot-the-change/settings";
 import { stroopSettings } from "./stroop/settings";
 import { symbolDigitSettings } from "./symbol-digit/settings";
+import { targetTapSettings } from "./target-tap/settings";
 import { timeSenseSettings } from "./time-sense/settings";
 import { towerSettings } from "./tower/settings";
 import { trackingSettings } from "./tracking/settings";
@@ -72,6 +84,18 @@ export const GAME_SETTINGS: readonly GameSettings<unknown>[] = [
   polyrhythmSettings,
   splitRulesSettings,
   chordsSettings,
+  gemHuntSettings,
+  juggleSettings,
+  homewardSettings,
+  cardSortSettings,
+  lookAwaySettings,
+  arrivalTimeSettings,
+  targetTapSettings,
+  numberLineSettings,
+  blockDesignSettings,
+  missingLinkSettings,
+  letterLogicSettings,
+  mirrorTraceSettings,
 ];
 
 const BY_ID = new Map(GAME_SETTINGS.map((game) => [game.id, game]));

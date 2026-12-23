@@ -20,9 +20,14 @@ export const categories = [
     blurb: "Numbers, patterns and shapes in your head.",
   },
   {
+    id: "language",
+    name: "Language",
+    blurb: "Find the hidden links between words and untangle tricky sentences.",
+  },
+  {
     id: "coordination",
     name: "Coordination",
-    blurb: "Get both hands working at once.",
+    blurb: "Get both hands, and your eyes, working as one.",
   },
 ] as const;
 
@@ -35,6 +40,8 @@ export type Exercise = {
   description: string;
   icon: string;
   category: CategoryId;
+  /** Recently added: the home page cards say so. */
+  isNew?: boolean;
 };
 
 export const exercises: Exercise[] = [
@@ -352,5 +359,125 @@ export const exercises: Exercise[] = [
       "Crack a hidden row of coloured pegs from clues that only say how many are in place and how many are the right colour in the wrong place. Rule possibilities out and the code falls out.",
     icon: "⌾",
     category: "reasoning",
+  },
+  {
+    href: "/gem-hunt",
+    name: "Gem Hunt",
+    tagline: "Spatial working memory",
+    description:
+      "Open chests to find a hidden gem, then the next, and the next. Each chest gives up a gem only once, so remember where you've already struck lucky. Modelled on the CANTAB spatial working memory test.",
+    icon: "◆",
+    category: "memory",
+    isNew: true,
+  },
+  {
+    href: "/juggle",
+    name: "Juggle",
+    tagline: "Memory under load",
+    description:
+      "Check a quick sum, glimpse a letter, check another sum… then recall the letters in order. Operation span, the lab classic behind it, tracks reasoning ability far better than plain memory span.",
+    icon: "≟",
+    category: "memory",
+    isNew: true,
+  },
+  {
+    href: "/homeward",
+    name: "Homeward",
+    tagline: "Sense of direction",
+    description:
+      "Walk a few legs across an empty field, then point back to where you started. Path integration, the skill it tests, is one of the first to falter in Alzheimer's disease.",
+    icon: "⌂",
+    category: "memory",
+    isNew: true,
+  },
+  {
+    href: "/card-sort",
+    name: "Card Sort",
+    tagline: "Cognitive flexibility",
+    description:
+      "Sort each card by colour, shape or number, but nobody tells you which. Work the rule out from right and wrong, then notice when it secretly changes. The Wisconsin card sort, as a game.",
+    icon: "♠",
+    category: "attention",
+    isNew: true,
+  },
+  {
+    href: "/look-away",
+    name: "Look Away",
+    tagline: "Gaze control",
+    description:
+      "A flash on one side tugs at your eyes; the arrow you need appears on the other side for a split second. Resist the pull, look the other way, and say where it pointed.",
+    icon: "◉",
+    category: "attention",
+    isNew: true,
+  },
+  {
+    href: "/arrival-time",
+    name: "Arrival Time",
+    tagline: "Motion prediction",
+    description:
+      "A ball glides into a tunnel. Press the instant it reaches the finish line you can't see. The same prediction you lean on to cross a road or catch a ball.",
+    icon: "⇥",
+    category: "speed",
+    isNew: true,
+  },
+  {
+    href: "/target-tap",
+    name: "Target Tap",
+    tagline: "Aimed movement",
+    description:
+      "Hit each target as it lights up around the ring, fast but accurate. Scored in bits per second with Fitts' law, the measure engineers use to compare mice and touchscreens.",
+    icon: "⊕",
+    category: "speed",
+    isNew: true,
+  },
+  {
+    href: "/number-line",
+    name: "Number Line",
+    tagline: "Number magnitude",
+    description:
+      "Where does 728 go on a line from 0 to 1,000? Tap the spot. Simple, yet how precisely you place numbers predicts maths achievement remarkably well. Hard mode uses fractions.",
+    icon: "↔",
+    category: "reasoning",
+    isNew: true,
+  },
+  {
+    href: "/block-design",
+    name: "Block Design",
+    tagline: "Spatial construction",
+    description:
+      "Rebuild a red-and-white pattern from blocks that are solid or split on the diagonal. The pattern shows no seams between blocks, and finding them is the trick. Part of every Wechsler IQ test since 1939.",
+    icon: "◩",
+    category: "reasoning",
+    isNew: true,
+  },
+  {
+    href: "/missing-link",
+    name: "Missing Link",
+    tagline: "Creative insight",
+    description:
+      "Flower, glasses, burn… what one word goes with all three? (Sun.) Find the link before the clock runs out. The answer tends to arrive all at once, in a flash of insight.",
+    icon: "🔗",
+    category: "language",
+    isNew: true,
+  },
+  {
+    href: "/letter-logic",
+    name: "Letter Logic",
+    tagline: "Verbal reasoning",
+    description:
+      "“B is not preceded by A.” Does BA fit? Untangle sentence after sentence against the clock. Based on Baddeley's three-minute reasoning test, first used on deep-sea divers.",
+    icon: "AB",
+    category: "language",
+    isNew: true,
+  },
+  {
+    href: "/mirror-trace",
+    name: "Mirror Trace",
+    tagline: "Motor learning",
+    description:
+      "Trace a star while the pen moves in mirror image. Your hand rebels, then quietly learns: the skill the amnesic patient H.M. got better at for days without remembering ever trying it.",
+    icon: "☆",
+    category: "coordination",
+    isNew: true,
   },
 ];

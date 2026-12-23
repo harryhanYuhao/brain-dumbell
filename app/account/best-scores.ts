@@ -12,6 +12,15 @@ type Metric = {
 
 const percent = (v: number) => `${v}%`;
 const seconds = (decimals: number) => (v: number) => `${(v / 1000).toFixed(decimals)}s`;
+/** "7/10", or just "7" when the total isn't known. */
+const outOf = (v: number, total: number) => (total > 0 ? `${v}/${total}` : `${v}`);
+
+/** Letters a Juggle run shows, from its key's "3-6" set sizes and rounds. */
+function lettersShown([sizes = "", rounds = ""]: string[]) {
+  const [min, max] = sizes.split("-").map(Number);
+  const n = Number(rounds);
+  return min > 0 && max >= min && n > 0 ? ((min + max) * (max - min + 1) * n) / 2 : 0;
+}
 
 /** What each exercise's best score measures, by the id in its storage key. */
 const METRICS: Record<string, Metric> = {
@@ -49,6 +58,18 @@ const METRICS: Record<string, Metric> = {
   polyrhythm: { label: "Beats on time", format: percent },
   "split-rules": { label: "Correct answers" },
   chords: { label: "Chords in sync" },
+  "gem-hunt": { label: "Errors" },
+  juggle: { label: "Letters recalled", format: (v, setup) => outOf(v, lettersShown(setup)) },
+  homeward: { label: "Average error", format: (v) => `${v}°` },
+  "card-sort": { label: "Rules found" },
+  "look-away": { label: "Accuracy", format: percent },
+  "arrival-time": { label: "Timing error", format: (v) => `${v} ms` },
+  "target-tap": { label: "Throughput", format: (v) => `${v.toFixed(2)} bits/s` },
+  "number-line": { label: "Average error", format: (v) => `${v.toFixed(1)}%` },
+  "block-design": { label: "Time", format: seconds(1) },
+  "missing-link": { label: "Links found", format: (v, setup) => outOf(v, Number(setup[0])) },
+  "letter-logic": { label: "Net score" },
+  "mirror-trace": { label: "Average time", format: seconds(1) },
 };
 
 // Storage ids that differ from the exercise's URL.

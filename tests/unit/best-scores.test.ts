@@ -93,6 +93,45 @@ describe("summariseGames", () => {
     expect(game(games, "/vigilance").lowerIsBetter).toBe(false);
   });
 
+  it("formats the scores of the twelve games added in December 2026", () => {
+    const games = summariseGames([
+      { key: "brain-dumbell:gem-hunt-best:6|3", value: 4, updatedAt: 1 },
+      { key: "brain-dumbell:juggle-best:3-6|1|4500", value: 15, updatedAt: 1 },
+      { key: "brain-dumbell:juggle-best:4-7|2|3500", value: 30, updatedAt: 0 },
+      { key: "brain-dumbell:homeward-best:3|6", value: 27, updatedAt: 1 },
+      { key: "brain-dumbell:card-sort-best:48|6|clear|silent", value: 6, updatedAt: 1 },
+      { key: "brain-dumbell:look-away-best:150|36", value: 83, updatedAt: 1 },
+      { key: "brain-dumbell:arrival-time-best:medium|10", value: 74, updatedAt: 1 },
+      { key: "brain-dumbell:target-tap-best:medium|1", value: 4.5, updatedAt: 1 },
+      { key: "brain-dumbell:number-line-best:1000|15", value: 3.2, updatedAt: 1 },
+      { key: "brain-dumbell:block-design-best:3|plain|5", value: 61234, updatedAt: 1 },
+      { key: "brain-dumbell:missing-link-best:10|30", value: 7, updatedAt: 1 },
+      { key: "brain-dumbell:letter-logic-best:baddeley|90", value: 31, updatedAt: 1 },
+      { key: "brain-dumbell:mirror-trace-best:updown|normal|2", value: 23456, updatedAt: 1 },
+    ]);
+    const shown = (href: string) => game(games, href).records[0].display;
+    expect(shown("/gem-hunt")).toBe("4");
+    expect(shown("/juggle")).toBe("15/18");
+    // Out of every letter shown: 4 + 5 + 6 + 7, twice.
+    expect(game(games, "/juggle").records[1].display).toBe("30/44");
+    expect(shown("/homeward")).toBe("27°");
+    expect(shown("/card-sort")).toBe("6");
+    expect(shown("/look-away")).toBe("83%");
+    expect(shown("/arrival-time")).toBe("74 ms");
+    expect(shown("/target-tap")).toBe("4.50 bits/s");
+    expect(shown("/number-line")).toBe("3.2%");
+    expect(shown("/block-design")).toBe("61.2s");
+    expect(shown("/missing-link")).toBe("7/10");
+    expect(shown("/letter-logic")).toBe("31");
+    expect(shown("/mirror-trace")).toBe("23.5s");
+    // Errors and times are better low; the rest are better high.
+    const lower = ["/gem-hunt", "/homeward", "/arrival-time", "/number-line", "/block-design", "/mirror-trace"];
+    for (const href of ["/juggle", "/card-sort", "/look-away", "/target-tap", "/missing-link", "/letter-logic", ...lower]) {
+      expect(game(games, href).lowerIsBetter, href).toBe(lower.includes(href));
+      expect(game(games, href).records[0].level, href).toBe("standard");
+    }
+  });
+
   it("keeps similarly named games apart", () => {
     const games = summariseGames([{ key: "brain-dumbell:two-snakes-best:fast:9:on", value: 12, updatedAt: 1 }]);
     expect(game(games, "/two-snakes").records).toHaveLength(1);
